@@ -7,6 +7,8 @@ const recusar = (error: string, status = 403) => NextResponse.json({ error }, { 
 
 /** Cria o primeiro administrador: só neste computador e só enquanto não houver nenhum */
 export async function POST(req: NextRequest) {
+  // O cabeçalho Host pode ser forjado: no servidor esta porta fica sempre fechada
+  if (process.env.NODE_ENV === "production") return recusar("Só neste computador");
   if (!/^(localhost|127\.0\.0\.1)(:\d+)?$/.test(req.headers.get("host") || "")) return recusar("Só neste computador");
   const admin = getSupabaseAdmin();
   if (!admin) return recusar("A base de dados não está configurada", 500);
