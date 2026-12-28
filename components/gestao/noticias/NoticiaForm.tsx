@@ -102,6 +102,19 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
   // Foto vinda do computador: aparece logo e segue para a biblioteca em segundo plano.
   const aEnviar = useRef<Promise<string> | null>(null);
   const tituloRef = useRef<HTMLTextAreaElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  // Em duas colunas, a mais curta fica fixa enquanto a outra corre; se não couber na janela, prende pelo fundo
+  useEffect(() => {
+    const colunas = [...(formRef.current?.children ?? [])] as HTMLElement[];
+    const prender = () => colunas.forEach((c) => (c.style.top = `${Math.min(18, window.innerHeight - c.offsetHeight - 18)}px`));
+    const obs = new ResizeObserver(prender);
+    colunas.forEach((c) => obs.observe(c));
+    window.addEventListener("resize", prender);
+    return () => {
+      obs.disconnect();
+      window.removeEventListener("resize", prender);
+    };
+  }, []);
   const [partilha, setPartilha] = useState<Partilha | null>(null);
   const [trocadas, setTrocadas] = useState<Rede[]>([]);
   // Notícia que já esteve no ar: as redes vêm desmarcadas
@@ -290,14 +303,9 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
         <div className={`space-y-2.5 p-3 text-[13px] text-[#50575e] ${fechados.publicar ? "hidden" : ""}`}>
           <div className="flex items-center gap-2">
             <Key className="h-4 w-4 shrink-0 text-gray-400" />
-            <span>Estado:</span>
-            <AdminSelect aria-label="Estado" compact value={estado} onChange={(e) => setEstado(e.target.value as EstadoNoticia)} className="h-8 min-w-0 flex-1 border border-[#8c8f94] bg-white !gap-1 px-1.5 text-[12px]">
-              {ESTADOS.map(([v, nome]) => (
-                <option key={v} value={v}>
-                  {nome}
-                </option>
-              ))}
-            </AdminSelect>
+            <span>
+              Estado: <strong>{ESTADOS.find(([v]) => v === estado)?.[1]}</strong>
+            </span>
           </div>
           <div className="flex items-center gap-2">
             <Eye className="h-4 w-4 text-gray-400" />
@@ -317,6 +325,13 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
               Manter a data de publicação
             </label>
           )}
+          <AdminSelect aria-label="Estado" compact value={estado} onChange={(e) => setEstado(e.target.value as EstadoNoticia)} className="selector-estado h-8 w-full border border-[#8c8f94] bg-white !gap-1 px-1.5 text-[12px]">
+            {ESTADOS.map(([v, nome]) => (
+              <option key={v} value={v}>
+                {nome}
+              </option>
+            ))}
+          </AdminSelect>
           <button type="button" onClick={() => setPreVer(true)} className={`block ${ligacao}`}>
             Pré-visualizar notícia
           </button>
@@ -435,8 +450,8 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
   return (
     <div className="ec-admin ec-editor editor-noticia text-[#2c3338]">
       <h1 className="mb-4 text-[clamp(18px,1.2vw+13px,24px)] font-normal text-[#1d2327]">{noticia ? "Editar artigo" : "Adicionar artigo"}</h1>
-      <form onSubmit={guardar} className="flex flex-col gap-[18px] min-[640px]:flex-row">
-        <div className="min-w-0 flex-1 space-y-[18px]">
+      <form ref={formRef} onSubmit={guardar} className="flex flex-col gap-[18px] min-[640px]:flex-row">
+        <div className="min-w-0 flex-1 space-y-[18px] min-[640px]:sticky min-[640px]:self-start">
           <textarea
             ref={tituloRef}
             rows={1}
@@ -446,7 +461,7 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
             value={titulo}
             onChange={(e) => setTitulo(e.target.value.replace(/\s*\n+\s*/g, " "))}
             onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
-            className={`${campo} block min-h-[50px] resize-y rounded-[6px] px-3 py-2.5 text-[clamp(13px,0.4vw+11px,15px)] leading-snug`}
+            className={`${campo} block !min-h-[clamp(34px,32px+0.6vw,40px)] resize-y rounded-[6px] px-3 py-1.5 text-[clamp(13px,0.4vw+11px,15px)] leading-snug`}
           />
           <div className={`${cartao} overflow-hidden`}>
             <RichEditor value={conteudo} newsTitle={titulo} onChange={setConteudo} />
@@ -460,7 +475,7 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
           </div>
         </div>
 
-        <div className="flex w-full flex-col gap-[18px] min-[640px]:w-[clamp(210px,28vw,280px)] min-[640px]:shrink-0">{ordem.map((c) => cartoes[c])}</div>
+        <div className="flex w-full flex-col gap-[18px] min-[640px]:sticky min-[640px]:w-[clamp(210px,28vw,280px)] min-[640px]:shrink-0 min-[640px]:self-start">{ordem.map((c) => cartoes[c])}</div>
       </form>
 
       {preVer && (

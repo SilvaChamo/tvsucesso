@@ -477,7 +477,7 @@ select:not(.appearance-none):not([multiple]) {
   border-radius: clamp(6px, 5.1px + 0.28vw, 8px) !important;
 }
 
-.editor-noticia button.botao-publicar.botao-publicar.botao-publicar.botao-publicar.botao-publicar.botao-publicar { border-radius: 4px !important; }
+.editor-noticia button.botao-publicar.botao-publicar.botao-publicar.botao-publicar.botao-publicar.botao-publicar { border-radius: 6px !important; height: clamp(28px, 26px + 0.4vw, 32px) !important; min-height: 0 !important; }
 /* A barra de ferramentas só arredonda em cima: a linha que a separa do texto fica direita */
 .editor-noticia .ec-editor[data-jornal] > div:first-child.flex { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
 
@@ -868,3 +868,5 @@ html body .descricao-calendario-destaque.descricao-calendario-destaque { font-si
 html body .titulo-area-gestao.titulo-area-gestao { font-size: 17px !important; }
 
 body { font-family: Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif; }
+.editor-noticia .selector-estado.selector-estado { height: clamp(28px, 26px + 0.4vw, 32px) !important; min-height: 0 !important; }
+.editor-noticia button.selector-estado.selector-estado.selector-estado.selector-estado.selector-estado.selector-estado { border-radius: 6px !important; }
