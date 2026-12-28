@@ -1,0 +1,59 @@
+.pagina { display: flex; min-height: 100vh; align-items: center; justify-content: center; padding: clamp(10px, 4vw, 48px); background: linear-gradient(150deg, #2c4a8f, #1c2e5c 55%, #0f1c3f); }
+.cartao { position: relative; container-type: inline-size; width: min(900px, 100%); overflow: hidden; border-radius: clamp(10px, 9.43px + 0.179vw, 12px); background: #fff; box-shadow: 0 30px 60px rgba(4, 10, 30, 0.45); }
+.grelha { display: grid; grid-template-columns: 1fr; }
+
+/* Faixa azul: no telemóvel é o topo; no computador é a metade esquerda com os círculos da imagem */
+.boasvindas { position: relative; z-index: 1; padding: 28px 24px; color: #fff; background: linear-gradient(140deg, #2c4a8f, #16254d); }
+.boasvindas h2 { font-size: 24px; font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1.2; }
+.marca { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; white-space: nowrap; }
+.marca b { display: block; font-size: clamp(14px, 13px + 0.25vw, 16px); font-weight: 800; line-height: 1.2; }
+.marca small { display: block; font-size: clamp(11px, 10px + 0.25vw, 12px); color: #f3b443; }
+.boasvindas p { margin-top: 12px; max-width: 30ch; font-size: clamp(14px, 13px + 0.3vw, 16px); line-height: 1.5; opacity: 0.85; }
+.bola { display: none; position: absolute; border-radius: 50%; aspect-ratio: 1; transform: translate(-50%, -50%); background: linear-gradient(160deg, #3a5ca8, #14234a); box-shadow: 0 1.5cqw 3cqw rgba(4, 10, 30, 0.3); }
+
+.form { display: flex; flex-direction: column; padding: 24px 20px; color: #1c2331; }
+.form h1 { font-size: clamp(22px, 15px + 1.6vw, 30px); font-weight: 700; line-height: 1.2; }
+.sub { margin: 4px 0 18px; font-size: clamp(14px, 13px + 0.3vw, 16px); color: #6b7280; }
+.campo { display: flex; align-items: center; gap: 10px; height: clamp(34px, 32px + 0.6vw, 40px); margin-bottom: 12px; padding: 0 12px; border: 1px solid #dde1e9; border-radius: 6px; background: #f7f8fa; }
+.campo:focus-within { border-color: #1c2e5c; }
+.campo > svg { flex: none; width: 17px; height: 17px; }
+.campo input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; font-size: clamp(12px, 11px + 0.25vw, 13px); }
+.campo button { display: flex; color: #1c2e5c; }
+.linha { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 16px; font-size: clamp(11px, 10px + 0.25vw, 12px); white-space: nowrap; }
+.linha label { display: flex; align-items: center; gap: 6px; }
+.linha button, .fim a, .fim button { color: #1c2e5c; font-weight: 700; }
+.botao, .outro { height: clamp(34px, 32px + 0.6vw, 40px); border-radius: 5px; font-size: clamp(12px, 11px + 0.3vw, 14px); font-weight: 700; white-space: nowrap; }
+.botao { background: #1c2e5c; color: #fff; }
+.botao:disabled { opacity: 0.6; }
+.ou { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 11px; color: #6b7280; }
+.ou::before, .ou::after { content: ""; flex: 1; height: 1px; background: #c9ccd4; }
+.outro { border: 1.5px solid #1c2331; }
+.aviso { margin-bottom: 10px; font-size: 12px; color: #b91c1c; }
+.fim { margin-top: 20px; font-size: clamp(14px, 13px + 0.3vw, 16px); color: #4b5563; }
+
+.logo { flex: none; width: clamp(64px, 9.4cqw, 86px); aspect-ratio: 1; border: 2px solid #e8b33f; border-radius: 50%; object-fit: cover; }
+.feito { margin-bottom: 10px; font-size: 12px; color: #15803d; }
+.form { animation: surgir 0.6s ease both; }
+@keyframes surgir { from { opacity: 0; transform: translateY(8px); } }
+@media (min-width: 640px) { .boasvindas h2 { font-size: 30px; } }
+@media (min-width: 768px) { .boasvindas h2 { font-size: 36px; } }
+
+/* Computador: metades em posição absoluta, para as bolas, o texto e o formulário trocarem de lado */
+@media (min-width: 760px) {
+  .grelha { position: relative; display: block; height: max(56cqw, 510px); }
+  .boasvindas { position: static; padding: 0; background: none; }
+  .texto { position: absolute; z-index: 2; left: 9%; top: 18%; width: 36%; transition: left 0.8s cubic-bezier(0.6, 0, 0.2, 1); }
+  .bola { display: block; z-index: 1; transition: left 0.8s cubic-bezier(0.6, 0, 0.2, 1), top 0.8s cubic-bezier(0.6, 0, 0.2, 1); }
+  .bola1 { width: 65.1cqw; left: 18.2%; top: 29.2%; }
+  .bola2 { width: 23.4cqw; left: 36.5%; top: 88%; }
+  .bola3 { width: 21.9cqw; left: 100%; top: 94%; }
+  .form { position: absolute; top: 0; bottom: 0; left: 57%; width: 35%; justify-content: center; padding: 0; }
+  .trocado .texto { left: 58%; }
+  .trocado .bola1 { left: 81.8%; }
+  .trocado .bola2 { left: 58%; top: 88%; }
+  .trocado .bola3 { left: 0; top: 108%; }
+  .trocado .form { left: 8%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bola, .texto, .form { transition: none; animation: none; }
+}
