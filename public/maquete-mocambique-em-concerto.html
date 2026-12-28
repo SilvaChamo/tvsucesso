@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-PT">
-<head>
+<head><style id="mq-espera">body{visibility:hidden}</style>
 
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8941,7 +8941,7 @@ i.addEventListener('change',draw);i.form.addEventListener('reset',()=>setTimeout
 document.addEventListener('invalid',e=>{const i=e.target;i.setCustomValidity('');if(i.validity.valid)return;i.setCustomValidity(i.type=='checkbox'?'Assinale esta opção para continuar':i.validity.valueMissing?'Preencha este campo':i.validity.rangeUnderflow?'A idade mínima é 18 anos':'Escreva um valor válido')},true);
 for(const t of ['input','change'])document.addEventListener(t,e=>e.target.setCustomValidity?.(''),true);
 {const [id,s]=location.hash.slice(1).split('/');if(['magia','terapia','porta'].includes(s))sub=s;if(id=='producao'&&s)sec=s;if(CANDS[decodeURIComponent(s||'')])cand=decodeURIComponent(s);go(id)}
-</script></body>
+</script><script>document.getElementById('mq-espera').remove()</script></body>
 </html>
 
 
