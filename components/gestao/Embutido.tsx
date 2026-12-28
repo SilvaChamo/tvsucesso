@@ -12,7 +12,7 @@ export default function Embutido({ pagina }: { pagina: "noticias" | "arquivo" | 
     setTimeout(() => setAviso(""), 6000);
   };
   return (
-    <main className="min-h-screen bg-[#f0f1f3] p-3 md:p-5">
+    <main className="min-h-screen bg-[#f0f1f3] p-3 md:p-[18px]">
       {aviso && (
         <p role="status" className="fixed inset-x-3 top-3 z-[11000] rounded-md bg-[#1C2E5C] px-4 py-2 text-[13px] text-white shadow-lg">
           {aviso}
