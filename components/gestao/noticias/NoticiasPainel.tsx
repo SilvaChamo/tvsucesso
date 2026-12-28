@@ -401,7 +401,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
       </div>
 
       <div className="overflow-x-auto border border-[#ccd0d4] bg-white">
-        <table className="w-full min-w-[900px] max-md:!min-w-0 border-collapse text-[12px] min-[1500px]:text-[13px] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!px-2.5 [&_tr>*:not(:nth-child(2)):not([colspan])]:w-px [&_tr>*:nth-child(n+3)]:whitespace-nowrap [&_tr>*:nth-child(n+3)]:!pl-[7px] [&_tr>*:nth-child(n+3):not(:last-child)]:!pr-[8px]">
+        <table className="w-full border-collapse text-[12px] max-[819px]:text-[11px] max-[819px]:[&_th]:!text-[12px] max-[819px]:[&_tr>*:nth-child(2)]:!pr-1 max-[819px]:[&_tr>*:nth-child(n+3)]:!px-1 min-[1500px]:text-[13px] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!pl-2.5 [&_tr>*:first-child]:!pr-1 [&_tr>*:nth-child(2)]:!pl-1 [&_tr>*:not(:nth-child(2)):not([colspan])]:w-px [&_tr>*:nth-child(n+3)]:whitespace-nowrap [&_tr>*:nth-child(n+3)]:!pl-[7px] [&_tr>*:nth-child(n+3):not(:last-child)]:!pr-[8px]">
           <thead>
             <tr className="border-b border-[#ccd0d4] bg-white text-left font-bold text-[#2c3338]">
               <th className="w-10 p-2 text-center text-[13px] min-[1500px]:text-[15px]">
@@ -474,12 +474,12 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
                       <td className={celula}>
                         <div className="flex items-center gap-2 min-[1500px]:gap-3">
                           {temFoto(n) ? (
-                            <div className="h-14 w-14 shrink-0 overflow-hidden border border-[#ccd0d4] bg-gray-50 shadow-sm">
+                            <div className="h-[clamp(40px,6vw,56px)] w-[clamp(40px,6vw,56px)] shrink-0 overflow-hidden border border-[#ccd0d4] bg-gray-50 shadow-sm">
                               {/* eslint-disable-next-line @next/next/no-img-element */}
                               <img src={n.image} alt="" className="h-full w-full object-cover" />
                             </div>
                           ) : (
-                            <div title="Sem imagem" className="flex h-14 w-14 shrink-0 items-center justify-center border border-dashed border-amber-300 bg-amber-50">
+                            <div title="Sem imagem" className="flex h-[clamp(40px,6vw,56px)] w-[clamp(40px,6vw,56px)] shrink-0 items-center justify-center border border-dashed border-amber-300 bg-amber-50">
                               <AlertTriangle className="h-6 w-6 text-amber-500" />
                             </div>
                           )}
