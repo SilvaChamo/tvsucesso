@@ -103,6 +103,45 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
   const aEnviar = useRef<Promise<string> | null>(null);
   const tituloRef = useRef<HTMLTextAreaElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
+  // Subpágina do painel: o programa do canto dá lugar a «Voltar a Notícias»
+  const sairRef = useRef(onSair);
+  sairRef.current = onSair;
+  useEffect(() => {
+    const canto = window.frameElement?.closest("#mq-producao")?.querySelector(".d-ar");
+    if (!canto) return;
+    const voltar = canto.ownerDocument.createElement("button");
+    voltar.type = "button";
+    voltar.className = "d-voltar";
+    voltar.textContent = "← Voltar a Notícias";
+    voltar.onclick = () => sairRef.current();
+    // Ou o programa ou o botão: nunca os dois
+    const programa = [...canto.children] as HTMLElement[];
+    programa.forEach((e) => (e.style.display = "none"));
+    canto.append(voltar);
+    const tirar = () => {
+      voltar.remove();
+      programa.forEach((e) => (e.style.display = ""));
+    };
+    // Mudar de secção remove a moldura sem desmontar o React
+    window.addEventListener("pagehide", tirar);
+    return () => {
+      window.removeEventListener("pagehide", tirar);
+      tirar();
+    };
+  }, []);
+  // Dentro do painel o título vai para o topo dele; aberto sozinho, fica aqui
+  const [noTopo, setNoTopo] = useState(false);
+  const tituloPagina = noticia ? "Editar artigo" : "Adicionar artigo";
+  useLayoutEffect(() => {
+    const topo = window.frameElement?.closest("#mq-producao")?.querySelector(".d-title span");
+    if (!topo) return;
+    const antes = topo.textContent;
+    topo.textContent = tituloPagina;
+    setNoTopo(true);
+    return () => {
+      topo.textContent = antes;
+    };
+  }, [tituloPagina]);
   // Em duas colunas, a mais curta fica fixa enquanto a outra corre; se não couber na janela, prende pelo fundo
   useEffect(() => {
     const colunas = [...(formRef.current?.children ?? [])] as HTMLElement[];
@@ -368,7 +407,7 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
             <input type="checkbox" checked={!destaque} onChange={(e) => setDestaque(!e.target.checked)} />
             <span className="font-semibold text-[#2c3338]">Não destacar notícia</span>
           </label>
-          <div className="max-h-80 space-y-1.5 overflow-y-auto p-3">
+          <div className="max-h-[200px] space-y-1.5 overflow-y-auto p-3">
             {todasCategorias.map((c) => (
               <label key={c} className="flex cursor-pointer items-start gap-2 text-[#2c3338]">
                 <input type="checkbox" className="mt-0.5" checked={categorias.includes(c)} onChange={() => marcarCategoria(c)} />
@@ -449,7 +488,7 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
 
   return (
     <div className="ec-admin ec-editor editor-noticia text-[#2c3338]">
-      <h1 className="mb-4 text-[clamp(18px,1.2vw+13px,24px)] font-normal text-[#1d2327]">{noticia ? "Editar artigo" : "Adicionar artigo"}</h1>
+      {!noTopo && <h1 className="mb-4 text-[clamp(18px,1.2vw+13px,24px)] font-normal text-[#1d2327]">{tituloPagina}</h1>}
       <form ref={formRef} onSubmit={guardar} className="flex flex-col gap-[18px] min-[640px]:flex-row">
         <div className="min-w-0 flex-1 space-y-[18px] min-[640px]:sticky min-[640px]:self-start">
           <textarea
@@ -461,7 +500,7 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
             value={titulo}
             onChange={(e) => setTitulo(e.target.value.replace(/\s*\n+\s*/g, " "))}
             onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
-            className={`${campo} block !min-h-[clamp(34px,32px+0.6vw,40px)] resize-y rounded-[6px] px-3 py-1.5 text-[clamp(13px,0.4vw+11px,15px)] leading-snug`}
+            className={`${campo} block !min-h-[clamp(34px,32px+0.6vw,40px)] resize-y rounded-[6px] px-3 py-[calc((clamp(34px,32px+0.6vw,40px)-2px-1.375em)/2)] text-[clamp(13px,0.4vw+11px,15px)] leading-snug`}
           />
           <div className={`${cartao} overflow-hidden`}>
             <RichEditor value={conteudo} newsTitle={titulo} onChange={setConteudo} />
@@ -475,7 +514,7 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
           </div>
         </div>
 
-        <div className="flex w-full flex-col gap-[18px] min-[640px]:sticky min-[640px]:w-[clamp(210px,28vw,280px)] min-[640px]:shrink-0 min-[640px]:self-start">{ordem.map((c) => cartoes[c])}</div>
+        <div className="flex w-full flex-col gap-[18px] min-[640px]:sticky min-[640px]:w-[clamp(210px,26vw,262px)] min-[640px]:shrink-0 min-[640px]:self-start">{ordem.map((c) => cartoes[c])}</div>
       </form>
 
       {preVer && (
