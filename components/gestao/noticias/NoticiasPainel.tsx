@@ -95,24 +95,6 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
 
   const botaoNova = <button id="btn-criar-noticia" type="button" hidden onClick={() => setAEditar(null)} />;
 
-  if (aEditar !== undefined) {
-    return (
-      <>
-        {botaoNova}
-        <NoticiaForm
-          key={aEditar?.slug ?? "nova"}
-          noticia={aEditar}
-          categoriasUsadas={(itens ?? []).flatMap((n) => n.categorias ?? [])}
-          onAction={onAction}
-          onSair={() => {
-            setAEditar(undefined);
-            void carregar();
-          }}
-        />
-      </>
-    );
-  }
-
   const todas = itens ?? [];
   const anos = Array.from(new Set(todas.map((n) => n.published_at.slice(0, 4)))).sort().reverse();
   const categorias = Array.from(new Set([...CATEGORIAS_BASE, ...todas.flatMap((n) => n.categorias ?? [])]));
@@ -277,6 +259,24 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
     if (!rapida.categorias.includes(final)) setRapida({ ...rapida, categorias: [...rapida.categorias, final] });
     setNovaCat("");
   };
+
+  if (aEditar !== undefined) {
+    return (
+      <>
+        {botaoNova}
+        <NoticiaForm
+          key={aEditar?.slug ?? "nova"}
+          noticia={aEditar}
+          categoriasUsadas={(itens ?? []).flatMap((n) => n.categorias ?? [])}
+          onAction={onAction}
+          onSair={() => {
+            setAEditar(undefined);
+            void carregar();
+          }}
+        />
+      </>
+    );
+  }
 
   return (
     <div className="ec-admin text-[#2c3338]">
