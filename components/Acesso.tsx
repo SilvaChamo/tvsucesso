@@ -13,13 +13,26 @@ type Modo = "entrar" | "criar" | "recuperar" | "nova";
 export default function Acesso({ criar, nova }: { criar?: boolean; nova?: boolean }) {
   const [modo, setModo] = useState<Modo>(criar ? "criar" : nova ? "nova" : "entrar");
   const [ver, setVer] = useState(false);
+  const [saindo, setSaindo] = useState(false);
+  // Depois de uma troca o formulário espera mais antes de surgir no outro lado
+  const [trocou, setTrocou] = useState(false);
   const [erro, setErro] = useState("");
   const [ocupado, setOcupado] = useState(false);
   const [ok, setOk] = useState("");
   const [email, setEmail] = useState("");
   const [lembrar, setLembrar] = useState(false);
 
+  // Primeiro os campos desaparecem no sítio; só depois se troca de formulário
   const mudar = (m: Modo) => {
+    setSaindo(true);
+    setTimeout(() => {
+      setSaindo(false);
+      setTrocou(true);
+      trocar(m);
+    }, 320);
+  };
+
+  const trocar = (m: Modo) => {
     setErro("");
     setOk("");
     setModo(m);
@@ -116,7 +129,7 @@ export default function Acesso({ criar, nova }: { criar?: boolean; nova?: boolea
               <p>Aqui se gerem as notícias, os vídeos e os participantes dos programas</p>
             </div>
           </div>
-          <form key={modo} onSubmit={enviar} className={s.form}>
+          <form key={modo} onSubmit={enviar} className={`${s.form} ${saindo ? s.saindo : ""} ${trocou ? s.depois : ""}`}>
             <h1>{titulo}</h1>
             <p className={s.sub}>{texto}</p>
             {modo !== "nova" && (

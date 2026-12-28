@@ -29,31 +29,49 @@
 .ou::before, .ou::after { content: ""; flex: 1; height: 1px; background: #c9ccd4; }
 .outro { border: 1.5px solid #1c2331; }
 .aviso { margin-bottom: 10px; font-size: 12px; color: #b91c1c; }
-.fim { margin-top: 20px; font-size: clamp(14px, 13px + 0.3vw, 16px); color: #4b5563; }
+.fim { margin-top: 20px; font-size: clamp(12px, 11px + 0.25vw, 13px); color: #4b5563; }
 
 .logo { flex: none; width: clamp(64px, 9.4cqw, 86px); aspect-ratio: 1; border: 2px solid #e8b33f; border-radius: 50%; object-fit: cover; }
 .feito { margin-bottom: 10px; font-size: 12px; color: #15803d; }
-.form { animation: surgir 0.6s ease both; }
-@keyframes surgir { from { opacity: 0; transform: translateY(8px); } }
+/* Entrada do formulário: os campos abrem e sobem, um a seguir ao outro */
+.form > * { --espera: 0s; animation: surgir 0.55s ease-out both; animation-delay: var(--espera); }
+.form > :nth-child(2) { animation-delay: calc(var(--espera) + 0.06s); }
+.form > :nth-child(3) { animation-delay: calc(var(--espera) + 0.12s); }
+.form > :nth-child(4) { animation-delay: calc(var(--espera) + 0.18s); }
+.form > :nth-child(5) { animation-delay: calc(var(--espera) + 0.24s); }
+.form > :nth-child(6) { animation-delay: calc(var(--espera) + 0.30s); }
+.form > :nth-child(n + 7) { animation-delay: calc(var(--espera) + 0.36s); }
+@keyframes surgir { from { opacity: 0; transform: translateY(22px) scale(0.92); filter: blur(5px); } }
+/* Saída: os campos desfazem-se no mesmo lugar */
+.saindo { pointer-events: none; }
+.form.saindo > * { animation: sumir 0.32s ease-in both; }
+@keyframes sumir { to { opacity: 0; transform: scale(0.92); filter: blur(5px); } }
 @media (min-width: 640px) { .boasvindas h2 { font-size: 30px; } }
 @media (min-width: 768px) { .boasvindas h2 { font-size: 36px; } }
 
 /* Computador: metades em posição absoluta, para as bolas, o texto e o formulário trocarem de lado */
 @media (min-width: 760px) {
+  .cartao { --viagem: 1.15s cubic-bezier(0.7, 0, 0.2, 1); }
   .grelha { position: relative; display: block; height: max(56cqw, 510px); }
   .boasvindas { position: static; padding: 0; background: none; }
-  .texto { position: absolute; z-index: 2; left: 9%; top: 18%; width: 36%; transition: left 0.8s cubic-bezier(0.6, 0, 0.2, 1); }
-  .bola { display: block; z-index: 1; transition: left 0.8s cubic-bezier(0.6, 0, 0.2, 1), top 0.8s cubic-bezier(0.6, 0, 0.2, 1); }
+  .texto { position: absolute; z-index: 2; left: 9%; top: 18%; width: 36%; transition: left var(--viagem); }
+  .bola { display: block; z-index: 1; transition: left var(--viagem), top var(--viagem); }
+  /* As pequenas partem um instante depois da grande */
+  .bola2 { transition-delay: 0.09s; }
+  /* A do canto atravessa por baixo da bola grande */
+  .bola3 { transition-delay: 0.18s; z-index: 0; }
   .bola1 { width: 65.1cqw; left: 18.2%; top: 29.2%; }
   .bola2 { width: 23.4cqw; left: 36.5%; top: 88%; }
-  .bola3 { width: 21.9cqw; left: 100%; top: 94%; }
-  .form { position: absolute; top: 0; bottom: 0; left: 57%; width: 35%; justify-content: center; padding: 0; }
+  .bola3 { width: 21.9cqw; left: 100%; top: 6%; }
+  .form { position: absolute; z-index: 2; top: 0; bottom: 0; left: 57%; width: 35%; justify-content: center; padding: 0; }
+  .form > * { --espera: 0.55s; }
+  .form.depois > * { --espera: 0.68s; }
   .trocado .texto { left: 58%; }
   .trocado .bola1 { left: 81.8%; }
   .trocado .bola2 { left: 58%; top: 88%; }
-  .trocado .bola3 { left: 0; top: 108%; }
+  .trocado .bola3 { left: 0; top: 0; }
   .trocado .form { left: 8%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bola, .texto, .form { transition: none; animation: none; }
+  .bola, .texto, .form > *, .form.saindo > * { transition: none; animation: none; }
 }
