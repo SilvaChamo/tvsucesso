@@ -1,0 +1,859 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+:root { --texto: 11px; }
+@media (min-width: 1024px) {
+  :root { --texto: 12px; }
+}
+
+body {
+  color: #1c2331;
+  font-size: var(--texto);
+}
+
+.esj-field {
+  @apply box-border w-full max-w-full min-w-0 h-11 border border-navy-100 bg-white px-3 text-sm font-medium text-navy-900 outline-none transition-colors focus:border-sky;
+}
+
+.esj-field-area {
+  @apply box-border w-full max-w-full min-w-0 min-h-[13rem] h-auto border border-navy-100 bg-white px-3 py-3 text-sm font-medium text-navy-900 leading-relaxed outline-none transition-colors focus:border-sky resize-y;
+}
+
+.esj-field-file {
+  @apply box-border block w-full max-w-full min-w-0 border border-dashed border-navy-100 bg-white px-3 py-3 text-sm text-navy-900 hover:border-sky;
+  @apply file:mr-0 file:mb-2 file:block file:max-w-full file:border-0 file:bg-navy-800 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:tracking-wide file:text-white sm:file:mb-0 sm:file:mr-3 sm:file:inline-block;
+}
+
+.gestao-list-card {
+  @apply overflow-hidden border border-[#d7e1ec] bg-white;
+}
+
+.gestao-list-header {
+  @apply border-b border-[#d7e1ec] bg-[#f4f8fb] px-3 py-2 text-[10px] font-bold uppercase tracking-[0.08em] text-[#52657d];
+}
+
+.gestao-list-row {
+  @apply border-b border-[#d7e1ec] px-3 py-2.5 text-xs text-navy-900 transition-colors last:border-b-0;
+}
+
+.gestao-list-row:nth-child(even) {
+  @apply bg-[#f6f9fc];
+}
+
+.gestao-list-row:hover {
+  @apply bg-[#edf6fb];
+}
+
+.gestao-list-action {
+  @apply inline-flex items-center justify-center border border-transparent p-1.5 text-sky transition-colors hover:border-sky/30 hover:bg-white;
+}
+
+.noticia-editor-area:empty:before {
+  content: attr(data-placeholder);
+  color: #8c8f94;
+  pointer-events: none;
+}
+
+.noticia-editor-area p,
+.noticia-corpo p {
+  margin-bottom: 0.85em;
+}
+
+.noticia-editor-area ul,
+.noticia-corpo ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin: 0.6em 0 1em;
+}
+
+.noticia-editor-area ol,
+.noticia-corpo ol {
+  list-style: decimal;
+  padding-left: 1.25rem;
+  margin: 0.6em 0 1em;
+}
+
+.noticia-editor-area blockquote,
+.noticia-corpo blockquote {
+  border-left: 3px solid #1C2E5C;
+  padding-left: 0.9rem;
+  margin: 0.8em 0;
+  color: #122a55;
+}
+
+.noticia-corpo a {
+  color: #1C2E5C;
+  text-decoration: underline;
+}
+
+.noticia-editor-area figure,
+.noticia-corpo figure,
+.noticia-figura {
+  margin: 1.2em 0;
+}
+
+.noticia-editor-area figure img,
+.noticia-corpo figure img,
+.noticia-figura img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.noticia-editor-area figcaption,
+.noticia-corpo figcaption {
+  margin-top: 0.4em;
+  font-size: var(--texto);
+  color: #5c6570;
+  text-align: center;
+}
+
+@media print {
+  [data-site-chrome], .print\:hidden {
+    display: none !important;
+  }
+  body {
+    background: white;
+  }
+}
+
+.esj-entrada {
+  transform: translate3d(0, 7rem, 0);
+}
+
+.esj-entrada-on {
+  transform: none;
+  transition: transform 0.65s ease-out;
+}
+
+.esj-entrada-hero {
+  animation: esj-subir 0.65s ease-out both;
+}
+
+.esj-entrada-hero-atraso {
+  animation-delay: 0.18s;
+}
+
+@keyframes esj-subir {
+  from {
+    transform: translate3d(0, 7rem, 0);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* Mega menu: painel desliza de cima para baixo */
+@keyframes esj-mega-deslizar {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -1rem, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes esj-mega-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.esj-mega-painel {
+  animation: esj-mega-deslizar 0.32s ease-out both;
+  transform-origin: top center;
+}
+
+.esj-mega-overlay {
+  animation: esj-mega-fade 0.28s ease-out both;
+}
+
+/* Álbum: cantos L — movimento suave fora → dentro no hover */
+@keyframes album-canto-tl {
+  0%,
+  100% {
+    transform: translate(-4px, -4px);
+  }
+  50% {
+    transform: translate(1px, 1px);
+  }
+}
+@keyframes album-canto-tr {
+  0%,
+  100% {
+    transform: translate(4px, -4px);
+  }
+  50% {
+    transform: translate(-1px, 1px);
+  }
+}
+@keyframes album-canto-bl {
+  0%,
+  100% {
+    transform: translate(-4px, 4px);
+  }
+  50% {
+    transform: translate(1px, -1px);
+  }
+}
+@keyframes album-canto-br {
+  0%,
+  100% {
+    transform: translate(4px, 4px);
+  }
+  50% {
+    transform: translate(-1px, -1px);
+  }
+}
+
+.group:hover .album-canto-tl {
+  animation: album-canto-tl 2.2s ease-in-out infinite;
+}
+.group:hover .album-canto-tr {
+  animation: album-canto-tr 2.2s ease-in-out infinite;
+}
+.group:hover .album-canto-bl {
+  animation: album-canto-bl 2.2s ease-in-out infinite;
+}
+.group:hover .album-canto-br {
+  animation: album-canto-br 2.2s ease-in-out infinite;
+}
+
+.album-explorar-texto {
+  letter-spacing: 0.12em;
+  font-weight: 600;
+  text-transform: uppercase;
+  font-size: var(--texto);
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(12, 29, 59, 0.65), 0 0 16px rgba(12, 29, 59, 0.4);
+}
+
+/* Hover álbum: bordas escuras; meio com véu suave para ler o texto e ainda ver a foto */
+.album-hover-vinheta {
+  background:
+    linear-gradient(to bottom, #0F1C3F 0%, rgba(12, 29, 59, 0.5) 30%, transparent 52%),
+    linear-gradient(to right, #0F1C3F 0%, rgba(12, 29, 59, 0.5) 26%, transparent 46%),
+    linear-gradient(to left, #0F1C3F 0%, rgba(12, 29, 59, 0.5) 26%, transparent 46%),
+    linear-gradient(to top, #0F1C3F 0%, rgba(12, 29, 59, 0.5) 30%, transparent 52%),
+    radial-gradient(ellipse 50% 44% at 50% 50%, rgba(12, 29, 59, 0.48) 0%, rgba(12, 29, 59, 0.28) 50%, transparent 72%);
+}
+
+.esj-card-move {
+  transition: transform 0.3s ease-out, box-shadow 0.3s ease-out, border-color 0.3s ease;
+}
+
+.esj-card-move:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 28px -12px rgba(12, 29, 59, 0.28);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .esj-entrada,
+  .esj-entrada-on,
+  .esj-entrada-hero,
+  .esj-btn-move,
+  .esj-btn-move:hover,
+  .esj-card-move,
+  .esj-card-move:hover,
+  .esj-mega-painel,
+  .esj-mega-overlay {
+    transform: none;
+    animation: none;
+    transition: none;
+    box-shadow: none;
+  }
+
+  .group:hover .album-canto-tl,
+  .group:hover .album-canto-tr,
+  .group:hover .album-canto-bl,
+  .group:hover .album-canto-br {
+    animation: none;
+    transform: none;
+  }
+}
+
+.esj-btn-move {
+  position: relative;
+  overflow: hidden;
+  text-transform: uppercase;
+  background-image: linear-gradient(#d42a3a, #d42a3a);
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 5px 100%;
+  transition: background-size 0.55s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s ease,
+    border-color 0.3s ease, transform 0.4s ease-out;
+}
+
+/* Efeito do site nos botões: linha vermelha vertical que enche ao passar o rato; o fundo não muda */
+.esj-btn-hover {
+  background-image: linear-gradient(#d42a3a, #d42a3a);
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 5px 100%;
+  /* A linha encosta à margem, mesmo nos botões com contorno */
+  background-origin: border-box;
+  transition: background-size 0.55s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s ease,
+    border-color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* Vale por cima das classes transition-* do Tailwind, para o enchimento deslizar */
+a.esj-btn-hover,
+button.esj-btn-hover,
+label.esj-btn-hover {
+  transition: background-size 0.55s cubic-bezier(0.4, 0, 0.2, 1), color 0.3s ease,
+    border-color 0.3s ease, opacity 0.3s ease, transform 0.3s ease;
+}
+
+/* Botões vermelhos enchem de azul-escuro */
+.esj-btn-hover.bg-crimson {
+  background-image: linear-gradient(#0F1C3F, #0F1C3F);
+}
+
+/* O de descarregar o edital é só ícone no telemóvel: sem a linha */
+@media (max-width: 639px) {
+  .esj-btn-hover.max-sm\:w-8 {
+    background-size: 0 100%;
+  }
+}
+
+@media (hover: hover) {
+  .esj-btn-hover:not(:disabled):hover {
+    background-size: 100% 100%;
+    color: #fff !important;
+    border-color: #d42a3a;
+    /* Sobe ligeiramente, como os outros botões do site */
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+/* Botão vermelho sobre a barra azul-escura: o azul tem de se ver */
+.esj-btn-move.esj-btn-banner-pos.esj-btn-barra {
+  background-image: linear-gradient(#1C2E5C, #1C2E5C), linear-gradient(#1C2E5C, #1C2E5C);
+}
+
+/* Linha vermelha à direita; no hover o vermelho cresce a partir da direita */
+.esj-btn-move.esj-btn-move-right {
+  background-position: right center;
+}
+
+/* Botões vermelhos: linha azul-escura; no hover o slide preenche azul escuro */
+.esj-btn-move.bg-crimson {
+  background-image: linear-gradient(#0F1C3F, #0F1C3F), linear-gradient(#0F1C3F, #0F1C3F);
+  background-repeat: no-repeat, no-repeat;
+  background-position: left center, left center;
+  background-size: 0 100%, 5px 100%;
+}
+
+/* Banner: botão vermelho — linha azul escuro (visível no fundo), slide para azul escuro */
+.esj-btn-move.esj-btn-banner-pos {
+  background-image: linear-gradient(#0F1C3F, #0F1C3F), linear-gradient(#122a55, #122a55);
+  background-repeat: no-repeat, no-repeat;
+  background-position: left center, left center;
+  background-size: 0 100%, 5px 100%;
+}
+
+.esj-btn-move.esj-btn-outline-navy {
+  color: #0F1C3F !important;
+  border-color: #0F1C3F;
+  border-left-color: #d42a3a;
+}
+
+/* Controlo de slide: sem linha à esquerda, mantém hover vermelho */
+.esj-btn-move.esj-btn-no-line {
+  background-image: linear-gradient(#d42a3a, #d42a3a);
+  background-size: 0 100%;
+}
+
+/* Botões 100% redondos: linha segue a curva do botão */
+.esj-btn-move.rounded-full {
+  background-image: none;
+  isolation: isolate;
+}
+
+.esj-btn-move.rounded-full::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #d42a3a;
+  border-radius: inherit;
+  clip-path: inset(0 calc(100% - 5px) 0 0);
+  transition: clip-path 0.55s cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.esj-btn-move.rounded-full > * {
+  position: relative;
+  z-index: 1;
+}
+
+.esj-btn-move.rounded-full.esj-btn-no-line::before {
+  clip-path: inset(0 100% 0 0);
+}
+
+@media (hover: hover) {
+  .esj-btn-move:hover {
+    background-size: 100% 100%;
+    color: #fff !important;
+    border-color: #d42a3a;
+  }
+
+  .esj-btn-move.bg-crimson:hover {
+    background-size: 100% 100%, 5px 100%;
+    border-color: #0F1C3F;
+  }
+
+  .esj-btn-move.esj-btn-banner-pos:hover {
+    background-size: 100% 100%, 5px 100%;
+    border-color: #0F1C3F;
+  }
+
+  .esj-btn-move.esj-btn-outline-navy:hover {
+    border-color: #d42a3a;
+  }
+
+  .esj-btn-move.esj-btn-no-line:hover {
+    background-size: 100% 100%;
+  }
+
+  .esj-btn-move.rounded-full:hover::before {
+    clip-path: inset(0 0 0 0);
+  }
+
+  .esj-btn-move.rounded-full.esj-btn-no-line:hover::before {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .esj-btn-move:hover {
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+/* Selectores: a seta nunca encosta à borda do campo (10px), com 40px de espaço à direita.
+   Os que já têm «appearance-none» trazem a sua própria seta. */
+select:not(.appearance-none):not([multiple]) {
+  appearance: none;
+  padding-right: 40px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 14px;
+}
+
+/* Nos painéis os campos têm a altura dos botões que o site já usa (36px) */
+.painel .esj-field {
+  height: 2.25rem;
+}
+.painel select.esj-field {
+  font-size: 13px;
+}
+
+/* Cantos rectos em todo o site (só os círculos ficam); o painel de notícias tem ainda as cores da TV Sucesso */
+.ec-admin {
+  --cor-principal: #1c2e5c;
+  --cor-escura: #0F1C3F;
+}
+[class*="rounded"]:not([class*="rounded-full"]),
+.ec-admin button[class*="rounded-full"]:not([role="switch"]) {
+  border-radius: 0 !important;
+}
+
+/* Pautas: uma linha por célula, colunas aconchegadas; o scroll horizontal só aparece quando não cabem */
+table.pauta-tabela th,
+table.pauta-tabela td { white-space: nowrap; }
+@media (min-width: 1024px) {
+  table.pauta-tabela { min-width: 0; }
+  table.pauta-tabela th,
+  table.pauta-tabela td { padding-left: 4px; padding-right: 4px; }
+  table.pauta-tabela th { letter-spacing: normal; }
+}
+@media (max-width: 1023px) {
+  table.pauta-tabela thead th { font-size: 13px; }
+}
+
+/* Portal do estudante no computador: a composição do ecrã grande (1600px) encolhe com a janela; telemóvel e tablet ficam como estão */
+@media (min-width: 1024px) {
+  .indicadores > div { font-size: clamp(12px, 1vw, 16px); padding: 1.25em; gap: 1em; }
+  .indicadores > div > div:first-child { padding: 0.75em; }
+  .indicadores svg { width: 1.5em; height: 1.5em; }
+  .indicadores > div p { font-size: 0.6875em; line-height: 1.45; }
+  .indicadores > div p:first-child { font-size: 0.6875em; letter-spacing: normal; }
+  .indicadores > div p:last-child { font-size: 1.5em; line-height: 1.35; }
+  .indicadores > div p:last-child span { font-size: 0.5em; }
+}
+
+/* Separadores com contorno, só no painel de gestão (modelo das Pautas) */
+.esj-separador {
+  @apply -mb-px whitespace-nowrap border border-b-0 border-transparent px-1 py-[5px] sm:px-5 sm:py-[7px] text-sm font-bold tracking-wide text-navy-900/55 transition-colors;
+}
+.esj-separador:hover { @apply text-navy-900; }
+.esj-separador-activo { @apply border-navy-100 bg-cream text-navy-900; }
+
+/* Separadores mais baixos, em todos os painéis (Silva, 24/12/2026) */
+/* Os separadores assentam sempre na linha do cartão, mesmo com algo mais alto na mesma linha */
+.esj-separadores, html:has(.painel-conteudo) [role="tablist"] { align-items: flex-end; }
+html:has(.painel-conteudo) :is(.esj-separador, button[role="tab"]) { height: 30px !important; min-height: 30px !important; padding-top: 0 !important; padding-bottom: 0 !important; }
+
+/* Painel de gestão: letras, espaços e margens conforme o ecrã. O computador (1024px ou mais) fica como está; o menor ecrã é o de 320px */
+@media (max-width: 1023px) {
+  html:has(.gestao-painel) :is(.text-\[9px\], .text-\[9\.5px\], .text-\[10px\]) { font-size: 11px; }
+  /* Os títulos das colunas são sempre maiores do que o texto da tabela, e os nomes não ficam cortados: a tabela desliza */
+  html:has(.gestao-painel) main table thead :is(tr, th, th *) { font-size: 12px !important; }
+  html:has(.gestao-painel) main table tbody :is(td, td *) { font-size: 11px !important; }
+  html:has(.gestao-painel) main table tbody :is(.truncate, [class*="max-w-"]) { max-width: none; overflow: visible; }
+}
+
+@media (max-width: 639px) {
+  /* REGRA: o espaçamento interior vai de 15px a 24px, conforme o tamanho */
+  html:has(.gestao-painel) { --esp: clamp(15px, 4.7vw, 24px); }
+
+  /* Letras */
+  html:has(.gestao-painel) main :is(h2, h3):is(.text-sm, .text-base) { font-size: clamp(14px, 4.3vw, 16px); }
+  html:has(.gestao-painel) .text-lg { font-size: clamp(15px, 4.6vw, 18px); }
+  html:has(.gestao-painel) .text-xl { font-size: clamp(16px, 5vw, 18px); }
+  html:has(.gestao-painel) .text-2xl { font-size: clamp(20px, 6.4vw, 22px); }
+  html:has(.gestao-painel) :is(.text-3xl, .text-4xl, .text-5xl) { font-size: clamp(21px, 6.8vw, 24px); }
+  html:has(.gestao-painel) .esj-separador { font-size: 12px; padding-left: 8px; padding-right: 8px; }
+
+  /* Nomes e correios inteiros nas listas, sem reticências */
+  html:has(.gestao-painel) main :is(p, span).truncate:not(td *) { white-space: normal; overflow: visible; overflow-wrap: anywhere; }
+
+  /* Margens e espaços */
+  .gestao-painel main { padding: var(--esp); }
+  .gestao-painel :is(header, .painel > div).px-4 { padding-left: var(--esp); padding-right: var(--esp); }
+  html:has(.gestao-painel) main :is(.p-5, .p-6, .p-7, .p-8) { padding: var(--esp); }
+  html:has(.gestao-painel) main :is(.px-5, .px-6, .px-8) { padding-left: var(--esp); padding-right: var(--esp); }
+  html:has(.gestao-painel) main :is(.py-6, .py-8, .py-10, .py-12, .py-16) { padding-top: 16px; padding-bottom: 16px; }
+  /* As barras dos cartões sangram até à borda: a margem negativa acompanha o espaçamento */
+  html:has(.gestao-painel) main :is(.-mx-5, .-mx-6, .-mx-8) { margin-left: calc(-1 * var(--esp)); margin-right: calc(-1 * var(--esp)); }
+  html:has(.gestao-painel) main :is(.-mt-5, .-mt-6, .-mt-8) { margin-top: calc(-1 * var(--esp)); }
+  html:has(.gestao-painel) main :is(.gap-6, .gap-8) { gap: 12px; }
+  html:has(.gestao-painel) main :is(.space-y-6, .space-y-8) > :not([hidden]) ~ :not([hidden]) { margin-top: 12px; }
+  html:has(.gestao-painel) main :is(.mt-8, .mt-10, .mt-12, .mt-14) { margin-top: 16px; }
+
+  /* Cabeçalho: o título numa linha e os botões passam para baixo quando não cabem */
+  .gestao-painel .painel > header { flex-wrap: wrap; row-gap: 8px; }
+  .gestao-painel .painel > header > div:first-child { flex: 1 1 200px; min-width: 0; }
+  .gestao-painel .painel > header > div:last-child { flex-shrink: 1; flex-wrap: wrap; justify-content: flex-end; margin-left: auto; max-width: 100%; }
+  .gestao-painel .painel > header h1 { white-space: nowrap; }
+}
+
+/* REGRA RIGOROSA: todos os botões com texto têm 36px, a altura do botão SAIR.
+   Ficam de fora os de ícone, os passos numerados e as opções dos popups */
+:is(button, a)[class*="px-"]:is([class*="py-"], [class*="h-8"], [class*="h-9"], [class*="h-10"], [class*="h-11"], [class*="h-12"]):not([role="option"], [role="combobox"], [role="menuitem"], [class*="writing"]),
+.esj-btn-hover {
+  height: 36px;
+  min-height: 36px;
+  padding-top: 0;
+  padding-bottom: 0;
+  line-height: 1.2;
+}
+a[class*="px-"][class*="py-"]:not([class*="hidden"], [class*="block"], [class*="flex"]),
+a.esj-btn-hover:not([class*="hidden"], [class*="flex"]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* REGRA RIGOROSA: todos os campos têm 36px, como os botões (áreas de texto ficam de fora) */
+input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="range"], [type="color"], [type="file"]),
+select:not([multiple], [aria-hidden]),
+[role="combobox"]:not(textarea),
+.esj-field-file {
+  height: 36px;
+  min-height: 36px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+.esj-field-file { padding-top: 3px; padding-bottom: 3px; }
+.esj-field-file::file-selector-button {
+  display: inline-block;
+  margin: 0 12px 0 0;
+  padding-top: 5px;
+  padding-bottom: 5px;
+}
+
+/* REGRA: nos separadores, linha por baixo no hover e no activo, só da largura das letras */
+:is(.esj-tab, .esj-separador, [role="tab"]):hover,
+:is(.esj-tab-activo, .esj-separador-activo, [role="tab"][aria-selected="true"]) {
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
+}
+
+/* Uma só letra: o texto corrido, seja qual for a classe, usa --texto. Títulos (h e serif a negrito) ficam */
+:is([class*="text-xs"], [class*="text-sm"], [class*="text-base"], [class*="text-[13px]"], [class*="text-[14px]"], [class*="text-[15px]"], [class*="text-[16px]"], .esj-field, .esj-field-file, .esj-field-area):not(h1, h2, h3, h4, thead *, .font-serif.font-bold),
+p:is([class~="text-lg"], [class~="md:text-lg"], [class~="sm:text-lg"]):not(.font-bold) {
+  font-size: var(--texto);
+}
+/* Títulos pequenos continuam maiores do que o texto */
+:where(h2, h3, h4) { font-size: 16px; }
+:is(h2, h3, h4):is(.text-sm, .text-xs) { font-size: 14px; }
+h2.text-base, h3.text-base, h4.text-base { font-size: 16px; }
+thead th, thead th * { font-size: 12px; }
+
+/* Botões sem px- (menu lateral, separadores, largura total) e campo de ficheiro: também 36px */
+aside nav.flex-1 button,
+button.esj-separador,
+button[class*="w-full"][class*="py-"][class*="font-bold"]:not([role="option"]),
+input[type="file"] {
+  height: 36px;
+  min-height: 36px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+input[type="file"] { padding-top: 3px; padding-bottom: 3px; }
+
+/* Portal do estudante: título dos indicadores ligeiramente menor */
+.indicadores > div p:first-child { font-size: 12px !important; }
+.indicadores > div p:nth-child(2) { font-size: 11px !important; }
+
+/* REGRA: texto e ícone sempre centrados na vertical em todos os botões */
+:is(button, [role="button"], a.esj-btn-hover, a[class*="px-"][class*="py-"]):not([class*="flex-col"]) {
+  align-items: center;
+  align-content: center;
+}
+:is(button, a):has(> svg):is([class*="px-"], .esj-btn-hover):not([class*="flex"], [class*="hidden"], [class*="block"], [class*="grid"]) {
+  display: inline-flex;
+  justify-content: center;
+  column-gap: 6px;
+}
+
+/* REGRA: nos três painéis, título da página e das secções a 16px; título de cartão com a letra do texto.
+   Fica de fora o que se escreve nos editores e o corpo das notícias */
+.painel-conteudo :is(h1, h2, h3):not([contenteditable] *, .corpo-noticia *) { font-size: 16px !important; }
+.painel-conteudo h4:not([contenteditable] *, .corpo-noticia *) { font-size: var(--texto) !important; }
+.painel-conteudo .esj-separador { font-size: var(--texto) !important; }
+
+/* REGRA: etiquetas todas com a mesma altura (26px), em todo o site */
+span:is([class*="py-0.5"], [class~="py-1"]):is([class*="rounded"]):is([class*="bg-"], [class~="border"]):not([class*="hidden"]),
+.etiqueta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 26px !important;
+  min-height: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* Na mesma linha de um botão, a etiqueta tem a altura do botão (36px) */
+:is(button, a)[class*="px-"] ~ span:is([class*="py-0.5"], [class~="py-1"]):is([class*="rounded"]):is([class*="bg-"], [class~="border"]):not([class*="hidden"]),
+span:is([class*="py-0.5"], [class~="py-1"]):is([class*="rounded"]):is([class*="bg-"], [class~="border"]):not([class*="hidden"]):has(~ :is(button, a)[class*="px-"]) {
+  height: 36px !important;
+}
+
+/* Botões dentro das linhas de um cartão comprido: 30px */
+html body .botao-card.botao-card.botao-card.botao-card.botao-card.botao-card.botao-card {
+  height: 30px !important;
+  min-height: 0 !important;
+}
+
+/* REGRA: nas linhas compridas das tabelas, campos, botões e etiquetas têm 30px */
+html body .painel-conteudo table tbody tr td input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+html body .painel-conteudo table tbody tr td [role="combobox"],
+html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo table tbody tr td span[class*="py-"][class*="rounded"] {
+  height: 30px !important;
+  min-height: 0 !important;
+}
+
+/* REGRA: no cabeçalho das pautas, o título a 16px; linhas que andam juntas com o mesmo intervalo (campos sem a altura de 36px) */
+.painel-conteudo .pauta-titulo { font-size: 16px !important; }
+input.pauta-linha.pauta-linha { height: 17px; min-height: 0; line-height: 17px; }
+
+/* Botão de escolher ficheiro centrado, com a mesma margem em cima, em baixo e à esquerda */
+input[type="file"].campo-ficheiro { height: 36px; padding: 3px !important; line-height: 28px; }
+input[type="file"].campo-ficheiro::file-selector-button {
+  height: 28px; margin: 0 12px 0 0; padding: 0 14px; border: 0; border-radius: 4px; vertical-align: top;
+  background: #0F1C3F; color: #fff; font: inherit; font-weight: 700; cursor: pointer;
+}
+
+/* Títulos das colunas maiores do que o texto da lista */
+.painel-conteudo .lista-titulos.lista-titulos > span { font-size: 14px !important; }
+
+/* Nome da cadeira: igual na lista e no cartão */
+.painel-conteudo .titulo-cadeira.titulo-cadeira { font-size: 14px !important; }
+
+/* Pautas do docente: linhas mais baixas (campos e resultado a 26px) */
+html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo table.pauta-compacta tbody tr td { padding-top: 3px; padding-bottom: 3px; }
+html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo table.pauta-compacta tbody tr td input,
+html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo table.pauta-compacta tbody tr td [role="combobox"],
+html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo table.pauta-compacta tbody tr td span[class*="py-"][class*="rounded"] { height: 26px !important; min-height: 0; }
+
+/* Espaço entre a linha do número e o nome do estudante */
+.pauta-tabela.pauta-compacta tr > :nth-child(2),
+.pauta-tabela.pauta-compacta tbody td.pauta-nome { padding-left: 12px !important; }
+
+/* Margens dos painéis como no do docente: 20px entre os blocos, em todos */
+html body main.painel-conteudo.painel-conteudo > [class*="space-y-"] > :not([hidden]) ~ :not([hidden]) { margin-top: 20px; }
+
+/* As barras dos cartões sangram até à borda: nos cartões de 12px a margem negativa também é de 12px (a gestão já o faz) */
+
+/* Só no formulário de login: campos e botão ligeiramente mais altos */
+.form-login.form-login :is(input, button[type="submit"]) { height: 40px !important; min-height: 40px !important; }
+
+/* REGRA: nos painéis, os separadores não têm linha por baixo (nem no hover); no hover e no activo só as letras acendem */
+html:has(.painel-conteudo) :is(.esj-tab, .esj-separador, [role="tab"]):hover,
+html:has(.painel-conteudo) :is(.esj-tab-activo, .esj-separador-activo, [role="tab"][aria-selected="true"]) {
+  text-decoration-line: none;
+  color: theme("colors.sky.DEFAULT");
+}
+
+/* Nas pautas compactas, a caixa de escolha não cresce com os campos, e os campos ficam centrados na linha */
+html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo table.pauta-compacta tbody tr td input { vertical-align: middle; }
+html body .painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo.painel-conteudo table.pauta-compacta tbody tr td input[type="checkbox"] { height: 12px !important; }
+
+/* Na impressão as tabelas saem no tamanho normal */
+@media print { table { zoom: 1 !important; } }
+
+/* Início e propinas do estudante: letras menores em computador pequeno, etiquetas e células numa linha */
+.painel-estudante-inicio td span, .painel-estudante-propinas :is(th, td) { white-space: nowrap; }
+@media (max-width: 1365px) {
+  html body .painel :is(.painel-estudante-inicio, .painel-estudante-propinas) :is(p, div, span, strong, button, select, input, a, label, dt, dd, td, td *, h4) { font-size: 11px !important; }
+  html body .painel :is(.painel-estudante-inicio, .painel-estudante-propinas) :is(h2, h3) { font-size: 14px !important; }
+  html body .painel :is(.painel-estudante-inicio, .painel-estudante-propinas) :is(thead th, thead th *) { font-size: 11.5px !important; }
+  html body .painel .painel-estudante-inicio p.text-2xl { font-size: 16px !important; }
+  html body .painel .painel-estudante-inicio p.\!text-lg { font-size: 16px !important; }
+  html body .painel .painel-estudante-inicio span.text-2xl { font-size: 20px !important; }
+  html body .painel .painel-estudante-inicio :is(.text-\[9px\], .text-\[10px\]) { font-size: 10px !important; }
+}
+/* Portal do estudante no telemóvel: valores dos cartões das notas pouco acima da etiqueta */
+@media (max-width: 1023px) { html body .painel .painel-estudante-inicio span.nota-cartao { font-size: 12px !important; } }
+
+/* Telemóvel e tablet: as listas ficam numa linha, como no computador, e deslizam na horizontal */
+@media (max-width: 1023px) {
+  :has(> table) { overflow-x: auto; }
+  .painel table :is(th, td) { white-space: nowrap; }
+}
+
+/* Coluna do número de ordem, em todas as pautas e listas: só a largura do número */
+html body table:has(thead th.col-n:nth-child(1)) tr > :nth-child(1),
+html body table:has(thead th.col-n:nth-child(2)) tr > :nth-child(2),
+html body table:has(thead th:first-child input[type="checkbox"]) tr > :first-child { width: 33px !important; min-width: 33px !important; height: 33px; padding-left: 0 !important; padding-right: 0 !important; text-align: center; }
+html body table.pauta-compacta.pauta-compacta:has(thead th.col-n) tr > :first-child { width: 34px !important; min-width: 34px !important; }
+
+/* Gestão: os títulos das colunas têm o mesmo tamanho em todas as listas, numa só linha, mesmo nas que encolhem para caber */
+html body .gestao-painel table thead th { white-space: nowrap; }
+
+/* Álbuns no painel: o título acompanha o ecrã (a regra dos 16px fixava-o) */
+html body .painel-conteudo h2.album-titulo { font-size: clamp(13px, 1.3vw, 18px) !important; }
+
+/* O separador activo leva o fundo da barra de selectores que está por baixo dele */
+html body :has(> main [class*="lg:top-16"].bg-navy-50) > div .esj-separador-activo { background-color: theme("colors.navy.50"); }
+
+/* Folha da pauta: a letra acompanha a largura da folha em qualquer ecrã; os títulos são só um pouco maiores do que as linhas */
+.pauta-papel-caixa { container-type: inline-size; }
+html body table.pauta-papel tbody td { font-size: clamp(8.5px, 1.2cqw, 11.5px) !important; }
+html body table.pauta-papel thead th { font-size: clamp(9px, 1.25cqw, 12px) !important; }
+html body table.pauta-papel :is(th, td) { color: rgb(12 29 57 / 0.78); }
+
+/* Todas as tabelas dos painéis: a letra acompanha o ecrã e os títulos são sempre um pouco maiores do que as linhas.
+   Só o tamanho: o desenho de cada tabela fica o seu. A folha da pauta tem a sua medida; o texto escrito no editor fica como está */
+@media (min-width: 1024px) {
+  html body .painel-conteudo table:not(.pauta-papel, [contenteditable] table) tbody td { font-size: clamp(9.5px, 0.95vw, 13px) !important; }
+  html body .painel-conteudo table:not(.pauta-papel, [contenteditable] table) tbody td :is(p, span, a, div, strong, button, input, small, label) { font-size: inherit !important; }
+  html body .painel-conteudo table:not(.pauta-papel, [contenteditable] table) tbody td :is(small, p + p, [class*="text-[10px]"], [class*="text-[11px]"]) { font-size: 0.92em !important; }
+  html body .painel-conteudo table:not(.pauta-papel, [contenteditable] table) thead :is(th, th *) { font-size: calc(clamp(10.5px, 0.95vw + 0.5px, 13.5px) / var(--z, 1)) !important; }
+}
+
+/* Listas: deslizam sempre na horizontal (o cartão escondia o que sobrava) */
+.gestao-list-card.overflow-x-auto { overflow-x: auto; }
+
+/* Notícias no telemóvel e tablet: o título lê-se bem */
+@media (max-width: 1023px) {
+  html body .gestao-painel main table tbody td button.noticia-titulo { font-size: 12px !important; white-space: normal !important; overflow-wrap: break-word; line-height: 1.35; }
+  /* Menu por baixo do título: mais pequeno que o texto da lista */
+  html body .gestao-painel main table tbody td div:has(> div > button.noticia-titulo) > div:last-child :is(a, button, span) { font-size: 10px !important; }
+}
+
+/* Gestão no telemóvel: os selectores em duas colunas; o que ficar sozinho na última linha ocupa a largura toda */
+@media (max-width: 639px) {
+  html body .gestao-painel :is([class*="lg:top-16"].bg-navy-50.grid, #filtros-estudantes, .barra-duas) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 0.5rem; }
+  html body .gestao-painel :is([class*="lg:top-16"].bg-navy-50.grid, #filtros-estudantes, .barra-duas) > :not(select) { min-width: 0; width: auto !important; }
+  html body .gestao-painel :is([class*="lg:top-16"].bg-navy-50.grid, #filtros-estudantes, .barra-duas) > :nth-last-child(1 of :not(select)):nth-child(odd of :not(select)) { grid-column: 1 / -1; }
+  /* O texto de cada selector numa só linha, mesmo a 320px */
+  html body .gestao-painel :is([class*="lg:top-16"].bg-navy-50.grid, #filtros-estudantes, .barra-duas) button.esj-field { padding-left: 8px !important; font-size: 11px !important; }
+  html body .gestao-painel :is([class*="lg:top-16"].bg-navy-50.grid, #filtros-estudantes, .barra-duas) button.esj-field span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+@media (max-width: 359px) {
+  html body .gestao-painel :is([class*="lg:top-16"].bg-navy-50.grid, #filtros-estudantes, .barra-duas) button.esj-field { font-size: 10px !important; }
+}
+
+/* Telemóvel: o botão do cabeçalho fica na linha do título */
+@media (max-width: 639px) {
+  html body .gestao-painel .painel > header > div:first-child { flex: 1 1 auto; }
+}
+@media (max-width: 379px) {
+  html body .gestao-painel .painel > header { column-gap: 8px; }
+  html body .gestao-painel .painel > header h1 { font-size: 15px !important; }
+  html body .gestao-painel .painel > header button { font-size: 11px !important; padding-left: 8px !important; padding-right: 8px !important; }
+}
+
+/* Painel do docente em computador pequeno: letra das pautas a 11px; os títulos em maiúsculas já se distinguem */
+@media (min-width: 1024px) and (max-width: 1365px) {
+  html body .painel-conteudo table.pauta-docente.pauta-docente thead :is(th, th *) { font-size: 11px !important; }
+  html body .painel-conteudo table.pauta-docente.pauta-docente tbody :is(td, td *) { font-size: 11px !important; }
+}
+
+/* Listas das propinas: letra e títulos das colunas 1px mais pequenos do que nas outras listas (Silva, 26/12/2026) */
+html body .painel-conteudo table.pauta-tabela.lista-propinas tbody td,
+html body .painel-conteudo table.pauta-tabela.lista-propinas tbody td * { font-size: 10px !important; }
+html body .painel-conteudo table.pauta-tabela.lista-propinas thead th { font-size: 11px !important; }
+
+/* Lista 2026 (Ano lectivo): letra 2px mais pequena só nos ecrãs grandes; nos menores fica como as outras tabelas (Silva, 26/12/2026) */
+@media (min-width: 1280px) {
+  html body .painel-conteudo table.pauta-tabela.lista-2026 tbody td { font-size: calc(clamp(9.5px, 0.95vw, 13px) - 2px) !important; }
+  html body .painel-conteudo table.pauta-tabela.lista-2026 thead th { font-size: calc(clamp(10.5px, 0.95vw + 0.5px, 13.5px) / var(--z, 1) - 2px) !important; }
+}
+@media (min-width: 1024px) {
+  html body .painel-conteudo table.pauta-tabela.lista-propinas tbody td,
+  html body .painel-conteudo table.pauta-tabela.lista-propinas tbody td * { font-size: calc(clamp(9.5px, 0.95vw, 13px) - 1px) !important; }
+  html body .painel-conteudo table.pauta-tabela.lista-propinas thead th { font-size: calc((clamp(10.5px, 0.95vw + 0.5px, 13.5px) - 1px) / var(--z, 1)) !important; }
+}
+
+/* Barra de cima da gestão e menu de três pontos: a letra acompanha o ecrã (Silva, 26/12/2026) */
+html body .gestao-painel .painel > header h1.titulo-painel { font-size: clamp(15px, 1.3vw, 17px) !important; }
+html body .gestao-painel .painel > header p.sub-painel { font-size: clamp(9px, 0.77vw, 10px) !important; }
+html body .gestao-painel .painel > header p.descricao-painel { font-size: clamp(10px, 0.84vw, 11px) !important; }
+html body [role="menu"] .opcao-linha.opcao-linha { font-size: clamp(10px, calc(0.95vw - 1px), 13px) !important; }
+.opcao-linha svg { width: 1.2em; height: 1.2em; }
+
+/* Títulos dos separadores em todos os painéis: a letra acompanha o ecrã (Silva, 26/12/2026) */
+html:has(.painel-conteudo) body :is(.esj-separador, button[role="tab"]) { font-size: clamp(10px, 0.95vw, 12px) !important; }
+
+/* Lupa em todas as caixas de pesquisa que não tinham ícone (Silva, 26/12/2026) */
+html body input.campo-busca {
+  padding-left: 34px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238a93a5' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: 11px center !important;
+  background-size: 14px 14px !important;
+}
+
+/* Títulos do painel de gestão: crescem com o ecrã (Silva, 27/12/2026) */
+html body .titulo-pagina-responsivo.titulo-pagina-responsivo { font-size: clamp(18px, 1.2vw + 10px, 24px) !important; line-height: 1.25; }
+html body .titulo-evento-responsivo.titulo-evento-responsivo { font-size: clamp(14px, 0.9vw + 8px, 17px) !important; }
+html body .titulo-video-responsivo.titulo-video-responsivo { font-size: clamp(11px, 0.3vw + 8px, 13px) !important; }
+html body .titulo-calendario-responsivo.titulo-calendario-responsivo { font-size: clamp(18px, 1vw + 8px, 22px) !important; line-height: 1.25; }
+/* Título da estatística: menor que o título de página (Silva, 27/12/2026) */
+html body .titulo-estatistica-responsivo.titulo-estatistica-responsivo { font-size: clamp(16px, 0.8vw + 8px, 18px) !important; line-height: 1.25; }
+/* Título «Datas do ano lectivo» (Resumo do Calendário): 2px acima do título de página (Silva, 27/12/2026) */
+html body .titulo-datas-destaque.titulo-datas-destaque { font-size: clamp(20px, 1.2vw + 12px, 26px) !important; line-height: 1.25; }
+/* Descrição do Resumo do Calendário: mesma medida da descrição do painel (Silva, 27/12/2026) */
+html body .descricao-calendario-destaque.descricao-calendario-destaque { font-size: 12px !important; }
+/* «Área de gestão» da barra lateral: mesma medida do cabeçalho das páginas (Silva, 27/12/2026) */
+html body .titulo-area-gestao.titulo-area-gestao { font-size: 17px !important; }
+
+body { font-family: Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif; }
