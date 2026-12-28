@@ -73,25 +73,6 @@ function Interruptor({ on, label, onClick }: { on: boolean; label: string; onCli
 
 const CARTOES: Cartao[] = [
   {
-    id: 'metricool', nome: 'Metricool', exemplo: '',
-    texto: 'As redes que ligar em app.metricool.com passam a receber as notícias publicadas, sem mais configurações',
-    guia: {
-      titulo: 'Como ligar a Metricool',
-      links: [{ texto: 'Abrir app.metricool.com', href: 'https://app.metricool.com' }],
-      passos: [
-        `Entre em app.metricool.com, abra a marca ${DO_JORNAL} e ligue as redes sociais`,
-        'Abra as definições da conta, no separador API, e copie o token de acesso (a API só existe nos planos Advanced e Custom)',
-        'Os números userId e blogId aparecem no endereço da página quando a marca está aberta',
-        'Cole os três valores nos campos abaixo e carregue em Guardar. Só é preciso fazer isto uma vez: as redes ligadas depois aparecem sozinhas',
-      ],
-    },
-    campos: [
-      { id: 'metricoolUserId', label: 'userId', tipo: 'chave' },
-      { id: 'metricoolBlogId', label: 'blogId (marca)', tipo: 'chave' },
-      { id: 'metricoolToken', label: 'Token de acesso', tipo: 'chave', segredo: true },
-    ],
-  },
-  {
     id: 'facebook', nome: 'Facebook (Página)', partilha: 'facebook', liga: 'facebook', exemplo: `https://www.facebook.com/${SITE_ID}`,
     texto: `Publica na Página ${DO_JORNAL} a foto da notícia com o título, o resumo e o link`,
     guia: {
