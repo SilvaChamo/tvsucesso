@@ -89,6 +89,11 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
 
   useEffect(() => {
     void carregar();
+    // Uma vez ao abrir: a lista aparece já e só se relê se o site tiver notícias novas
+    fetch("/api/noticias/sincronizar", { method: "POST" })
+      .then((r) => r.json())
+      .then((r) => { if (r.novas) void carregar(); })
+      .catch(() => {});
     const guardado = localStorage.getItem(POR_PAGINA_KEY);
     if (guardado !== null && POR_PAGINA.includes(Number(guardado))) setPorPagina(Number(guardado));
   }, []);
@@ -702,7 +707,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
                 </li>
               ))}
             </ul>
-            <div className="mt-5 flex justify-end gap-2">
+            <div className="mt-[18px] flex justify-end gap-2">
               <button type="button" onClick={() => setSeo(null)} className="border border-[#ccd0d4] bg-white px-4 py-1.5 text-sm font-semibold text-[#50575e] hover:bg-[#f6f7f7]">
                 Fechar
               </button>
@@ -767,7 +772,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
         <div className="fixed inset-0 bg-navy-900/50 z-[10000] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Confirmar">
           <div className="w-full max-w-sm bg-white border border-navy-100 p-[15px]">
             <p className="text-center text-sm text-[#3c434a]">{ask.text}</p>
-            <div className="mt-5 flex justify-center gap-2">
+            <div className="mt-[18px] flex justify-center gap-2">
               <button type="button" onClick={() => { ask.done(false); setAsk(null); }} className="rounded-[3px] border border-[#ccd0d4] bg-white px-4 py-1.5 text-sm font-semibold text-[#50575e] hover:bg-[#f6f7f7]">Cancelar</button>
               <button type="button" onClick={() => { ask.done(true); setAsk(null); }} className="rounded-[3px] bg-[#d63638] px-5 py-1.5 text-sm font-semibold text-white hover:bg-[#b32d2e]">Sim</button>
             </div>
@@ -781,7 +786,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
             <p className="text-sm text-[#3c434a]">
               Apagar de vez {aApagar.length === 1 ? "esta notícia" : `estas ${aApagar.length} notícias`}? Não é possível recuperar
             </p>
-            <div className="mt-5 flex justify-center gap-2">
+            <div className="mt-[18px] flex justify-center gap-2">
               <button type="button" onClick={() => setAApagar(null)} className="border border-[#ccd0d4] bg-white px-4 py-1.5 text-sm font-semibold text-[#50575e] hover:bg-[#f6f7f7]">
                 Cancelar
               </button>
