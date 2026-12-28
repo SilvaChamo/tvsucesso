@@ -870,3 +870,5 @@ html body .titulo-area-gestao.titulo-area-gestao { font-size: 17px !important; }
 body { font-family: Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif; }
 .editor-noticia .selector-estado.selector-estado { height: clamp(28px, 26px + 0.4vw, 32px) !important; min-height: 0 !important; }
 .editor-noticia button.selector-estado.selector-estado.selector-estado.selector-estado.selector-estado.selector-estado { border-radius: 6px !important; }
+/* Lista de notícias: cantos como nos outros painéis de notícias */
+.ec-admin.lista-noticias.lista-noticias :is(button, select, input:not([type="checkbox"]):not([type="radio"]), .overflow-x-auto):not(.d-nada) { border-radius: 6px !important; }

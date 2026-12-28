@@ -2,7 +2,7 @@
 
 // Página de notícias igual à do painel dos jornais (painel único), sobre os dados da TV Sucesso
 import { Fragment, useEffect, useState } from "react";
-import { AlertTriangle, Archive, Plus, Recycle, Trash2, Wrench, X } from "lucide-react";
+import { AlertTriangle, Archive, Plus, Recycle, Trash2, X } from "lucide-react";
 import { CarregandoTexto } from "@/components/Carregando";
 import AdminSelect from "./AdminSelect";
 import NoticiaForm from "./NoticiaForm";
@@ -28,9 +28,8 @@ const temFoto = (n: NoticiaGestao) => !!n.image && n.image !== "/studentes.jpg";
 
 // Medidas do painel dos jornais
 const botaoTopo = "flex h-9 items-center justify-center gap-1.5 whitespace-nowrap px-4 text-sm font-normal md:h-8 md:px-2.5 md:text-[12px] min-[1500px]:h-9 min-[1500px]:px-4 min-[1500px]:text-sm";
-const select = "h-9 md:h-8 md:min-w-0 md:text-[12px] min-[1500px]:h-9 min-[1500px]:text-sm border border-[#ccd0d4] text-sm bg-white px-2 outline-none focus:border-[color:var(--cor-principal)]";
 const icone = "inline-flex h-9 w-9 shrink-0 items-center justify-center border md:h-8 md:w-8 min-[1500px]:h-9 min-[1500px]:w-9";
-const botaoFiltro = "h-9 md:h-8 md:px-2 md:text-[12px] md:whitespace-nowrap min-[1500px]:h-9 min-[1500px]:px-4 min-[1500px]:text-sm px-4 text-sm font-semibold border";
+const botaoColuna = "!h-6 !min-h-0 whitespace-nowrap border px-3 text-[12px] font-semibold";
 const campo = "w-full h-8 px-2 border border-[#ccd0d4] bg-white text-[12px] min-[1500px]:text-sm";
 const etiqueta = "block text-[11px] min-[1500px]:text-[12px] font-bold mb-1";
 // Os títulos das colunas são sempre maiores do que o texto das linhas
@@ -47,14 +46,6 @@ function verificacoes(n: NoticiaGestao) {
   ];
 }
 
-const fotoAbre = (src: string) =>
-  new Promise<boolean>((resolve) => {
-    const img = new Image();
-    img.onload = () => resolve(true);
-    img.onerror = () => resolve(false);
-    img.src = src;
-  });
-
 export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial = "activas" }: { vistaInicial?: "activas" | "arquivado"; onAction: (m: string) => void; onIrNewsletter: () => void }) {
   const [itens, setItens] = useState<NoticiaGestao[] | null>(null);
   const [erro, setErro] = useState("");
@@ -62,12 +53,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
   const [aEditar, setAEditar] = useState<NoticiaGestao | null | undefined>(undefined);
   const [vista, setVista] = useState<Vista>(vistaInicial);
   const [pesquisa, setPesquisa] = useState("");
-  const [ano, setAno] = useState("");
-  const [categoria, setCategoria] = useState("");
-  const [semImagem, setSemImagem] = useState(false);
   /** Notícias cuja foto não abre; `null` = sem esse filtro. */
-  const [partidas, setPartidas] = useState<string[] | null>(null);
-  const [accao, setAccao] = useState("");
   const [marcadas, setMarcadas] = useState<string[]>([]);
   const [pagina, setPagina] = useState(1);
   const [porPagina, setPorPagina] = useState(30);
@@ -101,16 +87,12 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
   const botaoNova = <button id="btn-criar-noticia" type="button" hidden onClick={() => setAEditar(null)} />;
 
   const todas = itens ?? [];
-  const anos = Array.from(new Set(todas.map((n) => n.published_at.slice(0, 4)))).sort().reverse();
   const categorias = Array.from(new Set([...CATEGORIAS_BASE, ...todas.flatMap((n) => n.categorias ?? [])]));
   const filtradas = todas.filter((n) => {
     const estado = estadoDe(n);
     if (vista === "activas" ? estado === "arquivado" || estado === "lixo" : estado !== vista) return false;
     if (pesquisa && !n.title.toLowerCase().includes(pesquisa.trim().toLowerCase())) return false;
-    if (ano && !n.published_at.startsWith(ano)) return false;
-    if (categoria && !(n.categorias ?? []).includes(categoria)) return false;
-    if (partidas && !partidas.includes(n.slug)) return false;
-    return !semImagem || !temFoto(n);
+    return true;
   });
   const tamanho = porPagina || Math.max(filtradas.length, 1);
   const paginas = Math.max(1, Math.ceil(filtradas.length / tamanho));
@@ -133,7 +115,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
     <div className="flex items-center gap-1 whitespace-nowrap text-[13px] text-[#50575e] md:text-[12px] min-[1500px]:text-[13px]">
       {seta("Anterior", "‹", actual - 1, actual <= 1)}
       <span className="px-2 tabular-nums">
-        {actual} / {paginas}
+        {actual} de {paginas}
       </span>
       {seta("Seguinte", "›", actual + 1, actual >= paginas)}
     </div>
@@ -143,7 +125,6 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
     try {
       await trabalho();
       setMarcadas([]);
-      setAccao("");
       onAction(mensagem);
     } catch (e) {
       onAction(cmsError(e));
@@ -209,23 +190,11 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
 
   const limparSeleccao = () => {
     setMarcadas([]);
-    setAccao("");
     setPagina(1);
   };
   const abrirVista = (v: Vista) => {
     setVista((actualVista) => (actualVista === v ? "activas" : v));
     limparSeleccao();
-  };
-
-  const repararImagens = async () => {
-    if (partidas) return setPartidas(null);
-    onAction("A verificar as imagens…");
-    const falhas = await Promise.all(todas.map(async (n) => (temFoto(n) && !(await fotoAbre(n.image)) ? n.slug : "")));
-    const lista = falhas.filter(Boolean);
-    if (!lista.length) return onAction("Todas as imagens abrem");
-    setPartidas(lista);
-    limparSeleccao();
-    onAction("Abra cada notícia da lista e substitua a imagem");
   };
 
   const abrirRapida = (n: NoticiaGestao) => {
@@ -284,21 +253,11 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
   }
 
   return (
-    <div className="ec-admin text-[#2c3338]">
+    <div className="ec-admin lista-noticias text-[#2c3338]">
       {botaoNova}
 
       <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col items-stretch gap-3 [&>button]:justify-center sm:flex-row sm:flex-wrap sm:items-center md:flex-nowrap md:gap-2 min-[1500px]:gap-4">
-          <h1 className="max-md:hidden w-full text-2xl font-normal sm:w-auto md:text-xl min-[1500px]:text-2xl">Notícias</h1>
-          <button
-            type="button"
-            aria-pressed={!!partidas}
-            onClick={() => void repararImagens()}
-            className={`${botaoTopo} ${partidas ? "bg-amber-600" : "bg-amber-500 hover:bg-amber-600"} text-white`}
-          >
-            <Wrench className="h-4 w-4" />
-            Reparar Imagens
-          </button>
           <button type="button" onClick={() => setAEditar(null)} className={`${botaoTopo} border border-[color:var(--cor-principal)] bg-white text-[color:var(--cor-principal)] hover:bg-[#f6f7f7]`}>
             <Plus className="h-4 w-4" />
             Adicionar nova
@@ -332,74 +291,6 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
         </div>
       </div>
 
-      <div className="mb-4 grid grid-cols-2 gap-2 md:flex md:flex-nowrap md:items-center md:gap-1.5 min-[1500px]:gap-2">
-        <AdminSelect aria-label="Acções em massa" className={select} value={accao} onChange={(e) => setAccao(e.target.value)}>
-          <option value="">Acções em massa</option>
-          {vista !== "activas" && <option value="publicado">Repor e publicar</option>}
-          {vista !== "arquivado" && <option value="arquivado">Arquivar</option>}
-          {vista !== "lixo" ? <option value="lixo">Mover para o lixo</option> : <option value="apagar">Apagar de vez</option>}
-        </AdminSelect>
-
-        {marcadas.length > 0 && accao && (
-          <button
-            type="button"
-            onClick={() => (accao === "apagar" ? setAApagar(marcadas) : void mover(marcadas, accao as EstadoNoticia, "Alteração aplicada"))}
-            className={`${botaoFiltro} ${accao === "lixo" || accao === "apagar" ? "border-[#d63638] bg-[#d63638] text-white" : "border-[color:var(--cor-principal)] bg-[var(--cor-principal)] text-white"}`}
-          >
-            {accao === "arquivado" ? "Arquivar" : accao === "publicado" ? "Publicar" : "Eliminar"} ({marcadas.length})
-          </button>
-        )}
-        {marcadas.length > 0 && (
-          <button type="button" onClick={limparSeleccao} className={`${botaoFiltro} border-[#ccd0d4] bg-white text-[#50575e] hover:bg-[#f6f7f7]`}>
-            Cancelar
-          </button>
-        )}
-
-        <AdminSelect
-          aria-label="Data"
-          className={select}
-          value={ano}
-          onChange={(e) => {
-            setAno(e.target.value);
-            setPagina(1);
-          }}
-        >
-          <option value="">Todas as datas</option>
-          {anos.map((a) => (
-            <option key={a} value={a}>
-              {a}
-            </option>
-          ))}
-        </AdminSelect>
-        <AdminSelect
-          aria-label="Categoria"
-          className={select}
-          value={categoria}
-          onChange={(e) => {
-            setCategoria(e.target.value);
-            setPagina(1);
-          }}
-        >
-          <option value="">Todas as categorias</option>
-          {categorias.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </AdminSelect>
-        <button
-          type="button"
-          aria-pressed={semImagem}
-          onClick={() => {
-            setSemImagem((v) => !v);
-            setPagina(1);
-          }}
-          className={`h-9 whitespace-nowrap border px-3 text-sm font-normal md:h-8 md:px-2 md:text-[12px] min-[1500px]:h-9 min-[1500px]:px-3 min-[1500px]:text-sm ${semImagem ? "border-amber-500 bg-amber-50 text-amber-700 shadow-inner" : "border-[#ccd0d4] bg-white text-[#2c3338] hover:bg-[#f6f7f7]"}`}
-        >
-          {semImagem ? "A mostrar sem imagem" : "Filtrar sem imagem"}
-        </button>
-      </div>
-
       <div className="overflow-x-auto border border-[#ccd0d4] bg-white">
         <table className="w-full border-collapse text-[12px] max-[819px]:text-[11px] max-[819px]:[&_th]:!text-[12px] max-[819px]:[&_tr>*:nth-child(2)]:!pr-1 max-[819px]:[&_tr>*:nth-child(n+3)]:!px-1 min-[1500px]:text-[13px] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!pl-2.5 [&_tr>*:first-child]:!pr-1 [&_tr>*:nth-child(2)]:!pl-1 [&_tr>*:not(:nth-child(2)):not([colspan])]:w-px [&_tr>*:nth-child(n+3)]:whitespace-nowrap [&_tr>*:nth-child(n+3)]:!pl-[7px] [&_tr>*:nth-child(n+3):not(:last-child)]:!pr-[8px]">
           <thead>
@@ -412,11 +303,40 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
                   onChange={(e) => setMarcadas(e.target.checked ? visiveis.map((n) => n.slug) : [])}
                 />
               </th>
-              <th className={`${coluna} min-[1500px]:min-w-[300px]`}>Título</th>
-              <th className={`${coluna} max-md:hidden`}>Categorias</th>
-              <th className={coluna}>Data</th>
-              <th className={coluna}>Hits</th>
-              <th className={coluna}>SEO</th>
+              {marcadas.length > 0 ? (
+                <th colSpan={5} className={coluna}>
+                  <div className="-my-0.5 flex h-6 items-center gap-2">
+                    {(
+                      [
+                        ...(vista !== "activas" ? [["publicado", "Repor e publicar"]] : []),
+                        ...(vista !== "arquivado" ? [["arquivado", "Arquivar"]] : []),
+                        vista !== "lixo" ? ["lixo", "Mover para o lixo"] : ["apagar", "Apagar de vez"],
+                      ] as [string, string][]
+                    ).map(([accao, nome]) => (
+                      <button
+                        key={accao}
+                        type="button"
+                        onClick={() => (accao === "apagar" ? setAApagar(marcadas) : void mover(marcadas, accao as EstadoNoticia, "Alteração aplicada"))}
+                        className={`${botaoColuna} ${accao === "lixo" || accao === "apagar" ? "border-[#d63638] bg-[#d63638] text-white" : "border-[color:var(--cor-principal)] bg-[var(--cor-principal)] text-white"}`}
+                      >
+                        {nome}
+                      </button>
+                    ))}
+                    <button type="button" onClick={limparSeleccao} className={`${botaoColuna} border-[#ccd0d4] bg-white text-[#50575e]`}>
+                      Cancelar
+                    </button>
+                    <span className="text-[12px] font-normal">{marcadas.length} {marcadas.length === 1 ? "seleccionada" : "seleccionadas"}</span>
+                  </div>
+                </th>
+              ) : (
+                <>
+                  <th className={`${coluna} min-[1500px]:min-w-[300px]`}>Título</th>
+                  <th className={`${coluna} max-md:hidden`}>Categorias</th>
+                  <th className={coluna}>Data</th>
+                  <th className={coluna}>Hits</th>
+                  <th className={coluna}>SEO</th>
+                </>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -490,7 +410,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
                                 type="button"
                                 title={n.title}
                                 onClick={() => setAEditar(n)}
-                                className="noticia-titulo line-clamp-2 max-w-[520px] max-md:!max-w-full max-md:!block max-md:!w-full break-words text-left text-[12px] font-bold leading-snug text-[color:var(--cor-principal)] hover:text-[color:var(--cor-escura)] min-[1500px]:text-[14px]"
+                                className="noticia-titulo line-clamp-2 max-w-[520px] max-md:!max-w-full max-md:!block max-md:!w-full break-words text-left text-[12px] font-bold leading-snug text-[color:var(--cor-principal)] hover:!text-[#159BDB] min-[1500px]:text-[14px]"
                               >
                                 {n.title}
                               </button>
@@ -500,11 +420,11 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
                                 <Fragment key={a.rotulo}>
                                   {k > 0 && <span className="text-gray-300">|</span>}
                                   {a.href ? (
-                                    <a href={a.href} target="_blank" rel="noreferrer" className="hover:text-[color:var(--cor-principal)]">
+                                    <a href={a.href} target="_blank" rel="noreferrer" className="hover:text-[#159BDB]">
                                       {a.rotulo}
                                     </a>
                                   ) : (
-                                    <button type="button" onClick={a.on} className={a.perigo ? "hover:text-[#d63638]" : "hover:text-[color:var(--cor-principal)]"}>
+                                    <button type="button" onClick={a.on} className={a.perigo ? "hover:text-[#d63638]" : "hover:text-[#159BDB]"}>
                                       {a.rotulo}
                                     </button>
                                   )}
@@ -520,9 +440,9 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
                           : (n.categorias ?? []).map((c, k) => (
                               <Fragment key={c}>
                                 {k > 0 && <span className="text-gray-400">, </span>}
-                                <button type="button" onClick={() => setCategoria(c)} className="text-left text-[color:var(--cor-principal)] hover:text-[color:var(--cor-escura)]">
+                                <span className="text-[color:var(--cor-principal)]">
                                   {c}
-                                </button>
+                                </span>
                               </Fragment>
                             ))}
                       </td>
