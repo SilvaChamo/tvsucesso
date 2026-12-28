@@ -46,7 +46,7 @@ function BotaoFoto({ label, icon: Icon, onClick, className = "hover:bg-black/80"
 function Cabecalho({ titulo, aberto, alternar, subir, descer }: { titulo: string; aberto: boolean; alternar: () => void; subir?: () => void; descer?: () => void }) {
   return (
     <div className={`flex cursor-pointer items-center justify-between p-2.5 ${aberto ? "border-b border-[#ccd0d4]" : ""}`} onClick={alternar}>
-      <h2 className="text-[14px] font-semibold text-[#1d2327]">{titulo}</h2>
+      <h2 className="whitespace-nowrap text-[clamp(12px,1.5vw,14px)] font-semibold text-[#1d2327]">{titulo}</h2>
       <div className="flex items-center gap-1">
         {([["cima", subir, ArrowUp], ["baixo", descer, ArrowDown]] as const).map(([dir, mover, Icon]) => (
           <button
@@ -154,8 +154,31 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
   useLayoutEffect(() => {
     const el = tituloRef.current;
     if (!el) return;
-    el.style.height = "auto";
-    el.style.height = `${el.scrollHeight + 2}px`;
+    // Uma só linha: a letra encolhe até o título caber (mínimo 8px; só aí passa para outra linha)
+    const ajustar = () => {
+      el.style.fontSize = "";
+      el.style.whiteSpace = "nowrap";
+      const estilo = getComputedStyle(el);
+      const margem = parseFloat(estilo.paddingLeft) + parseFloat(estilo.paddingRight);
+      let letra = parseFloat(estilo.fontSize);
+      while (el.scrollWidth > el.clientWidth && letra > 8) {
+        letra = Math.max(8, Math.min(letra - 0.5, letra * (el.clientWidth - margem) / (el.scrollWidth - margem)));
+        el.style.fontSize = `${letra}px`;
+      }
+      if (el.scrollWidth > el.clientWidth) el.style.whiteSpace = "";
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight + 2}px`;
+    };
+    ajustar();
+    // Quando a largura muda o título pode passar a duas linhas
+    let largura = el.clientWidth;
+    const observador = new ResizeObserver(() => {
+      if (el.clientWidth === largura) return;
+      largura = el.clientWidth;
+      ajustar();
+    });
+    observador.observe(el);
+    return () => observador.disconnect();
   }, [titulo]);
 
   const mover = (chave: string, passo: -1 | 1) => {
@@ -299,10 +322,10 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
           </button>
         </div>
         <div className="flex gap-2 border-t border-[#ccd0d4] bg-[#f6f7f7] p-3">
-          <button type="submit" disabled={ocupado} className={`${botao} flex-1 bg-[#1C2E5C] text-white hover:bg-[#0F1C3F]`}>
+          <button type="submit" disabled={ocupado} className={`${botao} botao-publicar flex-1 bg-[#1C2E5C] text-white hover:bg-[#0F1C3F]`}>
             {ocupado ? "A guardar…" : noticia && estado === (noticia.estado ?? "publicado") ? "Actualizar" : ACCAO[estado]}
           </button>
-          <button type="button" disabled={ocupado} onClick={onSair} className={`${botao} flex-1 border border-[#ccd0d4] bg-white text-[#50575e]`}>
+          <button type="button" disabled={ocupado} onClick={onSair} className={`${botao} botao-publicar flex-1 border border-[#ccd0d4] bg-white text-[#50575e]`}>
             Cancelar
           </button>
         </div>
@@ -410,10 +433,10 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
   };
 
   return (
-    <div className="ec-admin ec-editor text-[#2c3338]">
-      <h1 className="mb-4 text-[20px] font-normal text-[#1d2327] sm:text-[23px]">{noticia ? "Editar artigo" : "Adicionar artigo"}</h1>
-      <form onSubmit={guardar} className="flex flex-col gap-5 lg:flex-row">
-        <div className="min-w-0 flex-1 space-y-5">
+    <div className="ec-admin ec-editor editor-noticia text-[#2c3338]">
+      <h1 className="mb-4 text-[clamp(18px,1.2vw+13px,24px)] font-normal text-[#1d2327]">{noticia ? "Editar artigo" : "Adicionar artigo"}</h1>
+      <form onSubmit={guardar} className="flex flex-col gap-[18px] min-[640px]:flex-row">
+        <div className="min-w-0 flex-1 space-y-[18px]">
           <textarea
             ref={tituloRef}
             rows={1}
@@ -423,7 +446,7 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
             value={titulo}
             onChange={(e) => setTitulo(e.target.value.replace(/\s*\n+\s*/g, " "))}
             onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
-            className={`${campo} block min-h-[50px] resize-y rounded-[6px] px-3 py-2.5 text-[1.25rem] leading-snug`}
+            className={`${campo} block min-h-[50px] resize-y rounded-[6px] px-3 py-2.5 text-[clamp(13px,0.4vw+11px,15px)] leading-snug`}
           />
           <div className={`${cartao} overflow-hidden`}>
             <RichEditor value={conteudo} newsTitle={titulo} onChange={setConteudo} />
@@ -437,7 +460,7 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
           </div>
         </div>
 
-        <div className="flex w-full flex-col gap-5 lg:w-[280px] lg:shrink-0">{ordem.map((c) => cartoes[c])}</div>
+        <div className="flex w-full flex-col gap-[18px] min-[640px]:w-[clamp(210px,28vw,280px)] min-[640px]:shrink-0">{ordem.map((c) => cartoes[c])}</div>
       </form>
 
       {preVer && (

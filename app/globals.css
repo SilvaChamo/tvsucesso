@@ -470,6 +470,17 @@ select:not(.appearance-none):not([multiple]) {
   border-radius: 0 !important;
 }
 
+/* Editor de notícias: cantos arredondados (excepção aos cantos rectos) */
+.editor-noticia [class*="rounded"]:not([class*="rounded-full"]):not(.ProseMirror *),
+.editor-noticia :is(textarea, select, button, input:not([type="checkbox"]):not([type="radio"])):not([class*="rounded-full"]):not(.ProseMirror *),
+.editor-noticia .ec-editor > div {
+  border-radius: clamp(6px, 5.1px + 0.28vw, 8px) !important;
+}
+
+.editor-noticia button.botao-publicar.botao-publicar.botao-publicar.botao-publicar.botao-publicar.botao-publicar { border-radius: 4px !important; }
+/* A barra de ferramentas só arredonda em cima: a linha que a separa do texto fica direita */
+.editor-noticia .ec-editor[data-jornal] > div:first-child.flex { border-bottom-left-radius: 0 !important; border-bottom-right-radius: 0 !important; }
+
 /* Pautas: uma linha por célula, colunas aconchegadas; o scroll horizontal só aparece quando não cabem */
 table.pauta-tabela th,
 table.pauta-tabela td { white-space: nowrap; }

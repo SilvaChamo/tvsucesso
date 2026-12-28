@@ -157,9 +157,9 @@
   display: flex;
 }
 .ec-editor .ProseMirror .ec-fig-bar > * {
-  padding: 2px 7px;
-  font-size: 11px;
-  line-height: 18px;
+  padding: 0 5px;
+  font-size: 10px;
+  line-height: 16px;
   font-style: normal;
   color: #1d2327;
   background: rgba(255, 255, 255, 0.92);
