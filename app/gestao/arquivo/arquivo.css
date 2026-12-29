@@ -29,4 +29,4 @@
 
 /* Cantos já definidos no painel: cartões 8px, botões e campos 6px */
 .ec-admin.arquivo [class*="rounded"]:not([class*="rounded-full"]) { border-radius: 8px !important; }
-.ec-admin.arquivo :is(button, select, input:not([type="checkbox"]):not([type="radio"]), a[class*="rounded"]):not([class*="rounded-full"]):not([aria-pressed]) { border-radius: 6px !important; }
+.ec-admin.arquivo :is(button, select, input:not([type="checkbox"]):not([type="radio"]), a[class*="rounded"], label[class*="rounded"]):not([class*="rounded-full"]):not([aria-pressed]) { border-radius: 6px !important; }

@@ -15,7 +15,7 @@ export default function ArquivoTabs({ active, right, mobileAction, mobileBelow, 
     `relative ${first ? 'pl-0 pr-3' : 'px-3'} py-2 text-sm ${on ? 'text-[color:var(--cor-escura)]' : 'text-[#50575e] hover:text-[color:var(--cor-escura)]'}`;
   const line = (first = false) => <span aria-hidden="true" className={`absolute -bottom-px h-[2px] bg-[var(--cor-principal)] ${first ? 'left-0 right-[10px]' : 'inset-x-[10px]'}`} />;
   return (
-    <div className="mb-5 flex flex-wrap items-end justify-between gap-2 border-b border-[#ccd0d4]">
+    <div className="mb-[18px] flex flex-wrap items-end justify-between gap-2 border-b border-[#ccd0d4]">
       <div className={`flex items-end ${mobileAction ? 'max-md:w-full max-md:items-center max-md:gap-2' : ''}`}>
         {withSlots && <div id="ec-bulk-check" className="mr-3 flex items-center self-center empty:hidden" />}
         {/* Telemóvel: os separadores passam a um selector */}

@@ -44,7 +44,7 @@ export default function CategoriasPainel({ onMudou, onAbrir }: { onMudou: () => 
 
   return (
     <div className="cantos">
-      <button type="button" onClick={() => setNova(VAZIO)} className="mb-4 inline-flex h-9 items-center gap-1.5 bg-[var(--cor-principal)] px-4 text-[13px] text-white">
+      <button type="button" onClick={() => setNova(VAZIO)} className="mb-[18px] inline-flex h-9 items-center gap-1.5 bg-[var(--cor-principal)] px-4 text-[13px] text-white">
         <Plus className="h-4 w-4" /> Adicionar categoria
       </button>
 

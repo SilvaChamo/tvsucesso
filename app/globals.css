@@ -471,6 +471,8 @@ select:not(.appearance-none):not([multiple]) {
 }
 
 /* Cartão das redes sociais: os cantos dos cartões do painel */
+/* Botões e campos do painel: 6px, sempre (só os círculos e os interruptores ficam redondos) */
+.ec-admin.ec-admin.ec-admin :is(button:not([class*="rounded-full"]), input:not([type="checkbox"]):not([type="radio"]), select, textarea, a[class*="border"]):not(.d-nada) { border-radius: 6px !important; }
 .ec-admin .cartao-redes,
 .ec-admin :is(div, form).cartao { border-radius: 8px !important; }
 

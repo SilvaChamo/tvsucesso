@@ -225,7 +225,7 @@ export default function ArquivoPage() {
       />
 
       {creating && !aberta && (
-        <form onSubmit={create} className="mb-5 flex flex-wrap items-center gap-2 rounded border border-[#ccd0d4] bg-white p-3">
+        <form onSubmit={create} className="mb-[18px] flex flex-wrap items-center gap-2 rounded border border-[#ccd0d4] bg-white p-3">
           <label htmlFor="nome-pasta" className="text-sm font-semibold">Nome da pasta</label>
           <input id="nome-pasta" autoFocus required maxLength={80} value={nome} onChange={(e) => setNome(limitWords(e.target.value))} placeholder="Ex.: Eleições 2026 (máx. 4 palavras)" className="h-8 min-w-[16rem] flex-1 rounded-[3px] border border-[#ccd0d4] px-2 text-sm outline-none focus:border-[color:var(--cor-principal)]" />
           <button type="submit" disabled={saving} className="h-8 rounded-[3px] bg-[var(--cor-principal)] px-4 text-sm text-white disabled:opacity-50">{saving ? 'A criar…' : 'Criar'}</button>

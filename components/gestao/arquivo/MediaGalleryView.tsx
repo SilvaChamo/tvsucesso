@@ -540,15 +540,16 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
         {!bare && (
         <>
         {/* Header Estilo WP */}
-        <div className="pt-0 pb-4 max-md:pb-0">
+        <div className="pt-0">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 md:gap-2 xl:gap-4 max-md:gap-2">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2 max-md:gap-y-1 md:flex-nowrap md:gap-x-2 xl:gap-x-4 max-md:w-full">
             <div className="flex max-w-full flex-nowrap items-center gap-1.5 overflow-x-auto sm:gap-2 max-md:w-full max-md:overflow-visible">
             {/* O botão está sempre na linha; fica inutilizado onde não serve (arquivo fora da pasta e fotos partilhadas). */}
+            {tabsRow}
             <label
               aria-disabled={uploadDisabled || !!folderList}
               title={uploadDisabled || folderList ? (source === 'partilhado' ? 'As fotos partilhadas chegam por e-mail.' : 'No Arquivo, as fotos adicionam-se dentro de cada pasta (menu Arquivo de fotos).') : undefined}
-              className={`inline-flex h-8 max-md:h-9 max-md:px-3 max-md:text-[13px] shrink-0 items-center justify-center whitespace-nowrap px-1.5 sm:px-2 2xl:px-3 text-center bg-white border border-[color:var(--cor-principal)] text-[color:var(--cor-escura)] rounded-[3px] text-[10px] sm:text-xs 2xl:text-sm transition-all ${uploadDisabled || folderList ? 'cursor-not-allowed opacity-40' : 'hover:bg-[#f6f7f7] cursor-pointer'}`}
+              className={`inline-flex h-9 max-md:px-3 max-md:text-[13px] shrink-0 items-center justify-center whitespace-nowrap px-1.5 sm:px-2 2xl:px-3 text-center bg-white border border-[color:var(--cor-principal)] text-[color:var(--cor-escura)] rounded-[3px] text-[10px] sm:text-xs 2xl:text-sm transition-all ${uploadDisabled || folderList ? 'cursor-not-allowed opacity-40' : 'hover:bg-[#f6f7f7] cursor-pointer'}`}
             >
               {uploading ? 'A carregar...' : (<><span className="md:hidden">Adicionar multimédia</span><span className="max-md:hidden 2xl:hidden">Adicionar</span><span className="hidden 2xl:inline">Adicionar ficheiros multimédia</span></>)}
               <input
@@ -604,7 +605,6 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                 }}
               />
             </label>
-            {tabsRow}
             </div>
           </div>
 
@@ -615,7 +615,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
               placeholder="Procurar itens multimédia..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="h-8 max-md:h-9 max-md:text-[13px] pl-8 pr-2 border border-[#ccd0d4] rounded-[3px] text-sm outline-none focus:border-[color:var(--cor-principal)] focus:ring-1 focus:ring-[color:var(--cor-principal)] w-full md:text-[12px] xl:text-sm"
+              className="h-9 max-md:text-[13px] pl-8 pr-2 border border-[#ccd0d4] rounded-[3px] text-sm outline-none focus:border-[color:var(--cor-principal)] focus:ring-1 focus:ring-[color:var(--cor-principal)] w-full md:text-[12px] xl:text-sm"
             />
             <Search className="absolute left-2.5 top-2 max-md:top-2.5 w-3.5 h-3.5 text-[#50575e]" />
           </div>
@@ -625,7 +625,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                 onClick={() => setView((v) => (v === 'arquivo' ? 'galeria' : 'arquivo'))}
                 title={view === 'arquivo' ? 'Voltar à galeria' : 'Arquivadas'}
                 aria-pressed={view === 'arquivo'}
-                className={`inline-flex h-8 w-8 max-md:h-9 max-md:w-9 items-center justify-center rounded-md border ${view === 'arquivo' ? 'border-[color:var(--cor-principal)] bg-[var(--cor-principal)] text-white' : 'border-[#ccd0d4] bg-white text-[#50575e] hover:bg-[#f6f7f7]'}`}
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-md border ${view === 'arquivo' ? 'border-[color:var(--cor-principal)] bg-[var(--cor-principal)] text-white' : 'border-[#ccd0d4] bg-white text-[#50575e] hover:bg-[#f6f7f7]'}`}
               >
                 <Archive className="w-4 h-4" />
               </button>
@@ -633,7 +633,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                 onClick={() => setView((v) => (v === 'lixo' ? 'galeria' : 'lixo'))}
                 title={view === 'lixo' ? 'Voltar à galeria' : 'Lixo'}
                 aria-pressed={view === 'lixo'}
-                className={`inline-flex h-8 w-8 max-md:h-9 max-md:w-9 items-center justify-center rounded-md border ${view === 'lixo' ? 'border-[#d63638] bg-[#d63638] text-white' : 'border-[#ccd0d4] bg-white text-[#50575e] hover:bg-[#f6f7f7]'}`}
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-md border ${view === 'lixo' ? 'border-[#d63638] bg-[#d63638] text-white' : 'border-[#ccd0d4] bg-white text-[#50575e] hover:bg-[#f6f7f7]'}`}
               >
                 <Trash2 className="w-4 h-4" />
               </button>
@@ -644,7 +644,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
       </div>
 
         {/* Toolbar de Filtros - AGORA FIXA */}
-        <div className="ec-sticky-bar sticky z-40 bg-[#f0f0f1] pt-4 pb-4 max-md:py-2">
+        <div className="ec-sticky-bar sticky z-40 bg-[#f0f0f1] py-[18px] max-md:py-2">
           <div className="flex flex-wrap items-center rounded-lg bg-white border border-[#ccd0d4] p-2 gap-2 shadow-sm">
               {isBulkMode && (
                 <input 
@@ -663,19 +663,19 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
               
               <button 
                 onClick={() => setViewMode('list')}
-                className={`p-1.5 rounded-md ${viewMode === 'list' ? 'bg-[#f0f0f1] text-[color:var(--cor-principal)]' : 'text-[#50575e] hover:text-[color:var(--cor-principal)]'}`}
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-md ${viewMode === 'list' ? 'bg-[#f0f0f1] text-[color:var(--cor-principal)]' : 'text-[#50575e] hover:text-[color:var(--cor-principal)]'}`}
               >
                 <ListIcon className="w-5 h-5" />
               </button>
               <button 
                 onClick={() => setViewMode('grid')}
-                className={`p-1.5 rounded-md ${viewMode === 'grid' ? 'bg-[#f0f0f1] text-[color:var(--cor-principal)]' : 'text-[#50575e] hover:text-[color:var(--cor-principal)]'}`}
+                className={`inline-flex h-9 w-9 items-center justify-center rounded-md ${viewMode === 'grid' ? 'bg-[#f0f0f1] text-[color:var(--cor-principal)]' : 'text-[#50575e] hover:text-[color:var(--cor-principal)]'}`}
               >
                 <LayoutGrid className="w-5 h-5" />
               </button>
 
               <AdminSelect 
-                className="ml-2 md:ml-0 xl:ml-2 max-md:ml-0 h-8 max-md:min-w-[130px] max-md:flex-1 text-sm md:text-[12px] xl:text-sm border-[#ccd0d4] rounded-md bg-white px-2"
+                className="ml-2 md:ml-0 xl:ml-2 max-md:ml-0 h-9 max-md:min-w-[130px] max-md:flex-1 text-sm md:text-[12px] xl:text-sm border-[#ccd0d4] rounded-md bg-white px-2"
                 value={fileTypeFilter}
                 onChange={(e) => {
                   if (e.target.value.startsWith('zip:')) onPickZip?.(e.target.value.slice(4)); // descompacta na página; o filtro fica como estava
@@ -696,7 +696,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
               </AdminSelect>
               
               <AdminSelect 
-                className="h-8 max-md:min-w-[130px] max-md:flex-1 text-sm md:text-[12px] xl:text-sm border-[#ccd0d4] rounded-md bg-white px-2"
+                className="h-9 max-md:min-w-[130px] max-md:flex-1 text-sm md:text-[12px] xl:text-sm border-[#ccd0d4] rounded-md bg-white px-2"
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
               >
@@ -711,7 +711,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
               {!isBulkMode ? (
                 <button 
                   onClick={() => setIsBulkMode(true)}
-                  className="ml-2 md:ml-0 xl:ml-2 max-md:ml-0 h-8 px-4 md:px-2.5 xl:px-4 max-sm:px-2 text-sm md:text-[12px] xl:text-sm max-sm:text-[12px] font-normal border border-[#ccd0d4] rounded-md bg-white hover:bg-[#f6f7f7] whitespace-nowrap"
+                  className="ml-2 md:ml-0 xl:ml-2 max-md:ml-0 h-9 px-4 md:px-2.5 xl:px-4 max-sm:px-2 text-sm md:text-[12px] xl:text-sm max-sm:text-[12px] font-normal border border-[#ccd0d4] rounded-md bg-white hover:bg-[#f6f7f7] whitespace-nowrap"
                 >
                   Selecção em massa
                 </button>
@@ -741,7 +741,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                   )}
                   <button 
                     onClick={() => { setIsBulkMode(false); setSelectedIds(new Set()); }}
-                    className="h-8 px-4 text-sm border border-[#ccd0d4] rounded-md bg-white hover:bg-[#f6f7f7] whitespace-nowrap"
+                    className="h-9 px-4 text-sm border border-[#ccd0d4] rounded-md bg-white hover:bg-[#f6f7f7] whitespace-nowrap"
                   >
                     Cancelar
                   </button>
@@ -754,7 +754,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                   <button 
                     disabled={currentPage === 1}
                     onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
-                    className="p-1 border border-[#ccd0d4] bg-white rounded-md disabled:opacity-30"
+                    className="inline-flex h-9 w-9 items-center justify-center border border-[#ccd0d4] bg-white rounded-md disabled:opacity-30"
                   >
                     <ChevronLeft className="w-4 h-4" />
                   </button>
@@ -764,7 +764,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                   <button 
                     disabled={currentPage === totalPages || totalPages === 0}
                     onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
-                    className="p-1 border border-[#ccd0d4] bg-white rounded-md disabled:opacity-30"
+                    className="inline-flex h-9 w-9 items-center justify-center border border-[#ccd0d4] bg-white rounded-md disabled:opacity-30"
                   >
                     <ChevronRight className="w-4 h-4" />
                   </button>

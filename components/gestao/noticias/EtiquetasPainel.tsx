@@ -35,7 +35,7 @@ export default function EtiquetasPainel() {
 
   return (
     <div className="cantos">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-[18px] flex flex-wrap items-center justify-between gap-3">
         <input type="search" aria-label="Pesquisar etiquetas" placeholder="Pesquisar etiquetas…" value={procura} onChange={(e) => setProcura(e.target.value)} className={`${campo} max-w-md flex-1`} />
         <button type="button" disabled={!lista} onClick={() => setNova({ name: "", slug: "" })} className="inline-flex h-9 items-center gap-1.5 bg-[var(--cor-principal)] px-4 text-[13px] text-white disabled:opacity-50">
           <Plus className="h-4 w-4" /> Adicionar etiqueta

@@ -283,7 +283,7 @@ export default function RedesSociais() {
 
   return (
     <div className="ec-admin text-[#2c3338]">
-      <div className="mb-4 flex justify-end">
+      <div className="mb-[18px] flex justify-end">
         <button onClick={() => load(true)} disabled={checking} className="flex h-9 items-center gap-1.5 border border-[var(--cor-principal)] px-4 text-[13px] font-medium text-[var(--cor-principal)] hover:bg-[#f6f7f7] disabled:opacity-50">
           <RefreshCw className={`h-4 w-4 ${checking ? 'animate-spin' : ''}`} /> Verificar ligação
         </button>

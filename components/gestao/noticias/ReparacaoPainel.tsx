@@ -139,7 +139,7 @@ export default function ReparacaoPainel({ onMudou }: { onMudou: () => void }) {
 
   return (
     <div className="cantos">
-      <div className="mb-4 flex flex-wrap items-center justify-end gap-3">
+      <div className="mb-[18px] flex flex-wrap items-center justify-end gap-3">
         <span className="text-[13px] font-semibold">{noticias ? `${noticias.length} ${noticias.length === 1 ? "notícia" : "notícias"} a reparar` : "A analisar notícias e biblioteca…"}</span>
         {marcadas.length > 0 && <button type="button" onClick={() => void eliminar(marcadas)} className={`${botao} text-red-600`}><Trash2 className="h-4 w-4" /> Eliminar ({marcadas.length})</button>}
         <button type="button" aria-label="Desfazer" title="Desfazer" disabled={!historico.length} onClick={() => void desfazer()} className={botao}><Undo2 className="h-4 w-4" /></button>

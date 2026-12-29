@@ -75,7 +75,7 @@ export default function NoticiasEmailPainel({ onAbrir, onMudou }: { onAbrir: (sl
 
   return (
     <div className="cantos text-[#2c3338]">
-      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+      <div className="mb-[18px] flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <p className="min-w-0 max-w-xl text-[13px] text-[#50575e]">Envie um Word com notícias para o e-mail da redacção: o sistema lê o e-mail e cria cada notícia</p>
         <div className="flex shrink-0 gap-2">
           <a href="/api/noticias-email/modelo" className="botao flex h-9 items-center gap-1.5 border border-[color:var(--cor-principal)] px-4 text-[13px] font-medium text-[color:var(--cor-principal)] hover:bg-[#f0f7f4]">
@@ -92,7 +92,7 @@ export default function NoticiasEmailPainel({ onAbrir, onMudou }: { onAbrir: (sl
       )}
       {msg && <div className={`mb-4 cartao border px-4 py-2 text-[13px] ${msg.tipo === 'ok' ? 'border-green-200 bg-green-50 text-green-800' : 'border-red-200 bg-red-50 text-red-700'}`}>{msg.texto}</div>}
 
-      <div className="mb-4 flex border-b border-[#ccd0d4]">
+      <div className="mb-[18px] flex border-b border-[#ccd0d4]">
         {([['info', 'Explicação e definições'], ['noticias', `Notícias recebidas${itens.length ? ` (${itens.length})` : ''}`]] as const).map(([id, nome]) => (
           <button key={id} type="button" onClick={() => setAba(id)} className={`-mb-px px-5 py-2.5 text-[13px] font-medium ${aba === id ? 'border-b-2 border-[color:var(--cor-principal)] text-[color:var(--cor-escura)]' : 'text-[#50575e] hover:text-[color:var(--cor-escura)]'}`}>{nome}</button>
         ))}

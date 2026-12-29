@@ -33,10 +33,10 @@ const estadoDe = (n: NoticiaGestao): EstadoNoticia => n.estado ?? "publicado";
 const temFoto = (n: NoticiaGestao) => !!n.image && n.image !== "/studentes.jpg";
 
 // Medidas do painel dos jornais
-const botaoTopo = "flex h-9 items-center justify-center gap-1.5 whitespace-nowrap px-4 text-sm font-normal md:h-8 md:px-2.5 md:text-[12px] min-[1500px]:h-9 min-[1500px]:px-4 min-[1500px]:text-sm";
-const icone = "inline-flex h-9 w-9 shrink-0 items-center justify-center border md:h-8 md:w-8 min-[1500px]:h-9 min-[1500px]:w-9";
+const botaoTopo = "flex h-9 items-center justify-center gap-1.5 whitespace-nowrap px-4 text-sm font-normal md:h-9 md:px-2.5 md:text-[12px] min-[1500px]:h-9 min-[1500px]:px-4 min-[1500px]:text-sm";
+const icone = "inline-flex h-9 w-9 shrink-0 items-center justify-center border md:h-9 md:w-9 min-[1500px]:h-9 min-[1500px]:w-9";
 const botaoColuna = "!h-6 !min-h-0 whitespace-nowrap border px-3 text-[12px] font-semibold";
-const campo = "w-full h-8 px-2 border border-[#ccd0d4] bg-white text-[12px] min-[1500px]:text-sm";
+const campo = "w-full h-9 px-2 border border-[#ccd0d4] bg-white text-[12px] min-[1500px]:text-sm";
 const etiqueta = "block text-[11px] min-[1500px]:text-[12px] font-bold mb-1";
 // Os títulos das colunas são sempre maiores do que o texto das linhas
 const coluna = "p-3 px-2 min-[1500px]:px-3 text-[13px] min-[1500px]:text-[15px]";
@@ -150,7 +150,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction
       aria-label={rotulo}
       disabled={parada}
       onClick={() => setPagina(destino)}
-      className="h-9 min-w-9 border border-[#ccd0d4] bg-white px-2 hover:border-[color:var(--cor-principal)] disabled:opacity-40 md:h-8 md:min-w-8 min-[1500px]:h-9 min-[1500px]:min-w-9"
+      className="h-9 min-w-9 border border-[#ccd0d4] bg-white px-2 hover:border-[color:var(--cor-principal)] disabled:opacity-40 md:h-9 md:min-w-9 min-[1500px]:h-9 min-[1500px]:min-w-9"
     >
       {sinal}
     </button>
@@ -317,7 +317,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction
     <div className="ec-admin lista-noticias text-[#2c3338]">
       {botaoNova}
 
-      <div className="mb-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+      <div className="mb-[18px] flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col items-stretch gap-3 [&>button]:justify-center sm:flex-row sm:flex-wrap sm:items-center md:flex-nowrap md:gap-2 min-[1500px]:gap-4">
           <button type="button" onClick={() => setAEditar(null)} className={`${botaoTopo} border border-[color:var(--cor-principal)] bg-white text-[color:var(--cor-principal)] hover:bg-[#f6f7f7]`}>
             <Plus className="h-4 w-4" />
@@ -340,7 +340,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction
               setPesquisa(e.target.value);
               setPagina(1);
             }}
-            className="campo-busca h-9 w-full min-w-0 flex-1 border border-[#ccd0d4] px-3 text-sm outline-none focus:border-[color:var(--cor-principal)] md:h-8 md:max-w-64 md:text-[12px] min-[1500px]:h-9 min-[1500px]:text-sm"
+            className="campo-busca h-9 w-full min-w-0 flex-1 border border-[#ccd0d4] px-3 text-sm outline-none focus:border-[color:var(--cor-principal)] md:h-9 md:max-w-64 md:text-[12px] min-[1500px]:h-9 min-[1500px]:text-sm"
           />
           {(["arquivado", "lixo"] as const).map((v) => (
             <button
@@ -593,7 +593,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction
                                   type="button"
                                   onClick={juntarCategoria}
                                   disabled={!novaCat.trim()}
-                                  className="h-8 shrink-0 border border-[color:var(--cor-principal)] px-3 text-[12px] font-bold text-[color:var(--cor-principal)] hover:bg-[#f6f7f7] disabled:opacity-50 min-[1500px]:text-sm"
+                                  className="h-9 shrink-0 border border-[color:var(--cor-principal)] px-3 text-[12px] font-bold text-[color:var(--cor-principal)] hover:bg-[#f6f7f7] disabled:opacity-50 min-[1500px]:text-sm"
                                 >
                                   + Adicionar
                                 </button>
@@ -630,10 +630,10 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction
                                 />
                               </label>
                               <div className="mt-2 flex justify-end gap-2">
-                                <button type="button" onClick={gravarRapida} className="h-8 bg-[var(--cor-principal)] px-6 text-[12px] font-bold text-white hover:bg-[var(--cor-escura)] min-[1500px]:text-sm">
+                                <button type="button" onClick={gravarRapida} className="h-9 bg-[var(--cor-principal)] px-6 text-[12px] font-bold text-white hover:bg-[var(--cor-escura)] min-[1500px]:text-sm">
                                   Actualizar Notícia
                                 </button>
-                                <button type="button" onClick={() => setRapida(null)} className="h-8 border border-[#ccd0d4] px-6 text-[12px] font-bold text-[#1d2327] hover:bg-white min-[1500px]:text-sm">
+                                <button type="button" onClick={() => setRapida(null)} className="h-9 border border-[#ccd0d4] px-6 text-[12px] font-bold text-[#1d2327] hover:bg-white min-[1500px]:text-sm">
                                   Cancelar
                                 </button>
                               </div>
@@ -662,7 +662,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction
                 setPagina(1);
                 localStorage.setItem(POR_PAGINA_KEY, e.target.value);
               }}
-              className="h-9 border border-[#ccd0d4] bg-white px-1.5 text-[13px] text-[#2c3338] md:h-8 md:text-[12px] min-[1500px]:h-9 min-[1500px]:text-[13px]"
+              className="h-9 border border-[#ccd0d4] bg-white px-1.5 text-[13px] text-[#2c3338] md:h-9 md:text-[12px] min-[1500px]:h-9 min-[1500px]:text-[13px]"
             >
               {POR_PAGINA.map((v) => (
                 <option key={v} value={String(v)}>
