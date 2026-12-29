@@ -1,32 +1,5 @@
 [
  {
-  "nome": "Porta da Esperança",
-  "genero": "Entretenimento",
-  "texto": "",
-  "imagem": "",
-  "horario": "Por definir",
-  "id": "porta",
-  "pagina": "porta"
- },
- {
-  "nome": "Terapia de Amor",
-  "genero": "Entretenimento",
-  "texto": "",
-  "imagem": "",
-  "horario": "Por definir",
-  "id": "terapia",
-  "pagina": "terapia"
- },
- {
-  "nome": "Magia do Amor",
-  "genero": "Entretenimento",
-  "texto": "",
-  "imagem": "",
-  "horario": "Domingo, 17:30",
-  "id": "magia",
-  "pagina": "magia"
- },
- {
   "nome": "Momento de Oração",
   "genero": "Religioso",
   "texto": "Espaço diário dedicado à espiritualidade, reflexão e fortalecimento da fé, com orações, leituras bíblicas e mensagens de paz e esperança",

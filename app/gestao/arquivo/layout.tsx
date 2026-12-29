@@ -1,4 +1,3 @@
-import "./arquivo.css";
 import Entrada from "@/components/gestao/Entrada";
 
 export default function Layout({ children }: { children: React.ReactNode }) {

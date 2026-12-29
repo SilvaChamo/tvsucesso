@@ -15,10 +15,7 @@ const nextConfig = {
       "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzg3OTAxMDgzLCJleHAiOjIxMDMyNjEwODN9.Tb-G_3LeHG0a7c9oY7gMcF_CeEgTH4fQTrtHMEtXitQ",
   },
   // Imagens guardadas 7 dias no navegador; sem "immutable" porque os nomes não mudam quando a foto muda
-  // A maquete abre em «/» sem o nome do ficheiro no endereço; o endereço antigo leva para lá (o «#» mantém-se)
-  async rewrites() {
-    return { beforeFiles: [{ source: "/", destination: "/maquete-mocambique-em-concerto.html" }] };
-  },
+  // O endereço antigo da maquete leva para «/» (o «#» mantém-se)
   async redirects() {
     return [{ source: "/maquete-mocambique-em-concerto.html", destination: "/", permanent: false }];
   },

@@ -1,0 +1,2316 @@
+// Comportamento da página principal e do painel da produção (antes dentro do HTML). Corre uma vez, depois de a marcação existir
+declare const FB: any;
+declare global {
+  interface Window {
+    mqPanel: any;
+  }
+}
+const aoCarregar = (f: () => void) => (document.readyState === "complete" ? setTimeout(f) : addEventListener("load", f));
+
+export default function arrancar() {
+  const $ = (s?: any) => [...document.querySelectorAll(s)];
+  const banner = document.querySelector('[data-id="91650b6"]');
+  const pageOf = { entretenimento: 0, programa: 1, batidas: 2, perfis: 1, candidata: 1, ele: 1 };
+  // um interesse de cada vez, guardado no navegador para se manter ao actualizar
+  // shortcut: só neste navegador; na versão real fica na conta do candidato
+  let mine: any = null,
+    asking: any = null;
+  try {
+    mine = JSON.parse((localStorage.getItem("mqInteresse") as any));
+  } catch (e) {}
+  function keep(v?: any) {
+    mine = v;
+    try {
+      v ? localStorage.setItem("mqInteresse", JSON.stringify(v)) : localStorage.removeItem("mqInteresse");
+    } catch (e) {}
+  }
+  function showMine(gone?: any) {
+    const s = document.getElementById("mq-ele"),
+      box = s!.querySelector(".mq-ele-box"),
+      d = mine && (CANDS as any)[mine.cand];
+    s!.querySelector("h2")!.textContent = d
+      ? mine.ok
+        ? "Presença confirmada"
+        : "O seu interesse foi enviado"
+      : gone
+        ? "Desistiu do interesse"
+        : "Ainda não manifestou interesse";
+    s!.querySelector("p")!.textContent = d
+      ? mine.ok
+        ? "Compareça no domingo às 17:30. Se não puder ir, fale com a produção"
+        : "Confirme a presença para ser chamado ao palco, ou desista"
+      : "Escolha uma participante para mostrar interesse";
+    if (!d) {
+      box!.innerHTML = '<button type="button" class="tvsg-fb-filter-btn is-active" data-go="perfis">Ver participantes</button>';
+      return;
+    }
+    box!.innerHTML =
+      '<article class="tvsg-fb-card mq-person"><div class="tvsg-fb-thumb-wrap"><img class="tvsg-fb-thumb" alt=""></div><div class="tvsg-fb-meta"><h3 class="tvsg-fb-title"></h3><div class="tvsg-fb-subtitle"></div><div class="mq-row">' +
+      (mine.ok ? "" : '<button type="button" class="tvsg-fb-filter-btn is-active mq-ok">Confirmar presença</button>') +
+      '<button type="button" class="tvsg-fb-filter-btn mq-quit">Desistir</button></div></div></article>';
+    box!.querySelector("img")!.src = d.f[0];
+    box!.querySelector("h3")!.textContent = d.t;
+    box!.querySelector(".tvsg-fb-subtitle")!.textContent = d.s;
+  }
+  function interest() {
+    if (mine && (CANDS as any)[mine.cand]) {
+      go("ele");
+      if (mine.cand != cand)
+        document.querySelector("#mq-ele p")!.textContent =
+          "Só pode mostrar interesse por uma participante. Desista deste para escolher outra";
+      return scrollTo(0, 0);
+    }
+    asking = cand;
+    const d = document.getElementById("mq-inscricao");
+    d!.querySelector("select")!.value = "Homem";
+    d!.querySelector("[type=submit]")!.textContent = "Enviar interesse";
+    (d as any)!.showModal();
+    d!.focus();
+  }
+  // shortcut: horário fixo no ficheiro (duração do Concerto assumida em 2h); na versão real vem da grelha de programação
+  function onAir(p?: any) {
+    if (location.search.includes("directo")) return true;
+    const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Maputo" })),
+      m = d.getHours() * 60 + d.getMinutes();
+    return p == "mec" ? d.getDay() == 0 && m >= 1050 && m < 1170 : m >= 960 && m < 1080;
+  }
+  const list = (p?: any) => $((p == "mec" ? "#mq-programa .tvsg-fb-grid:not([data-sub])" : "#mq-batidas") + " .tvsg-fb-card");
+  const box = (p?: any) => document.querySelector("[data-player=" + p + "]");
+  function live(p?: any) {
+    const el = box(p);
+    (el as any)!.style.backgroundImage = "";
+    el!.innerHTML =
+      '<iframe class="mq-kick" src="https://player.kick.com/TvSucesso?autoplay=true" title="Tv Sucesso em directo" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
+  }
+  function show(p?: any, title?: any, note?: any, img?: any) {
+    box(p)!.innerHTML =
+      (img ? '<img src="' + img + '" alt="">' : "") +
+      '<button type="button" class="mq-play" aria-label="Reproduzir"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></button><span><b>' +
+      note +
+      "</b> " +
+      title +
+      "</span>";
+  }
+  // leitor oficial do Facebook: é o único que arranca sozinho o vídeo (começa sem som)
+  let sdk: any;
+  function facebook() {
+    return (
+      sdk ||
+      (sdk = new Promise<void>((ok, no) => {
+        const s = document.createElement("script");
+        s.src = "https://connect.facebook.net/pt_PT/sdk.js#xfbml=0&version=v19.0";
+        s.onload = () => {
+          FB.init({ xfbml: false, version: "v19.0" });
+          FB.Event.subscribe("xfbml.ready", (m?: any) => {
+            if (m.type == "video") m.instance.play();
+          });
+          ok();
+        };
+        s.onerror = () => {
+          sdk = null;
+          no();
+        };
+        document.body.appendChild(s);
+      }))
+    );
+  }
+  function load(card?: any, p?: any) {
+    const v = JSON.parse(card.dataset.tvsgFbVideo),
+      el = box(p),
+      w = Math.round(Math.min((el as any)!.offsetWidth, ((el as any)!.offsetHeight * 16) / 9));
+    const i = card.querySelector("img");
+    (el as any)!.style.backgroundImage = i ? "url(" + i.src + ")" : "";
+    el!.innerHTML = '<div class="fb-video" data-autoplay="true" data-allowfullscreen="true" data-width="' + w + '"></div>';
+    (el!.firstChild as any)!.dataset.href = v.url;
+    facebook()
+      .then(() => FB.XFBML.parse(el))
+      .catch(() => {
+        el!.innerHTML = '<a class="mq-fb" href="' + v.url + '" target="_blank">Ver no Facebook</a>';
+      });
+  }
+  aoCarregar(() => setTimeout(() => facebook().catch(() => {}), 300));
+  let sub = "magia",
+    cand = "Ana",
+    sec = "dashboard";
+  const CANDS = {
+    Ana: {
+      t: "Ana, 29 anos",
+      s: "Matola · Vendedora, mãe de um filho",
+      w: "Um homem responsável que goste de crianças",
+      a: "Sou calma e trabalhadora, vendo no mercado e passo os domingos com o meu filho",
+      l: "Cozinhar, ir à igreja e ouvir marrabenta",
+      f: [
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PHJlY3QgeD0iLTIwMCIgd2lkdGg9IjgwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMxYzJlNWMiLz48cmVjdCB4PSIxMzQiIHk9IjEwMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEzMCIgcng9IjYiIGZpbGw9IiMxYjEyMGQiLz48cmVjdCB4PSIxNTAiIHk9IjEwMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEzMCIgcng9IjYiIGZpbGw9IiMxYjEyMGQiLz48cmVjdCB4PSIyMzgiIHk9IjEwMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEzMCIgcng9IjYiIGZpbGw9IiMxYjEyMGQiLz48cmVjdCB4PSIyNTQiIHk9IjEwMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEzMCIgcng9IjYiIGZpbGw9IiMxYjEyMGQiLz48cGF0aCBkPSJNODAgMzAwYzYtNjYgNTItOTggMTIwLTk4czExNCAzMiAxMjAgOTh6IiBmaWxsPSIjZTVhOTNjIi8+PHJlY3QgeD0iMTgwIiB5PSIxNTgiIHdpZHRoPSI0MCIgaGVpZ2h0PSI1NiIgcng9IjE4IiBmaWxsPSIjOGQ1YTNiIi8+PGVsbGlwc2UgY3g9IjIwMCIgY3k9IjEyMiIgcng9IjUyIiByeT0iNjIiIGZpbGw9IiM4ZDVhM2IiLz48cGF0aCBkPSJNMTQ4IDExMmMwLTQwIDIyLTYyIDUyLTYyczUyIDIyIDUyIDYyYy0yMi0xMC0zNi0yOC00MC00MC0xNCAyMi0zOCAzNi02NCA0MHoiIGZpbGw9IiMxYjEyMGQiLz48Y2lyY2xlIGN4PSIxODAiIGN5PSIxMjQiIHI9IjUiIGZpbGw9IiMxYjEyMGQiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIxMjQiIHI9IjUiIGZpbGw9IiMxYjEyMGQiLz48cGF0aCBkPSJNMTgyIDE1MnExOCAxNCAzNiAwIiBzdHJva2U9IiM1YTJhMjAiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PHJlY3QgeD0iLTIwMCIgd2lkdGg9IjgwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiM1YTNkMTIiLz48cmVjdCB4PSIxMzQiIHk9IjEwMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEzMCIgcng9IjYiIGZpbGw9IiMxYjEyMGQiLz48cmVjdCB4PSIxNTAiIHk9IjEwMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEzMCIgcng9IjYiIGZpbGw9IiMxYjEyMGQiLz48cmVjdCB4PSIyMzgiIHk9IjEwMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEzMCIgcng9IjYiIGZpbGw9IiMxYjEyMGQiLz48cmVjdCB4PSIyNTQiIHk9IjEwMCIgd2lkdGg9IjEyIiBoZWlnaHQ9IjEzMCIgcng9IjYiIGZpbGw9IiMxYjEyMGQiLz48cGF0aCBkPSJNODAgMzAwYzYtNjYgNTItOTggMTIwLTk4czExNCAzMiAxMjAgOTh6IiBmaWxsPSIjZTllY2VmIi8+PHJlY3QgeD0iMTgwIiB5PSIxNTgiIHdpZHRoPSI0MCIgaGVpZ2h0PSI1NiIgcng9IjE4IiBmaWxsPSIjOGQ1YTNiIi8+PGVsbGlwc2UgY3g9IjIwMCIgY3k9IjEyMiIgcng9IjUyIiByeT0iNjIiIGZpbGw9IiM4ZDVhM2IiLz48cGF0aCBkPSJNMTQ4IDExMmMwLTQwIDIyLTYyIDUyLTYyczUyIDIyIDUyIDYyYy0yMi0xMC0zNi0yOC00MC00MC0xNCAyMi0zOCAzNi02NCA0MHoiIGZpbGw9IiMxYjEyMGQiLz48Y2lyY2xlIGN4PSIxODAiIGN5PSIxMjQiIHI9IjUiIGZpbGw9IiMxYjEyMGQiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIxMjQiIHI9IjUiIGZpbGw9IiMxYjEyMGQiLz48cGF0aCBkPSJNMTgyIDE1MnExOCAxNCAzNiAwIiBzdHJva2U9IiM1YTJhMjAiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjkwIDMwIDIyMCAxNjUiIHByZXNlcnZlQXNwZWN0UmF0aW89InhNaWRZTWlkIHNsaWNlIj48cmVjdCB4PSItMjAwIiB3aWR0aD0iODAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iIzI0MzQ0NyIvPjxyZWN0IHg9IjEzNCIgeT0iMTAwIiB3aWR0aD0iMTIiIGhlaWdodD0iMTMwIiByeD0iNiIgZmlsbD0iIzFiMTIwZCIvPjxyZWN0IHg9IjE1MCIgeT0iMTAwIiB3aWR0aD0iMTIiIGhlaWdodD0iMTMwIiByeD0iNiIgZmlsbD0iIzFiMTIwZCIvPjxyZWN0IHg9IjIzOCIgeT0iMTAwIiB3aWR0aD0iMTIiIGhlaWdodD0iMTMwIiByeD0iNiIgZmlsbD0iIzFiMTIwZCIvPjxyZWN0IHg9IjI1NCIgeT0iMTAwIiB3aWR0aD0iMTIiIGhlaWdodD0iMTMwIiByeD0iNiIgZmlsbD0iIzFiMTIwZCIvPjxwYXRoIGQ9Ik04MCAzMDBjNi02NiA1Mi05OCAxMjAtOThzMTE0IDMyIDEyMCA5OHoiIGZpbGw9IiMyYjhhM2UiLz48cmVjdCB4PSIxODAiIHk9IjE1OCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjU2IiByeD0iMTgiIGZpbGw9IiM4ZDVhM2IiLz48ZWxsaXBzZSBjeD0iMjAwIiBjeT0iMTIyIiByeD0iNTIiIHJ5PSI2MiIgZmlsbD0iIzhkNWEzYiIvPjxwYXRoIGQ9Ik0xNDggMTEyYzAtNDAgMjItNjIgNTItNjJzNTIgMjIgNTIgNjJjLTIyLTEwLTM2LTI4LTQwLTQwLTE0IDIyLTM4IDM2LTY0IDQweiIgZmlsbD0iIzFiMTIwZCIvPjxjaXJjbGUgY3g9IjE4MCIgY3k9IjEyNCIgcj0iNSIgZmlsbD0iIzFiMTIwZCIvPjxjaXJjbGUgY3g9IjIyMCIgY3k9IjEyNCIgcj0iNSIgZmlsbD0iIzFiMTIwZCIvPjxwYXRoIGQ9Ik0xODIgMTUycTE4IDE0IDM2IDAiIHN0cm9rZT0iIzVhMmEyMCIgc3Ryb2tlLXdpZHRoPSI1IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii02MCAtOTAgNTIwIDM5MCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNaWQgc2xpY2UiPjxyZWN0IHg9Ii0yMDAiIHk9Ii0xMDAiIHdpZHRoPSI4MDAiIGhlaWdodD0iNDAwIiBmaWxsPSIjNGExZjJhIi8+PHJlY3QgeD0iMTM0IiB5PSIxMDAiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMzAiIHJ4PSI2IiBmaWxsPSIjMWIxMjBkIi8+PHJlY3QgeD0iMTUwIiB5PSIxMDAiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMzAiIHJ4PSI2IiBmaWxsPSIjMWIxMjBkIi8+PHJlY3QgeD0iMjM4IiB5PSIxMDAiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMzAiIHJ4PSI2IiBmaWxsPSIjMWIxMjBkIi8+PHJlY3QgeD0iMjU0IiB5PSIxMDAiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMzAiIHJ4PSI2IiBmaWxsPSIjMWIxMjBkIi8+PHBhdGggZD0iTTgwIDMwMGM2LTY2IDUyLTk4IDEyMC05OHMxMTQgMzIgMTIwIDk4eiIgZmlsbD0iIzE5NzFjMiIvPjxyZWN0IHg9IjE4MCIgeT0iMTU4IiB3aWR0aD0iNDAiIGhlaWdodD0iNTYiIHJ4PSIxOCIgZmlsbD0iIzhkNWEzYiIvPjxlbGxpcHNlIGN4PSIyMDAiIGN5PSIxMjIiIHJ4PSI1MiIgcnk9IjYyIiBmaWxsPSIjOGQ1YTNiIi8+PHBhdGggZD0iTTE0OCAxMTJjMC00MCAyMi02MiA1Mi02MnM1MiAyMiA1MiA2MmMtMjItMTAtMzYtMjgtNDAtNDAtMTQgMjItMzggMzYtNjQgNDB6IiBmaWxsPSIjMWIxMjBkIi8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMTI0IiByPSI1IiBmaWxsPSIjMWIxMjBkIi8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMTI0IiByPSI1IiBmaWxsPSIjMWIxMjBkIi8+PHBhdGggZD0iTTE4MiAxNTJxMTggMTQgMzYgMCIgc3Ryb2tlPSIjNWEyYTIwIiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==",
+      ],
+    },
+    Célia: {
+      t: "Célia, 34 anos",
+      s: "Maputo · Enfermeira, gosta de dançar",
+      w: "Alguém alegre e trabalhador",
+      a: "Trabalho por turnos num centro de saúde e gosto de rir e de conversar",
+      l: "Dançar, caminhar na marginal e ver novelas",
+      f: [
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PHJlY3QgeD0iLTIwMCIgd2lkdGg9IjgwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMzYjFmM2YiLz48Y2lyY2xlIGN4PSIyMDAiIGN5PSIxMTIiIHI9Ijg4IiBmaWxsPSIjMTIwYzA4Ii8+PHBhdGggZD0iTTgwIDMwMGM2LTY2IDUyLTk4IDEyMC05OHMxMTQgMzIgMTIwIDk4eiIgZmlsbD0iIzJhOWQ4ZiIvPjxyZWN0IHg9IjE4MCIgeT0iMTU4IiB3aWR0aD0iNDAiIGhlaWdodD0iNTYiIHJ4PSIxOCIgZmlsbD0iIzdhNGEzMCIvPjxlbGxpcHNlIGN4PSIyMDAiIGN5PSIxMjIiIHJ4PSI1MiIgcnk9IjYyIiBmaWxsPSIjN2E0YTMwIi8+PHBhdGggZD0iTTE0OCAxMTJjMC00MCAyMi02MiA1Mi02MnM1MiAyMiA1MiA2MmMtMjItMTAtMzYtMjgtNDAtNDAtMTQgMjItMzggMzYtNjQgNDB6IiBmaWxsPSIjMTIwYzA4Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMTI0IiByPSI1IiBmaWxsPSIjMWIxMjBkIi8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMTI0IiByPSI1IiBmaWxsPSIjMWIxMjBkIi8+PHBhdGggZD0iTTE4MiAxNTJxMTggMTQgMzYgMCIgc3Ryb2tlPSIjNWEyYTIwIiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PHJlY3QgeD0iLTIwMCIgd2lkdGg9IjgwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiM1YTNkMTIiLz48Y2lyY2xlIGN4PSIyMDAiIGN5PSIxMTIiIHI9Ijg4IiBmaWxsPSIjMTIwYzA4Ii8+PHBhdGggZD0iTTgwIDMwMGM2LTY2IDUyLTk4IDEyMC05OHMxMTQgMzIgMTIwIDk4eiIgZmlsbD0iI2U5ZWNlZiIvPjxyZWN0IHg9IjE4MCIgeT0iMTU4IiB3aWR0aD0iNDAiIGhlaWdodD0iNTYiIHJ4PSIxOCIgZmlsbD0iIzdhNGEzMCIvPjxlbGxpcHNlIGN4PSIyMDAiIGN5PSIxMjIiIHJ4PSI1MiIgcnk9IjYyIiBmaWxsPSIjN2E0YTMwIi8+PHBhdGggZD0iTTE0OCAxMTJjMC00MCAyMi02MiA1Mi02MnM1MiAyMiA1MiA2MmMtMjItMTAtMzYtMjgtNDAtNDAtMTQgMjItMzggMzYtNjQgNDB6IiBmaWxsPSIjMTIwYzA4Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMTI0IiByPSI1IiBmaWxsPSIjMWIxMjBkIi8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMTI0IiByPSI1IiBmaWxsPSIjMWIxMjBkIi8+PHBhdGggZD0iTTE4MiAxNTJxMTggMTQgMzYgMCIgc3Ryb2tlPSIjNWEyYTIwIiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjkwIDMwIDIyMCAxNjUiIHByZXNlcnZlQXNwZWN0UmF0aW89InhNaWRZTWlkIHNsaWNlIj48cmVjdCB4PSItMjAwIiB3aWR0aD0iODAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iIzI0MzQ0NyIvPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjExMiIgcj0iODgiIGZpbGw9IiMxMjBjMDgiLz48cGF0aCBkPSJNODAgMzAwYzYtNjYgNTItOTggMTIwLTk4czExNCAzMiAxMjAgOTh6IiBmaWxsPSIjMmI4YTNlIi8+PHJlY3QgeD0iMTgwIiB5PSIxNTgiIHdpZHRoPSI0MCIgaGVpZ2h0PSI1NiIgcng9IjE4IiBmaWxsPSIjN2E0YTMwIi8+PGVsbGlwc2UgY3g9IjIwMCIgY3k9IjEyMiIgcng9IjUyIiByeT0iNjIiIGZpbGw9IiM3YTRhMzAiLz48cGF0aCBkPSJNMTQ4IDExMmMwLTQwIDIyLTYyIDUyLTYyczUyIDIyIDUyIDYyYy0yMi0xMC0zNi0yOC00MC00MC0xNCAyMi0zOCAzNi02NCA0MHoiIGZpbGw9IiMxMjBjMDgiLz48Y2lyY2xlIGN4PSIxODAiIGN5PSIxMjQiIHI9IjUiIGZpbGw9IiMxYjEyMGQiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIxMjQiIHI9IjUiIGZpbGw9IiMxYjEyMGQiLz48cGF0aCBkPSJNMTgyIDE1MnExOCAxNCAzNiAwIiBzdHJva2U9IiM1YTJhMjAiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii02MCAtOTAgNTIwIDM5MCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNaWQgc2xpY2UiPjxyZWN0IHg9Ii0yMDAiIHk9Ii0xMDAiIHdpZHRoPSI4MDAiIGhlaWdodD0iNDAwIiBmaWxsPSIjNGExZjJhIi8+PGNpcmNsZSBjeD0iMjAwIiBjeT0iMTEyIiByPSI4OCIgZmlsbD0iIzEyMGMwOCIvPjxwYXRoIGQ9Ik04MCAzMDBjNi02NiA1Mi05OCAxMjAtOThzMTE0IDMyIDEyMCA5OHoiIGZpbGw9IiMxOTcxYzIiLz48cmVjdCB4PSIxODAiIHk9IjE1OCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjU2IiByeD0iMTgiIGZpbGw9IiM3YTRhMzAiLz48ZWxsaXBzZSBjeD0iMjAwIiBjeT0iMTIyIiByeD0iNTIiIHJ5PSI2MiIgZmlsbD0iIzdhNGEzMCIvPjxwYXRoIGQ9Ik0xNDggMTEyYzAtNDAgMjItNjIgNTItNjJzNTIgMjIgNTIgNjJjLTIyLTEwLTM2LTI4LTQwLTQwLTE0IDIyLTM4IDM2LTY0IDQweiIgZmlsbD0iIzEyMGMwOCIvPjxjaXJjbGUgY3g9IjE4MCIgY3k9IjEyNCIgcj0iNSIgZmlsbD0iIzFiMTIwZCIvPjxjaXJjbGUgY3g9IjIyMCIgY3k9IjEyNCIgcj0iNSIgZmlsbD0iIzFiMTIwZCIvPjxwYXRoIGQ9Ik0xODIgMTUycTE4IDE0IDM2IDAiIHN0cm9rZT0iIzVhMmEyMCIgc3Ryb2tlLXdpZHRoPSI1IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=",
+      ],
+    },
+    Rosa: {
+      t: "Rosa, 26 anos",
+      s: "Boane · Cabeleireira, vive com a família",
+      w: "Uma relação séria e com respeito",
+      a: "Tenho um pequeno salão no bairro e sonho em fazê-lo crescer",
+      l: "Penteados, música e passeios em família",
+      f: [
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PHJlY3QgeD0iLTIwMCIgd2lkdGg9IjgwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMxMjM2M2EiLz48cGF0aCBkPSJNMTMyIDExOGMwLTQ4IDMwLTc2IDY4LTc2czY4IDI4IDY4IDc2djExMmgtMTM2eiIgZmlsbD0iIzFiMTIwZCIvPjxwYXRoIGQ9Ik04MCAzMDBjNi02NiA1Mi05OCAxMjAtOThzMTE0IDMyIDEyMCA5OHoiIGZpbGw9IiNkMTQ5NWIiLz48cmVjdCB4PSIxODAiIHk9IjE1OCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjU2IiByeD0iMTgiIGZpbGw9IiNhMDZhNDUiLz48ZWxsaXBzZSBjeD0iMjAwIiBjeT0iMTIyIiByeD0iNTIiIHJ5PSI2MiIgZmlsbD0iI2EwNmE0NSIvPjxwYXRoIGQ9Ik0xNDggMTEyYzAtNDAgMjItNjIgNTItNjJzNTIgMjIgNTIgNjJjLTIyLTEwLTM2LTI4LTQwLTQwLTE0IDIyLTM4IDM2LTY0IDQweiIgZmlsbD0iIzFiMTIwZCIvPjxjaXJjbGUgY3g9IjE4MCIgY3k9IjEyNCIgcj0iNSIgZmlsbD0iIzFiMTIwZCIvPjxjaXJjbGUgY3g9IjIyMCIgY3k9IjEyNCIgcj0iNSIgZmlsbD0iIzFiMTIwZCIvPjxwYXRoIGQ9Ik0xODIgMTUycTE4IDE0IDM2IDAiIHN0cm9rZT0iIzVhMmEyMCIgc3Ryb2tlLXdpZHRoPSI1IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PHJlY3QgeD0iLTIwMCIgd2lkdGg9IjgwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiM1YTNkMTIiLz48cGF0aCBkPSJNMTMyIDExOGMwLTQ4IDMwLTc2IDY4LTc2czY4IDI4IDY4IDc2djExMmgtMTM2eiIgZmlsbD0iIzFiMTIwZCIvPjxwYXRoIGQ9Ik04MCAzMDBjNi02NiA1Mi05OCAxMjAtOThzMTE0IDMyIDEyMCA5OHoiIGZpbGw9IiNlOWVjZWYiLz48cmVjdCB4PSIxODAiIHk9IjE1OCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjU2IiByeD0iMTgiIGZpbGw9IiNhMDZhNDUiLz48ZWxsaXBzZSBjeD0iMjAwIiBjeT0iMTIyIiByeD0iNTIiIHJ5PSI2MiIgZmlsbD0iI2EwNmE0NSIvPjxwYXRoIGQ9Ik0xNDggMTEyYzAtNDAgMjItNjIgNTItNjJzNTIgMjIgNTIgNjJjLTIyLTEwLTM2LTI4LTQwLTQwLTE0IDIyLTM4IDM2LTY0IDQweiIgZmlsbD0iIzFiMTIwZCIvPjxjaXJjbGUgY3g9IjE4MCIgY3k9IjEyNCIgcj0iNSIgZmlsbD0iIzFiMTIwZCIvPjxjaXJjbGUgY3g9IjIyMCIgY3k9IjEyNCIgcj0iNSIgZmlsbD0iIzFiMTIwZCIvPjxwYXRoIGQ9Ik0xODIgMTUycTE4IDE0IDM2IDAiIHN0cm9rZT0iIzVhMmEyMCIgc3Ryb2tlLXdpZHRoPSI1IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjkwIDMwIDIyMCAxNjUiIHByZXNlcnZlQXNwZWN0UmF0aW89InhNaWRZTWlkIHNsaWNlIj48cmVjdCB4PSItMjAwIiB3aWR0aD0iODAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iIzI0MzQ0NyIvPjxwYXRoIGQ9Ik0xMzIgMTE4YzAtNDggMzAtNzYgNjgtNzZzNjggMjggNjggNzZ2MTEyaC0xMzZ6IiBmaWxsPSIjMWIxMjBkIi8+PHBhdGggZD0iTTgwIDMwMGM2LTY2IDUyLTk4IDEyMC05OHMxMTQgMzIgMTIwIDk4eiIgZmlsbD0iIzJiOGEzZSIvPjxyZWN0IHg9IjE4MCIgeT0iMTU4IiB3aWR0aD0iNDAiIGhlaWdodD0iNTYiIHJ4PSIxOCIgZmlsbD0iI2EwNmE0NSIvPjxlbGxpcHNlIGN4PSIyMDAiIGN5PSIxMjIiIHJ4PSI1MiIgcnk9IjYyIiBmaWxsPSIjYTA2YTQ1Ii8+PHBhdGggZD0iTTE0OCAxMTJjMC00MCAyMi02MiA1Mi02MnM1MiAyMiA1MiA2MmMtMjItMTAtMzYtMjgtNDAtNDAtMTQgMjItMzggMzYtNjQgNDB6IiBmaWxsPSIjMWIxMjBkIi8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMTI0IiByPSI1IiBmaWxsPSIjMWIxMjBkIi8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMTI0IiByPSI1IiBmaWxsPSIjMWIxMjBkIi8+PHBhdGggZD0iTTE4MiAxNTJxMTggMTQgMzYgMCIgc3Ryb2tlPSIjNWEyYTIwIiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii02MCAtOTAgNTIwIDM5MCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNaWQgc2xpY2UiPjxyZWN0IHg9Ii0yMDAiIHk9Ii0xMDAiIHdpZHRoPSI4MDAiIGhlaWdodD0iNDAwIiBmaWxsPSIjNGExZjJhIi8+PHBhdGggZD0iTTEzMiAxMThjMC00OCAzMC03NiA2OC03NnM2OCAyOCA2OCA3NnYxMTJoLTEzNnoiIGZpbGw9IiMxYjEyMGQiLz48cGF0aCBkPSJNODAgMzAwYzYtNjYgNTItOTggMTIwLTk4czExNCAzMiAxMjAgOTh6IiBmaWxsPSIjMTk3MWMyIi8+PHJlY3QgeD0iMTgwIiB5PSIxNTgiIHdpZHRoPSI0MCIgaGVpZ2h0PSI1NiIgcng9IjE4IiBmaWxsPSIjYTA2YTQ1Ii8+PGVsbGlwc2UgY3g9IjIwMCIgY3k9IjEyMiIgcng9IjUyIiByeT0iNjIiIGZpbGw9IiNhMDZhNDUiLz48cGF0aCBkPSJNMTQ4IDExMmMwLTQwIDIyLTYyIDUyLTYyczUyIDIyIDUyIDYyYy0yMi0xMC0zNi0yOC00MC00MC0xNCAyMi0zOCAzNi02NCA0MHoiIGZpbGw9IiMxYjEyMGQiLz48Y2lyY2xlIGN4PSIxODAiIGN5PSIxMjQiIHI9IjUiIGZpbGw9IiMxYjEyMGQiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIxMjQiIHI9IjUiIGZpbGw9IiMxYjEyMGQiLz48cGF0aCBkPSJNMTgyIDE1MnExOCAxNCAzNiAwIiBzdHJva2U9IiM1YTJhMjAiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+",
+      ],
+    },
+    Telma: {
+      t: "Telma, 31 anos",
+      s: "Beira · Professora, gosta de ler",
+      w: "Um companheiro calmo e honesto",
+      a: "Dou aulas no ensino primário e valorizo a sinceridade",
+      l: "Ler, ir à praia e cuidar do quintal",
+      f: [
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PHJlY3QgeD0iLTIwMCIgd2lkdGg9IjgwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiM0MDJhMTQiLz48Y2lyY2xlIGN4PSIyMDAiIGN5PSI1MCIgcj0iMzAiIGZpbGw9IiMxMjBjMDgiLz48cGF0aCBkPSJNODAgMzAwYzYtNjYgNTItOTggMTIwLTk4czExNCAzMiAxMjAgOTh6IiBmaWxsPSIjNGM2ZWY1Ii8+PHJlY3QgeD0iMTgwIiB5PSIxNTgiIHdpZHRoPSI0MCIgaGVpZ2h0PSI1NiIgcng9IjE4IiBmaWxsPSIjNmY0MDI4Ii8+PGVsbGlwc2UgY3g9IjIwMCIgY3k9IjEyMiIgcng9IjUyIiByeT0iNjIiIGZpbGw9IiM2ZjQwMjgiLz48cGF0aCBkPSJNMTQ4IDExMmMwLTQwIDIyLTYyIDUyLTYyczUyIDIyIDUyIDYyYy0yMi0xMC0zNi0yOC00MC00MC0xNCAyMi0zOCAzNi02NCA0MHoiIGZpbGw9IiMxMjBjMDgiLz48Y2lyY2xlIGN4PSIxODAiIGN5PSIxMjQiIHI9IjUiIGZpbGw9IiMxYjEyMGQiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIxMjQiIHI9IjUiIGZpbGw9IiMxYjEyMGQiLz48cGF0aCBkPSJNMTgyIDE1MnExOCAxNCAzNiAwIiBzdHJva2U9IiM1YTJhMjAiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PHJlY3QgeD0iLTIwMCIgd2lkdGg9IjgwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiM1YTNkMTIiLz48Y2lyY2xlIGN4PSIyMDAiIGN5PSI1MCIgcj0iMzAiIGZpbGw9IiMxMjBjMDgiLz48cGF0aCBkPSJNODAgMzAwYzYtNjYgNTItOTggMTIwLTk4czExNCAzMiAxMjAgOTh6IiBmaWxsPSIjZTllY2VmIi8+PHJlY3QgeD0iMTgwIiB5PSIxNTgiIHdpZHRoPSI0MCIgaGVpZ2h0PSI1NiIgcng9IjE4IiBmaWxsPSIjNmY0MDI4Ii8+PGVsbGlwc2UgY3g9IjIwMCIgY3k9IjEyMiIgcng9IjUyIiByeT0iNjIiIGZpbGw9IiM2ZjQwMjgiLz48cGF0aCBkPSJNMTQ4IDExMmMwLTQwIDIyLTYyIDUyLTYyczUyIDIyIDUyIDYyYy0yMi0xMC0zNi0yOC00MC00MC0xNCAyMi0zOCAzNi02NCA0MHoiIGZpbGw9IiMxMjBjMDgiLz48Y2lyY2xlIGN4PSIxODAiIGN5PSIxMjQiIHI9IjUiIGZpbGw9IiMxYjEyMGQiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIxMjQiIHI9IjUiIGZpbGw9IiMxYjEyMGQiLz48cGF0aCBkPSJNMTgyIDE1MnExOCAxNCAzNiAwIiBzdHJva2U9IiM1YTJhMjAiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjkwIDMwIDIyMCAxNjUiIHByZXNlcnZlQXNwZWN0UmF0aW89InhNaWRZTWlkIHNsaWNlIj48cmVjdCB4PSItMjAwIiB3aWR0aD0iODAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iIzI0MzQ0NyIvPjxjaXJjbGUgY3g9IjIwMCIgY3k9IjUwIiByPSIzMCIgZmlsbD0iIzEyMGMwOCIvPjxwYXRoIGQ9Ik04MCAzMDBjNi02NiA1Mi05OCAxMjAtOThzMTE0IDMyIDEyMCA5OHoiIGZpbGw9IiMyYjhhM2UiLz48cmVjdCB4PSIxODAiIHk9IjE1OCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjU2IiByeD0iMTgiIGZpbGw9IiM2ZjQwMjgiLz48ZWxsaXBzZSBjeD0iMjAwIiBjeT0iMTIyIiByeD0iNTIiIHJ5PSI2MiIgZmlsbD0iIzZmNDAyOCIvPjxwYXRoIGQ9Ik0xNDggMTEyYzAtNDAgMjItNjIgNTItNjJzNTIgMjIgNTIgNjJjLTIyLTEwLTM2LTI4LTQwLTQwLTE0IDIyLTM4IDM2LTY0IDQweiIgZmlsbD0iIzEyMGMwOCIvPjxjaXJjbGUgY3g9IjE4MCIgY3k9IjEyNCIgcj0iNSIgZmlsbD0iIzFiMTIwZCIvPjxjaXJjbGUgY3g9IjIyMCIgY3k9IjEyNCIgcj0iNSIgZmlsbD0iIzFiMTIwZCIvPjxwYXRoIGQ9Ik0xODIgMTUycTE4IDE0IDM2IDAiIHN0cm9rZT0iIzVhMmEyMCIgc3Ryb2tlLXdpZHRoPSI1IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii02MCAtOTAgNTIwIDM5MCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNaWQgc2xpY2UiPjxyZWN0IHg9Ii0yMDAiIHk9Ii0xMDAiIHdpZHRoPSI4MDAiIGhlaWdodD0iNDAwIiBmaWxsPSIjNGExZjJhIi8+PGNpcmNsZSBjeD0iMjAwIiBjeT0iNTAiIHI9IjMwIiBmaWxsPSIjMTIwYzA4Ii8+PHBhdGggZD0iTTgwIDMwMGM2LTY2IDUyLTk4IDEyMC05OHMxMTQgMzIgMTIwIDk4eiIgZmlsbD0iIzE5NzFjMiIvPjxyZWN0IHg9IjE4MCIgeT0iMTU4IiB3aWR0aD0iNDAiIGhlaWdodD0iNTYiIHJ4PSIxOCIgZmlsbD0iIzZmNDAyOCIvPjxlbGxpcHNlIGN4PSIyMDAiIGN5PSIxMjIiIHJ4PSI1MiIgcnk9IjYyIiBmaWxsPSIjNmY0MDI4Ii8+PHBhdGggZD0iTTE0OCAxMTJjMC00MCAyMi02MiA1Mi02MnM1MiAyMiA1MiA2MmMtMjItMTAtMzYtMjgtNDAtNDAtMTQgMjItMzggMzYtNjQgNDB6IiBmaWxsPSIjMTIwYzA4Ii8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMTI0IiByPSI1IiBmaWxsPSIjMWIxMjBkIi8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMTI0IiByPSI1IiBmaWxsPSIjMWIxMjBkIi8+PHBhdGggZD0iTTE4MiAxNTJxMTggMTQgMzYgMCIgc3Ryb2tlPSIjNWEyYTIwIiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==",
+      ],
+    },
+    Nélia: {
+      t: "Nélia, 24 anos",
+      s: "Xai-Xai · Estudante de contabilidade",
+      w: "Um jovem com planos para o futuro",
+      a: "Estudo à noite e trabalho de dia numa loja",
+      l: "Estudar, fazer desporto e conhecer lugares novos",
+      f: [
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PHJlY3QgeD0iLTIwMCIgd2lkdGg9IjgwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMyMDMwNWYiLz48cGF0aCBkPSJNODAgMzAwYzYtNjYgNTItOTggMTIwLTk4czExNCAzMiAxMjAgOTh6IiBmaWxsPSIjZjQ4NDVmIi8+PHJlY3QgeD0iMTgwIiB5PSIxNTgiIHdpZHRoPSI0MCIgaGVpZ2h0PSI1NiIgcng9IjE4IiBmaWxsPSIjOWE2MzQwIi8+PGVsbGlwc2UgY3g9IjIwMCIgY3k9IjEyMiIgcng9IjUyIiByeT0iNjIiIGZpbGw9IiM5YTYzNDAiLz48cGF0aCBkPSJNMTQ4IDExMmMwLTQwIDIyLTYyIDUyLTYyczUyIDIyIDUyIDYyYy0yMi0xMC0zNi0yOC00MC00MC0xNCAyMi0zOCAzNi02NCA0MHoiIGZpbGw9IiMxYjEyMGQiLz48Y2lyY2xlIGN4PSIxODAiIGN5PSIxMjQiIHI9IjUiIGZpbGw9IiMxYjEyMGQiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIxMjQiIHI9IjUiIGZpbGw9IiMxYjEyMGQiLz48cGF0aCBkPSJNMTgyIDE1MnExOCAxNCAzNiAwIiBzdHJva2U9IiM1YTJhMjAiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PHJlY3QgeD0iLTIwMCIgd2lkdGg9IjgwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiM1YTNkMTIiLz48cGF0aCBkPSJNODAgMzAwYzYtNjYgNTItOTggMTIwLTk4czExNCAzMiAxMjAgOTh6IiBmaWxsPSIjZTllY2VmIi8+PHJlY3QgeD0iMTgwIiB5PSIxNTgiIHdpZHRoPSI0MCIgaGVpZ2h0PSI1NiIgcng9IjE4IiBmaWxsPSIjOWE2MzQwIi8+PGVsbGlwc2UgY3g9IjIwMCIgY3k9IjEyMiIgcng9IjUyIiByeT0iNjIiIGZpbGw9IiM5YTYzNDAiLz48cGF0aCBkPSJNMTQ4IDExMmMwLTQwIDIyLTYyIDUyLTYyczUyIDIyIDUyIDYyYy0yMi0xMC0zNi0yOC00MC00MC0xNCAyMi0zOCAzNi02NCA0MHoiIGZpbGw9IiMxYjEyMGQiLz48Y2lyY2xlIGN4PSIxODAiIGN5PSIxMjQiIHI9IjUiIGZpbGw9IiMxYjEyMGQiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIxMjQiIHI9IjUiIGZpbGw9IiMxYjEyMGQiLz48cGF0aCBkPSJNMTgyIDE1MnExOCAxNCAzNiAwIiBzdHJva2U9IiM1YTJhMjAiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjkwIDMwIDIyMCAxNjUiIHByZXNlcnZlQXNwZWN0UmF0aW89InhNaWRZTWlkIHNsaWNlIj48cmVjdCB4PSItMjAwIiB3aWR0aD0iODAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iIzI0MzQ0NyIvPjxwYXRoIGQ9Ik04MCAzMDBjNi02NiA1Mi05OCAxMjAtOThzMTE0IDMyIDEyMCA5OHoiIGZpbGw9IiMyYjhhM2UiLz48cmVjdCB4PSIxODAiIHk9IjE1OCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjU2IiByeD0iMTgiIGZpbGw9IiM5YTYzNDAiLz48ZWxsaXBzZSBjeD0iMjAwIiBjeT0iMTIyIiByeD0iNTIiIHJ5PSI2MiIgZmlsbD0iIzlhNjM0MCIvPjxwYXRoIGQ9Ik0xNDggMTEyYzAtNDAgMjItNjIgNTItNjJzNTIgMjIgNTIgNjJjLTIyLTEwLTM2LTI4LTQwLTQwLTE0IDIyLTM4IDM2LTY0IDQweiIgZmlsbD0iIzFiMTIwZCIvPjxjaXJjbGUgY3g9IjE4MCIgY3k9IjEyNCIgcj0iNSIgZmlsbD0iIzFiMTIwZCIvPjxjaXJjbGUgY3g9IjIyMCIgY3k9IjEyNCIgcj0iNSIgZmlsbD0iIzFiMTIwZCIvPjxwYXRoIGQ9Ik0xODIgMTUycTE4IDE0IDM2IDAiIHN0cm9rZT0iIzVhMmEyMCIgc3Ryb2tlLXdpZHRoPSI1IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii02MCAtOTAgNTIwIDM5MCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNaWQgc2xpY2UiPjxyZWN0IHg9Ii0yMDAiIHk9Ii0xMDAiIHdpZHRoPSI4MDAiIGhlaWdodD0iNDAwIiBmaWxsPSIjNGExZjJhIi8+PHBhdGggZD0iTTgwIDMwMGM2LTY2IDUyLTk4IDEyMC05OHMxMTQgMzIgMTIwIDk4eiIgZmlsbD0iIzE5NzFjMiIvPjxyZWN0IHg9IjE4MCIgeT0iMTU4IiB3aWR0aD0iNDAiIGhlaWdodD0iNTYiIHJ4PSIxOCIgZmlsbD0iIzlhNjM0MCIvPjxlbGxpcHNlIGN4PSIyMDAiIGN5PSIxMjIiIHJ4PSI1MiIgcnk9IjYyIiBmaWxsPSIjOWE2MzQwIi8+PHBhdGggZD0iTTE0OCAxMTJjMC00MCAyMi02MiA1Mi02MnM1MiAyMiA1MiA2MmMtMjItMTAtMzYtMjgtNDAtNDAtMTQgMjItMzggMzYtNjQgNDB6IiBmaWxsPSIjMWIxMjBkIi8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMTI0IiByPSI1IiBmaWxsPSIjMWIxMjBkIi8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMTI0IiByPSI1IiBmaWxsPSIjMWIxMjBkIi8+PHBhdGggZD0iTTE4MiAxNTJxMTggMTQgMzYgMCIgc3Ryb2tlPSIjNWEyYTIwIiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==",
+      ],
+    },
+    Graça: {
+      t: "Graça, 38 anos",
+      s: "Inhambane · Comerciante, mãe de duas meninas",
+      w: "Um homem maduro, sem vícios",
+      a: "Sou independente, tenho a minha banca e as minhas filhas em primeiro lugar",
+      l: "Cozinhar pratos da terra, costurar e conversar",
+      f: [
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PHJlY3QgeD0iLTIwMCIgd2lkdGg9IjgwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiMxZjNkMmIiLz48cGF0aCBkPSJNODAgMzAwYzYtNjYgNTItOTggMTIwLTk4czExNCAzMiAxMjAgOTh6IiBmaWxsPSIjOWQ0ZWRkIi8+PHJlY3QgeD0iMTgwIiB5PSIxNTgiIHdpZHRoPSI0MCIgaGVpZ2h0PSI1NiIgcng9IjE4IiBmaWxsPSIjODA1MDJmIi8+PGVsbGlwc2UgY3g9IjIwMCIgY3k9IjEyMiIgcng9IjUyIiByeT0iNjIiIGZpbGw9IiM4MDUwMmYiLz48cGF0aCBkPSJNMTQyIDEwOGMwLTQ0IDI0LTcwIDU4LTcwczU4IDI2IDU4IDcwYy0zMi0yMC04NC0yMC0xMTYgMHoiIGZpbGw9IiM5ZDRlZGQiLz48Y2lyY2xlIGN4PSIyNTIiIGN5PSI1NiIgcj0iMTgiIGZpbGw9IiM5ZDRlZGQiLz48Y2lyY2xlIGN4PSIxODAiIGN5PSIxMjQiIHI9IjUiIGZpbGw9IiMxYjEyMGQiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIxMjQiIHI9IjUiIGZpbGw9IiMxYjEyMGQiLz48cGF0aCBkPSJNMTgyIDE1MnExOCAxNCAzNiAwIiBzdHJva2U9IiM1YTJhMjAiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA0MDAgMzAwIiBwcmVzZXJ2ZUFzcGVjdFJhdGlvPSJ4TWlkWU1pZCBzbGljZSI+PHJlY3QgeD0iLTIwMCIgd2lkdGg9IjgwMCIgaGVpZ2h0PSIzMDAiIGZpbGw9IiM1YTNkMTIiLz48cGF0aCBkPSJNODAgMzAwYzYtNjYgNTItOTggMTIwLTk4czExNCAzMiAxMjAgOTh6IiBmaWxsPSIjZTllY2VmIi8+PHJlY3QgeD0iMTgwIiB5PSIxNTgiIHdpZHRoPSI0MCIgaGVpZ2h0PSI1NiIgcng9IjE4IiBmaWxsPSIjODA1MDJmIi8+PGVsbGlwc2UgY3g9IjIwMCIgY3k9IjEyMiIgcng9IjUyIiByeT0iNjIiIGZpbGw9IiM4MDUwMmYiLz48cGF0aCBkPSJNMTQyIDEwOGMwLTQ0IDI0LTcwIDU4LTcwczU4IDI2IDU4IDcwYy0zMi0yMC04NC0yMC0xMTYgMHoiIGZpbGw9IiNlOWVjZWYiLz48Y2lyY2xlIGN4PSIyNTIiIGN5PSI1NiIgcj0iMTgiIGZpbGw9IiNlOWVjZWYiLz48Y2lyY2xlIGN4PSIxODAiIGN5PSIxMjQiIHI9IjUiIGZpbGw9IiMxYjEyMGQiLz48Y2lyY2xlIGN4PSIyMjAiIGN5PSIxMjQiIHI9IjUiIGZpbGw9IiMxYjEyMGQiLz48cGF0aCBkPSJNMTgyIDE1MnExOCAxNCAzNiAwIiBzdHJva2U9IiM1YTJhMjAiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjkwIDMwIDIyMCAxNjUiIHByZXNlcnZlQXNwZWN0UmF0aW89InhNaWRZTWlkIHNsaWNlIj48cmVjdCB4PSItMjAwIiB3aWR0aD0iODAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iIzI0MzQ0NyIvPjxwYXRoIGQ9Ik04MCAzMDBjNi02NiA1Mi05OCAxMjAtOThzMTE0IDMyIDEyMCA5OHoiIGZpbGw9IiMyYjhhM2UiLz48cmVjdCB4PSIxODAiIHk9IjE1OCIgd2lkdGg9IjQwIiBoZWlnaHQ9IjU2IiByeD0iMTgiIGZpbGw9IiM4MDUwMmYiLz48ZWxsaXBzZSBjeD0iMjAwIiBjeT0iMTIyIiByeD0iNTIiIHJ5PSI2MiIgZmlsbD0iIzgwNTAyZiIvPjxwYXRoIGQ9Ik0xNDIgMTA4YzAtNDQgMjQtNzAgNTgtNzBzNTggMjYgNTggNzBjLTMyLTIwLTg0LTIwLTExNiAweiIgZmlsbD0iIzJiOGEzZSIvPjxjaXJjbGUgY3g9IjI1MiIgY3k9IjU2IiByPSIxOCIgZmlsbD0iIzJiOGEzZSIvPjxjaXJjbGUgY3g9IjE4MCIgY3k9IjEyNCIgcj0iNSIgZmlsbD0iIzFiMTIwZCIvPjxjaXJjbGUgY3g9IjIyMCIgY3k9IjEyNCIgcj0iNSIgZmlsbD0iIzFiMTIwZCIvPjxwYXRoIGQ9Ik0xODIgMTUycTE4IDE0IDM2IDAiIHN0cm9rZT0iIzVhMmEyMCIgc3Ryb2tlLXdpZHRoPSI1IiBmaWxsPSJub25lIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=",
+        "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii02MCAtOTAgNTIwIDM5MCIgcHJlc2VydmVBc3BlY3RSYXRpbz0ieE1pZFlNaWQgc2xpY2UiPjxyZWN0IHg9Ii0yMDAiIHk9Ii0xMDAiIHdpZHRoPSI4MDAiIGhlaWdodD0iNDAwIiBmaWxsPSIjNGExZjJhIi8+PHBhdGggZD0iTTgwIDMwMGM2LTY2IDUyLTk4IDEyMC05OHMxMTQgMzIgMTIwIDk4eiIgZmlsbD0iIzE5NzFjMiIvPjxyZWN0IHg9IjE4MCIgeT0iMTU4IiB3aWR0aD0iNDAiIGhlaWdodD0iNTYiIHJ4PSIxOCIgZmlsbD0iIzgwNTAyZiIvPjxlbGxpcHNlIGN4PSIyMDAiIGN5PSIxMjIiIHJ4PSI1MiIgcnk9IjYyIiBmaWxsPSIjODA1MDJmIi8+PHBhdGggZD0iTTE0MiAxMDhjMC00NCAyNC03MCA1OC03MHM1OCAyNiA1OCA3MGMtMzItMjAtODQtMjAtMTE2IDB6IiBmaWxsPSIjMTk3MWMyIi8+PGNpcmNsZSBjeD0iMjUyIiBjeT0iNTYiIHI9IjE4IiBmaWxsPSIjMTk3MWMyIi8+PGNpcmNsZSBjeD0iMTgwIiBjeT0iMTI0IiByPSI1IiBmaWxsPSIjMWIxMjBkIi8+PGNpcmNsZSBjeD0iMjIwIiBjeT0iMTI0IiByPSI1IiBmaWxsPSIjMWIxMjBkIi8+PHBhdGggZD0iTTE4MiAxNTJxMTggMTQgMzYgMCIgc3Ryb2tlPSIjNWEyYTIwIiBzdHJva2Utd2lkdGg9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==",
+      ],
+    },
+  };
+  const FICHA = {
+    Ana: {
+      nome: "Ana Maria Macuácua",
+      idade: "29 anos",
+      civil: "Separada",
+      sep: "3 anos",
+      nivel: "12.ª classe",
+      emp: "Empregada, vendedora no mercado",
+      com: "Com o filho e a mãe",
+      onde: "Matola",
+      filhos: "1",
+      gosta: "Cozinhar, ir à igreja e ouvir marrabenta",
+      quer: "Um homem responsável, trabalhador e que goste de crianças",
+    },
+    Célia: {
+      nome: "Célia João Mondlane",
+      idade: "34 anos",
+      civil: "Divorciada",
+      sep: "5 anos",
+      nivel: "Curso médio de enfermagem",
+      emp: "Empregada, enfermeira",
+      com: "Sozinha",
+      onde: "Maputo",
+      filhos: "Nenhum",
+      gosta: "Dançar, caminhar na marginal e ver novelas",
+      quer: "Alguém alegre e trabalhador, que respeite o meu horário",
+    },
+    Rosa: {
+      nome: "Rosa Alberto Sitoe",
+      idade: "26 anos",
+      civil: "Solteira",
+      sep: "Não se aplica",
+      nivel: "10.ª classe e curso de cabeleireira",
+      emp: "Empregada, tem um pequeno salão",
+      com: "Com os pais e os irmãos",
+      onde: "Boane",
+      filhos: "Nenhum",
+      gosta: "Penteados, música e passeios em família",
+      quer: "Uma relação séria, com um homem que apoie o meu negócio",
+    },
+    Telma: {
+      nome: "Telma Fernando Chissano",
+      idade: "31 anos",
+      civil: "Separada",
+      sep: "2 anos",
+      nivel: "Licenciatura em ensino",
+      emp: "Empregada, professora",
+      com: "Com uma prima",
+      onde: "Beira",
+      filhos: "Nenhum",
+      gosta: "Ler, ir à praia e cuidar do quintal",
+      quer: "Um companheiro calmo e honesto, que goste de conversar",
+    },
+    Nélia: {
+      nome: "Nélia Jorge Cossa",
+      idade: "24 anos",
+      civil: "Solteira",
+      sep: "Não se aplica",
+      nivel: "A frequentar contabilidade",
+      emp: "Empregada numa loja",
+      com: "Com uma tia",
+      onde: "Xai-Xai",
+      filhos: "Nenhum",
+      gosta: "Estudar, fazer desporto e conhecer lugares novos",
+      quer: "Um jovem com planos para o futuro, que respeite os meus estudos",
+    },
+    Graça: {
+      nome: "Graça Paulo Nhantumbo",
+      idade: "38 anos",
+      civil: "Viúva",
+      sep: "Não se aplica",
+      nivel: "7.ª classe",
+      emp: "Desempregada, faz negócio por conta própria",
+      com: "Com as duas filhas",
+      onde: "Inhambane",
+      filhos: "2",
+      gosta: "Cozinhar pratos da terra, costurar e conversar",
+      quer: "Um homem maduro, sem vícios, que aceite as minhas filhas",
+    },
+  };
+  function showCand() {
+    const d = (CANDS as any)[cand],
+      s = document.getElementById("mq-candidata"),
+      big = s!.querySelector(".mq-photo"),
+      q = (c?: any, v?: any) => (s!.querySelector(c).textContent = v);
+    for (const [k, v] of Object.entries((FICHA as any)[cand])) if (k != "quer") q("[data-f=" + k + "]", v);
+    q(".mq-want", (FICHA as any)[cand].quer);
+    (big as any)!.src = d.f[0];
+    (big as any)!.alt = "Ilustração de " + cand;
+    const g = s!.querySelector(".mq-photos");
+    g!.replaceChildren(
+      ...d.f.map((src?: any, n?: any) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("aria-label", "Ver fotografia " + (n + 1));
+        b.setAttribute("aria-pressed", (!n as any));
+        const i = document.createElement("img");
+        i.src = src;
+        i.alt = "";
+        b.append(i);
+        b.onclick = () => {
+          (big as any)!.src = src;
+          [...g!.children].forEach((x) => x.setAttribute("aria-pressed", String(x == b)));
+        };
+        return b;
+      }),
+    );
+  }
+  const porta = document.createElement("article");
+  porta.dataset.tvsgFbVideo =
+    '{"title": "Porta da Esperança", "url": "https://www.facebook.com/tvsucessoofficial/videos/1500744518748508/"}';
+  porta.innerHTML = '<img loading="lazy" decoding="async" src="/maquete-ficheiros/dec1e810b3a2.jpg">';
+  const latest = (p?: any) => (p == "mec" && sub == "porta" ? porta : list(p)[0]);
+  function liveLinks() {
+    (document.querySelector(".mq-now") as any)!.style.display = onAir("mec") && document.querySelector("#mq-entretenimento.on") ? "" : "none";
+    (document.querySelector(".mq-sec [data-live=batidas]") as any)!.style.display = onAir("batidas") ? "" : "none";
+  }
+  setInterval(liveLinks, 30000);
+  function players() {
+    liveLinks();
+    for (const [p, n] of [
+      ["mec", "Moçambique em Concerto"],
+      ["batidas", "Batidas"],
+    ]) {
+      const other = p == "mec" && sub != "magia",
+        c = latest(p);
+      (box(p) as any)!.style.backgroundImage = "";
+      if (onAir(p)) {
+        show(p, n, p == "mec" ? "Em directo no Facebook" : "Em directo");
+      } else if (p == "mec" && sub == "terapia") {
+        box(p)!.innerHTML = "<span><b>Terapia de Amor:</b> o último vídeo ainda não foi carregado</span>";
+      } else {
+        const i = c.querySelector("img");
+        show(p, other ? "Porta da Esperança" : c.querySelector("h3").textContent, "Programa anterior:", i && i.getAttribute("src"));
+        if (!other) c.style.display = "none";
+      }
+    }
+  }
+  function go(id?: any) {
+    if (!document.getElementById("mq-" + id)) id = "entretenimento";
+    const pop = document.getElementById("mq-" + id);
+    if (pop!.tagName == "DIALOG") {
+      if (!document.querySelector(".mq-screen.on")) go("entretenimento");
+      (pop as any)!.showModal();
+      pop!.focus();
+      return true;
+    }
+    $(".mq-screen").forEach((s) => s.classList.toggle("on", s.id == "mq-" + id));
+    history.replaceState(
+      null,
+      "",
+      "#" + id + (id == "programa" ? "/" + sub : id == "candidata" ? "/" + encodeURIComponent(cand) : id == "producao" ? "/" + sec : ""),
+    );
+    if (id == "candidata") showCand();
+    if (id == "ele") showMine();
+    if (id == "producao") window.mqPanel.open();
+    (document.querySelector(".mq-back") as any)!.style.display = id == "candidata" ? "" : "none";
+    $(".mq-bar button").forEach((b) => b.classList.toggle("on", b.dataset.go == id));
+    $(".mq-pill").forEach((b, i) => b.classList.toggle("is-active", (pageOf as any)[id] === i));
+    (banner as any)!.style.display = id == "entretenimento" ? "" : "none";
+    const on = id == "programa";
+    (document.querySelector(".mq-title") as any)!.style.display = id == "perfis" ? "" : "none";
+    (document.querySelector(".mq-next") as any)!.style.display = id == "entretenimento" ? "" : "none";
+    (document.querySelector(".mq-subs") as any)!.style.display = on ? "" : "none";
+    (document.querySelector(".mq-acts") as any)!.style.display = on ? "" : "none";
+    (document.getElementById("mq-sub") as any)!.value = sub;
+    $(".mq-acts [data-go]").forEach((b) => (b.style.display = b.dataset.for == sub ? "" : "none"));
+    document.getElementById("mq-programa")!.dataset.sub = sub;
+    players();
+  }
+  document.addEventListener("click", (e) => {
+    const pill = (e.target as any)!.closest(".mq-pill");
+    if (pill) {
+      go(Object.keys(pageOf)[$(".mq-pill").indexOf(pill)]);
+      return scrollTo(0, 0);
+    }
+    if ((e.target as any)!.closest(".mq-play")) {
+      const p = (e.target as any)!.closest("[data-player]").dataset.player;
+      onAir(p) ? live(p) : load(latest(p), p);
+      return;
+    }
+    const l = (e.target as any)!.closest("[data-live]");
+    if (l) {
+      e.preventDefault();
+      const k = l.dataset.live,
+        p = k == "batidas" ? "batidas" : "mec";
+      if (p == "mec") sub = k;
+      go(p == "mec" ? "programa" : "batidas");
+      // shortcut: não há endereço do directo no protótipo; fora do horário toca o último programa
+      if (onAir(p)) live(p);
+      else if (k != "terapia") load(latest(p), p);
+      return scrollTo(0, 0);
+    }
+    const card = (e.target as any)!.closest(".tvsg-fb-card[data-tvsg-fb-video]");
+    if (card) {
+      const p = card.dataset.program == "batidas" ? "batidas" : "mec";
+      if (p == "mec") sub = card.closest(".tvsg-fb-grid").dataset.sub || "magia";
+      go(p == "mec" ? "programa" : "batidas");
+      load(card, p);
+      return box(p)!.scrollIntoView({ block: "center" });
+    }
+    if ((e.target as any)!.closest(".mq-ok")) {
+      keep({ ...mine, ok: true });
+      window.mqPanel.presence(true);
+      return showMine();
+    }
+    if ((e.target as any)!.closest(".mq-quit")) {
+      keep(null);
+      window.mqPanel.presence(false);
+      return showMine(true);
+    }
+    const t = (e.target as any)!.closest("[data-go],.mq-eye,a");
+    if (!t) return;
+    if (t.matches("a:not(.mq-fb)")) {
+      e.preventDefault();
+      if (!t.dataset.go) return;
+    }
+    if (t.matches(".mq-eye")) {
+      const i = t.previousElementSibling;
+      i.type = i.type == "password" ? "text" : "password";
+      return;
+    }
+    if (t.dataset.go == "interesse") return interest();
+    if (t.dataset.cand) cand = t.dataset.cand;
+    if (!go(t.dataset.go)) scrollTo(0, 0);
+  });
+  document.addEventListener("submit", (e) => {
+    const f = (e.target as any)!.closest(".mq-send");
+    if (!f) return;
+    e.preventDefault();
+    // shortcut: protótipo, nada é enviado; na versão real o pedido vai para o painel da produção
+    window.mqPanel.add(f);
+    if (asking && f.closest("#mq-inscricao")) {
+      keep({ cand: asking });
+      f.closest("dialog").close();
+      go("ele");
+      return scrollTo(0, 0);
+    }
+    const m = document.createElement("p");
+    m.className = "mq-done";
+    m.setAttribute("role", "status");
+    m.textContent = f.dataset.done;
+    f.hidden = true;
+    f.after(m);
+  });
+  $(".mq-pop").forEach((d) => {
+    d.querySelector(".mq-x").addEventListener("click", () => d.close());
+    d.addEventListener("close", () => {
+      const f = d.querySelector("form");
+      if (d.id == "mq-inscricao") {
+        asking = null;
+        f.querySelector("[type=submit]").textContent = "Enviar inscrição";
+      }
+      f?.reset();
+      if (f) f.hidden = false;
+      d.querySelector(".mq-done")?.remove();
+    });
+  });
+  (document.querySelector(".mq-job-type") as any)!.form.addEventListener("change", (e?: any) => {
+    if (!e.target.matches("select")) return;
+    const s = e.target;
+    if (![...s.options].some((o) => o.text == "Desempregado(a)")) return;
+    const i = s.form.querySelector(".mq-job-type");
+    i.disabled = s.value == "Desempregado(a)";
+    if (i.disabled) i.value = "";
+  });
+  (document.querySelector(".mq-job-type") as any)!.form.addEventListener("reset", (e?: any) => (e.target.querySelector(".mq-job-type").disabled = false));
+  {
+    const s = document.getElementById("mq-producao"),
+      q = s!.querySelector("[type=search]"),
+      sel = s!.querySelector("select"),
+      table = s!.querySelector("table"),
+      menu = s!.querySelector("#mq-menu"),
+      read = document.getElementById("mq-ler");
+    const el = (t?: any, text?: any, cls?: any) => {
+      const e = document.createElement(t);
+      if (text != null) e.textContent = text;
+      if (cls) e.className = cls;
+      return e;
+    };
+    const two = (a?: any, b?: any) => ({ a, b });
+    const CARTA = ["Por ler", "Lida", "Seleccionada", "Não seleccionada"];
+    // shortcut: registos de exemplo e só neste navegador; na versão real vêm da base de dados da produção
+    const seed = () => ({
+      interesses: [
+        ["Carlos, 33", "84 000 0001", "Ana, 29", "84 000 0101", "Confirmada"],
+        ["Jorge, 41", "84 000 0002", "Ana, 29", "84 000 0101", "Confirmada"],
+        ["Nelson, 30", "84 000 0003", "Ana, 29", "84 000 0101", "Por confirmar"],
+        ["Mário, 37", "84 000 0004", "Célia, 34", "84 000 0102", "Confirmada"],
+      ].map(([nome, tel, par, parTel, pres]) => ({ nome, tel, par, parTel, pres, res: "—" })),
+      candidaturas: Object.entries(FICHA).map(([k, f], n) => ({
+        nome: f.nome,
+        tel: "84 000 010" + (n + 1),
+        idade: f.idade,
+        onde: f.onde,
+        estado: "Aprovada",
+        ficha: [
+          ["Estado civil", f.civil],
+          ["Separada há", f.sep],
+          ["Nível académico", f.nivel],
+          ["Emprego", f.emp],
+          ["Com quem mora", f.com],
+          ["Quantos filhos", f.filhos],
+          ["O que gosta", f.gosta],
+        ],
+        texto: f.quer,
+      })),
+      pedidos: [
+        {
+          nome: "Helena, 36",
+          tel: "84 000 0201",
+          onde: "Matola",
+          texto:
+            "Eu e o meu marido já quase não conversamos. Qualquer assunto acaba em discussão e gostaríamos de ajuda para voltar a entender-nos",
+          estado: "Por ler",
+        },
+      ],
+      cartas: [
+        {
+          nome: "Armando, 52",
+          tel: "84 000 0301",
+          onde: "Boane",
+          texto:
+            "Escrevo para pedir ajuda para a minha casa. A cobertura caiu com as chuvas e desde então durmo com os meus três netos na casa de uma vizinha",
+          estado: "Por ler",
+        },
+        {
+          nome: "Joana, 44",
+          tel: "84 000 0302",
+          onde: "Xai-Xai",
+          texto: "A minha filha precisa de uma cadeira de rodas para voltar à escola. Vendo verduras e o que ganho não chega",
+          estado: "Lida",
+        },
+      ],
+    });
+    let db: any;
+    try {
+      db = JSON.parse((localStorage.getItem("mqPainel") as any));
+    } catch (e) {}
+    db = db || seed();
+    const save = () => {
+      try {
+        localStorage.setItem("mqPainel", JSON.stringify(db));
+      } catch (e) {}
+    };
+    const frase = (t?: any) => {
+      if (t != t.toLocaleUpperCase("pt")) return t;
+      let x = t.toLocaleLowerCase("pt").replace(/(^[“"]?|[.!?][”"]?\s+)(\p{L})/gu, (m?: any, a?: any, l?: any) => a + l.toLocaleUpperCase("pt"));
+      ["Magia do Amor", "Ménia", "Julieta", "Osvaldo", "Esménia"].forEach((n) => (x = x.replace(new RegExp(n, "gi"), n)));
+      return x;
+    };
+    const videos = () => {
+      const seen = {};
+      $(".tvsg-fb-card[data-tvsg-fb-video]").forEach((c) => {
+        const v = JSON.parse(c.dataset.tvsgFbVideo),
+          g = c.closest(".tvsg-fb-grid");
+        if ((seen as any)[v.url]) return;
+        (seen as any)[v.url] = {
+          prog:
+            c.dataset.program == "batidas"
+              ? "Batidas"
+              : ({ terapia: "Terapia de Amor", porta: "Porta da Esperança" } as any)[g && g.dataset.sub] || "Magia do Amor",
+          titulo: frase(c.querySelector("h3")?.textContent || v.title),
+          url: v.url,
+          img: c.querySelector("img")?.src,
+        };
+      });
+      return [...(db.novos || []).map((v?: any) => ({ ...v, novo: true, url: (blobs as any)[v.id] || "" })), ...Object.values(seen)];
+    };
+    const blobs = {};
+    const reading = (name?: any, head?: any) => ({
+      head: [head, "Onde mora", "Estado"],
+      cells: (r?: any) => [two(r.nome, r.tel), r.onde, r.estado],
+      states: CARTA,
+      empty: "Ainda não há " + name,
+      acts: (r?: any) => [
+        ["Ler", "ler"],
+        ["Seleccionar", "Seleccionada"],
+        ["Não seleccionar", "Não seleccionada"],
+        ["Eliminar", "del"],
+      ],
+    });
+    const SECS = {
+      dashboard: { title: "Dashboard", desc: "O que há para gerir", head: [], rows: () => [], cells: () => [] },
+      participantes: {
+        title: "Participantes do próximo programa",
+        desc: "Candidaturas aprovadas",
+        head: ["Participante", "Idade", "Onde mora"],
+        rows: () => db.candidaturas.filter((r?: any) => r.estado == "Aprovada"),
+        cells: (r?: any) => [two(r.nome, r.tel), r.idade, r.onde],
+        acts: (r?: any) => [
+          ["Ver ficha", "ler"],
+          ["Retirar", "Por aprovar"],
+        ],
+      },
+      interesses: {
+        title: "Candidatos",
+        desc: "Quem o apresentador chama ao palco no próximo domingo",
+        head: ["Participante", "Interessado em", "Presença", "Resultado"],
+        cells: (r?: any) => [two(r.nome, r.tel), two(r.par, r.parTel), r.pres, r.res],
+        states: ["Confirmada", "Por confirmar"],
+        key: "pres",
+        all: "Todas as presenças",
+        acts: (r?: any) => [
+          [r.pres == "Confirmada" ? "Marcar por confirmar" : "Confirmar presença", "pres"],
+          ["Acertados", "Acertados"],
+          ["Não acertados", "Não acertados"],
+          ["Eliminar", "del"],
+        ],
+      },
+      candidaturas: {
+        title: "Candidaturas",
+        desc: "Inscrições para Moçambique em Concerto",
+        head: ["Candidato", "Idade", "Onde mora", "Estado"],
+        cells: (r?: any) => [two(r.nome, r.tel), r.idade, r.onde, r.estado],
+        states: ["Por aprovar", "Aprovada", "Rejeitada"],
+        acts: (r?: any) => [
+          ["Ver ficha", "ler"],
+          ["Aprovar", "Aprovada"],
+          ["Rejeitar", "Rejeitada"],
+          ["Eliminar", "del"],
+        ],
+      },
+      pedidos: {
+        title: "Pedidos da Terapia de Amor",
+        desc: "Casos enviados pelo formulário «Quero participar»",
+        ...reading("pedidos", "Participante"),
+      },
+      cartas: {
+        title: "Cartas da Porta da Esperança",
+        desc: "Abra cada carta para a ler e escolher as do programa",
+        ...reading("cartas", "Remetente"),
+      },
+      videos: {
+        title: "Vídeos dos programas",
+        desc: "Vídeos que aparecem no site",
+        head: ["Programa", "Título"],
+        cells: (r?: any) => [r.prog, r.titulo],
+        rows: videos,
+        key: "prog",
+        states: ["Magia do Amor", "Terapia de Amor", "Porta da Esperança", "Batidas"],
+        all: "Todos os programas",
+        acts: (r?: any) => [["Ver no Facebook", "abrir"]],
+      },
+      redes: { title: "Redes sociais", desc: "Ligações e partilha das notícias", head: [], cells: () => [], rows: () => [] },
+      perfil: { title: "Dados da conta", desc: "O seu email e nome", head: [], cells: () => [], rows: () => [] },
+      senha: { title: "Mudar senha", desc: "Senha de entrada no painel", head: [], cells: () => [], rows: () => [] },
+      utilizadores: { title: "Utilizadores", desc: "Contas com acesso à TV Sucesso", head: [], cells: () => [], rows: () => [] },
+      galeria: { title: "Galeria", desc: "Fotos das notícias e do site", head: [], cells: () => [], rows: () => [] },
+      arquivo: { title: "Arquivo", desc: "Arquivo de fotos e ficheiros do site", head: [], cells: () => [], rows: () => [] },
+      noticias: { title: "Notícias", desc: "Notícias do site da TV Sucesso", head: [], cells: () => [], rows: () => [] },
+      programas: {
+        title: "Programas e horários",
+        desc: "Programas do canal",
+        head: ["Programa", "Género", "Horário"],
+        nocheck: true,
+        cells: (r?: any) => [r.nome, r.genero, r.horario],
+        rows: () => programas,
+        acts: (r?: any) => [
+          ["Abrir", "ver-prog"],
+          ["Editar", "editar-prog"],
+          ...(r.pagina ? [["Abrir página", "pagina"]] : []),
+          ["Eliminar", "apagar-prog"],
+        ],
+      },
+    };
+    let row: any;
+    const rows = () => ((SECS as any)[sec].rows ? (SECS as any)[sec].rows() : db[sec]);
+    const stateKey = () => (SECS as any)[sec].key || "estado";
+    // leitor em popup; ao fechar, o iframe sai e o som pára
+    function ver(r?: any) {
+      let d = s!.querySelector(".d-leitor");
+      if (!d) {
+        d = el("dialog", null, "d-leitor");
+        const h = el("div"),
+          x = el("button", "×");
+        x.type = "button";
+        x.setAttribute("aria-label", "Fechar");
+        x.onclick = () => (d as any)!.close();
+        h.append(el("b"), x);
+        d!.append(h, el("div"));
+        (d as any)!.onclick = (e?: any) => {
+          if (e.target == d) (d as any)!.close();
+        };
+        (d as any)!.onclose = () => (d!.lastChild as any)!.replaceChildren();
+        s!.append((d as any));
+      }
+      let f;
+      if (r.novo) {
+        f = el(r.url ? "video" : "p", r.url ? null : "O ficheiro só fica disponível até recarregar a página", "d-local");
+        if (r.url) {
+          f.src = r.url;
+          f.controls = f.autoplay = true;
+        }
+        d!.querySelector("b")!.textContent = r.titulo;
+        (d!.lastChild as any)!.replaceChildren(f);
+        return (d as any)!.showModal();
+      }
+      f = el("iframe");
+      f.src = "https://www.facebook.com/plugins/video.php?autoplay=true&show_text=false&href=" + encodeURIComponent(r.url);
+      f.title = r.titulo;
+      f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      f.allowFullscreen = true;
+      d!.querySelector("b")!.textContent = r.titulo;
+      (d!.lastChild as any)!.replaceChildren(f);
+      (d as any)!.showModal();
+    }
+    let quem: any = null,
+      dia: any = null,
+      escMes = false,
+      escAno = 0;
+    const boneco = (n?: any) => {
+      const i = [...n].reduce((a, c) => a + c.charCodeAt(0), 0),
+        pele = ["#8d5524", "#6b3f1f", "#a0673c", "#5a3418"][i % 4],
+        roupa = ["#1c2e5c", "#3f568c", "#0f766e", "#9a3412"][i % 4];
+      return (
+        "data:image/svg+xml," +
+        encodeURIComponent(
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" fill="#e5e9f2"/><path d="M8 64c2-17 12-23 24-23s22 6 24 23z" fill="' +
+            roupa +
+            '"/><circle cx="32" cy="27" r="13" fill="' +
+            pele +
+            '"/><path d="M19 25c0-10 6-14 13-14s13 4 13 14c-4-5-8-6-13-6s-9 1-13 6z" fill="#151515"/></svg>',
+        )
+      );
+    };
+    function pares(t?: any) {
+      const g = s!.querySelector(".mq-cards"),
+        f = sel!.selectedIndex > 0 ? sel!.value : null,
+        deles = (k?: any) => db.interesses.filter((r?: any) => r.par.split(",")[0] == k && (!f || r.pres == f));
+      const img = (src?: any, cls?: any) => {
+        const i = el("img", null, cls);
+        i.src = src;
+        i.alt = "";
+        return i;
+      };
+      if (!quem) {
+        const l = Object.keys(CANDS)
+          .filter((k) => k.toLocaleLowerCase("pt").includes(t))
+          .sort((a, b) => deles(b).length - deles(a).length);
+        g!.replaceChildren(
+          ...l.map((k) => {
+            const n = deles(k).length,
+              b = el("button", null, "d-par"),
+              x = el("span");
+            b.type = "button";
+            x.append(
+              el("b", (CANDS as any)[k].t),
+              el("small", (CANDS as any)[k].s.split(" · ")[0]),
+              el("em", n == 1 ? "1 interessado" : n + " interessados"),
+            );
+            b.append(img((CANDS as any)[k].f[0]), x);
+            b.onclick = () => {
+              quem = k;
+              (q as any)!.value = "";
+              draw();
+            };
+            return b;
+          }),
+        );
+        if (!l.length) g!.append(el("p", "Sem resultados"));
+        return;
+      }
+      const top = el("div", null, "d-quem"),
+        v = el("button", "‹ Voltar", "d-volta"),
+        x = el("span");
+      v.type = "button";
+      v.onclick = () => {
+        quem = null;
+        (q as any)!.value = "";
+        draw();
+      };
+      x.append(el("b", "Interessados em " + (CANDS as any)[quem].t), el("small", deles(quem).length + " no total"));
+      top.append(v, img((CANDS as any)[quem].f[0]), x);
+      const l = deles(quem).filter((r?: any) => r.nome.toLocaleLowerCase("pt").includes(t));
+      g!.replaceChildren(
+        top,
+        ...l.map((r?: any) => {
+          const site =
+            [...document.querySelectorAll(".tvsg-fb-card h3")]
+              .find((e) => e.textContent.trim().startsWith(r.nome.split(",")[0] + ","))
+              ?.parentElement!.querySelector(".tvsg-fb-subtitle")?.textContent || "Sem perfil publicado";
+          const c = el("article", null, "d-homem"),
+            y = el("div"),
+            d = el("button", "⋮", "mq-dots");
+          d.type = "button";
+          d.setAttribute("aria-label", "Acções de " + r.nome);
+          d.rec = r;
+          y.append(
+            el("b", r.nome + " anos"),
+            el("small", site),
+            el("small", r.tel),
+            el("em", r.pres + (r.res != "—" ? " · " + r.res : "")),
+          );
+          c.append(img(boneco(r.nome)), y, d);
+          return c;
+        }),
+      );
+      if (!l.length) g!.append(el("p", "Ainda não há interessados"));
+    }
+    function vids(t?: any) {
+      const g = s!.querySelector(".mq-cards"),
+        l = videos().filter(
+          (r) => (r.prog + " " + r.titulo).toLocaleLowerCase("pt").includes(t) && (sel!.selectedIndex < 1 || r.prog == sel!.value),
+        );
+      g!.replaceChildren(
+        ...l.map((r) => {
+          const c = el("article", null, "d-vid"),
+            a = el("a"),
+            i = el("img"),
+            f = el("div"),
+            x = el("div");
+          a.href = r.url;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.setAttribute("aria-label", "Ver o vídeo: " + r.titulo);
+          a.onclick = (e?: any) => {
+            e.preventDefault();
+            ver(r);
+          };
+          if (r.img) i.src = r.img;
+          i.alt = "";
+          i.loading = "lazy";
+          a.append(i);
+          x.append(el("b", r.titulo), el("small", r.novo ? r.prog + " · Simulação: " + r.redes : r.prog));
+          x.title = r.titulo;
+          f.append(x);
+          c.append(a, f);
+          return c;
+        }),
+      );
+      if (!l.length) g!.append(el("p", "Sem resultados"));
+    }
+    /* Programas: a lista vem do servidor; abrir, editar e eliminar em popups do modelo escuro */
+    let programas: any[] = [];
+    fetch("/api/programas", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (j) {
+          programas = j.programas;
+          if (sec == "programas") draw();
+        }
+      })
+      .catch(() => {});
+    const janela = (titulo?: any, corpo?: any) => {
+      const d = el("dialog", null, "d-novo d-prog"),
+        h = el("div"),
+        x = el("button", "×", "d-x");
+      x.type = "button";
+      x.setAttribute("aria-label", "Fechar");
+      x.onclick = () => d.close();
+      h.append(el("b", titulo), x);
+      d.append(h, corpo);
+      d.onclose = () => d.remove();
+      s!.append(d);
+      d.showModal();
+      return d;
+    };
+    const accao = (texto?: any, cls?: any, f?: any) => {
+      const b = el("button", texto, cls);
+      b.type = f ? "button" : "submit";
+      if (f) b.onclick = f;
+      return b;
+    };
+    const guardarProg = async (lista?: any) => {
+      const r = await fetch("/api/programas", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ programas: lista }),
+      }).catch(() => null);
+      if (!r?.ok) {
+        janela("Não foi possível guardar", el("form", (await r?.json().catch(() => null))?.error || "Verifique a ligação"));
+        return false;
+      }
+      programas = lista;
+      draw();
+      return true;
+    };
+    // O cartão do programa: o mesmo no popup (lista) e na grelha
+    function corpoProg(r: any, antes: () => void) {
+      const c = el("form");
+      if (r.imagem) {
+        const i = el("img");
+        i.src = r.imagem;
+        i.alt = r.nome;
+        i.loading = "lazy";
+        c.append(i);
+      }
+      c.append(el("small", r.genero), el("p", r.horario));
+      if (r.texto) c.append(el("p", r.texto));
+      const a = el("a", "Assistir", "d-ok");
+      a.href = "https://tvsucesso.co.mz/assistir-ao-vivo/";
+      a.target = "_blank";
+      a.rel = "noopener";
+      // Editar, Eliminar e Assistir na mesma linha, em três colunas
+      const acs = el("div", null, "d-acs"),
+        abrir = (f: (p: any) => void) => () => {
+          antes();
+          f(r);
+        };
+      acs.append(accao("Editar", "d-cancel", abrir(editarProg)), accao("Eliminar", "d-cancel", abrir(apagarProg)), a);
+      c.append(acs);
+      return c;
+    }
+    function verProg(r?: any) {
+      const d = janela(
+        r.nome,
+        corpoProg(r, () => d.close()),
+      );
+    }
+    function editarProg(p?: any) {
+      const r = p || { id: "p" + Date.now() },
+        f = el("form"),
+        campos = {};
+      [
+        ["nome", "Nome", "input"],
+        ["genero", "Género", "input"],
+        ["horario", "Horário", "input"],
+        ["imagem", "Endereço da imagem", "input"],
+        ["texto", "Descrição", "textarea"],
+      ].forEach(([k, t, tag]) => {
+        const l = el("label"),
+          i = el(tag);
+        i.value = r[k] || "";
+        if (k == "nome") i.required = true;
+        if (tag == "textarea") i.rows = 4;
+        (campos as any)[k] = i;
+        l.append(el("span", t), i);
+        f.append(l);
+      });
+      f.append(accao("Guardar", "d-ok"));
+      const d = janela(p ? "Editar programa" : "Adicionar programa", f);
+      f.onsubmit = async (e?: any) => {
+        e.preventDefault();
+        const novo = { ...r };
+        for (const k in campos) novo[k] = (campos as any)[k].value.trim();
+        if (novo.nome && (await guardarProg(p ? programas.map((x) => (x.id == r.id ? novo : x)) : [...programas, novo]))) d.close();
+      };
+    }
+    function apagarProg(r?: any) {
+      const f = el("form");
+      f.append(el("p", "Eliminar o programa «" + r.nome + "»?"), accao("Eliminar", "d-ok"));
+      const d = janela("Eliminar programa", f);
+      f.onsubmit = async (e?: any) => {
+        e.preventDefault();
+        if (await guardarProg(programas.filter((p) => p.id != r.id))) d.close();
+      };
+    }
+    // Programas: ver em lista ou em grelha; a escolha fica guardada no navegador
+    function vistas() {
+      const barra = s!.querySelector<HTMLElement>(".tvsg-fb-filter-bar");
+      if (!barra) return;
+      let caixa = barra.querySelector<HTMLElement>(".d-vistas");
+      if (!caixa) {
+        caixa = document.createElement("div");
+        caixa.className = "d-vistas";
+        for (const [vista, nome, desenho] of [
+          ["grelha", "Ver em grelha", "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"],
+          ["lista", "Ver em lista", "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"],
+        ]) {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.dataset.vista = vista;
+          b.title = nome;
+          b.setAttribute("aria-label", nome);
+          b.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${desenho}"/></svg>`;
+          b.onclick = () => {
+            localStorage.setItem("mqVistaProgramas", vista);
+            draw();
+          };
+          caixa.append(b);
+        }
+        barra.querySelector(".tvsg-fb-search-box")?.before(caixa);
+      }
+      caixa.hidden = sec != "programas";
+      const actual = localStorage.getItem("mqVistaProgramas") == "lista" ? "lista" : "grelha";
+      caixa.querySelectorAll<HTMLElement>("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista == actual)));
+    }
+    // «Segunda a sexta, 09:00 – 11:00 · Sábado, …» → dias abreviados e hora de cada emissão
+    function horarios(texto: string) {
+      return String(texto || "")
+        .split("·")
+        .map((parte) => {
+          const m = parte.trim().match(/^(.*?),?\s*(\d{1,2}[:hH]\d{2}.*)?$/);
+          const dias = (m?.[1] ?? parte).replace(/(segunda|terça|quarta|quinta|sexta|sábado|domingo)(-feira)?s?/gi, (_, d) => d.charAt(0).toUpperCase() + d.slice(1, 3).toLowerCase());
+          return { dias, hora: m?.[2] ?? "" };
+        });
+    }
+    // 12 programas por página; uma procura nova volta à primeira
+    let pagina = 1,
+      procurado = "";
+    // Cabeçalho do cartão numa só linha: o título encolhe até caber
+    const ajusta = new ResizeObserver((entradas) =>
+      entradas.forEach(({ target }) => {
+        const b = target.querySelector("b")!;
+        const c = target.querySelector("small");
+        b.style.fontSize = "";
+        c?.style.removeProperty("font-size");
+        let f = parseFloat(getComputedStyle(b).fontSize),
+          fc = c ? parseFloat(getComputedStyle(c).fontSize) : 0;
+        // primeiro encolhe o título, e um pouco a categoria, até caber sem cortar
+        while (b.scrollWidth > b.clientWidth && (f > 8.5 || fc > 7.5)) {
+          if (f > 8.5) b.style.fontSize = (f -= 0.5) + "px";
+          if (fc > 7.5) c!.style.setProperty("font-size", (fc -= 0.5) + "px", "important");
+        }
+      }),
+    );
+    function grelha(g: HTMLElement, procura: string) {
+      g.classList.add("grelha");
+      if (procura != procurado) {
+        procurado = procura;
+        pagina = 1;
+      }
+      const achados = programas.filter((r) => `${r.nome} ${r.genero} ${r.horario}`.toLocaleLowerCase("pt").includes(procura)),
+        paginas = Math.max(1, Math.ceil(achados.length / 12));
+      pagina = Math.min(pagina, paginas);
+      const cartoes = achados
+        .slice((pagina - 1) * 12, pagina * 12)
+        .map((r) => {
+          const cartao = el("div", null, "d-novo d-prog d-pcard"),
+            topo = el("div");
+          topo.append(el("b", r.nome));
+          topo.title = r.nome;
+          ajusta.observe(topo);
+          const corpo = corpoProg(r, () => {});
+          // Na grelha, o género vai para o cabeçalho e o horário para o fundo da imagem
+          const genero = corpo.querySelector("small");
+          if (genero) topo.append(genero);
+          corpo.querySelector("p")?.remove();
+          const foto = el("div", null, "d-capa"),
+            quando = el("div", null, "d-quando");
+          // Sem imagem, o espaço dela fica na mesma, para o texto começar à mesma altura
+          foto.append(corpo.querySelector("img") || el("i"), quando);
+          // Os dias numa só linha dentro da imagem; as horas, pela mesma ordem, por cima da descrição
+          const lista = horarios(r.horario),
+            horas = el("div", null, "d-horas");
+          quando.append(el("p", lista.map((h) => h.dias).join(" · ")));
+          for (const { hora } of lista) if (hora) horas.append(el("span", hora));
+          corpo.prepend(foto);
+          corpo.append(horas);
+          // As acções passam para os três pontinhos, na linha da categoria
+          corpo.querySelector(".d-acs")?.remove();
+          const mais = el("button", "⋮", "mq-dots d-mais");
+          mais.type = "button";
+          mais.setAttribute("aria-label", "Acções de " + r.nome);
+          // Segundo clique nos mesmos pontinhos fecha. Vê-se antes de o navegador fechar o menu por si
+          let aberto = false;
+          const meu = () => menu!.matches(":popover-open") && (menu as any).dono === mais;
+          mais.onpointerdown = () => (aberto = meu());
+          mais.onclick = (e: Event) => {
+            e.stopPropagation();
+            if (aberto || meu()) {
+              aberto = false;
+              return (menu as any).hidePopover();
+            }
+            (menu as any).dono = mais;
+            row = r;
+            menu!.replaceChildren(
+              ...[
+                ["Editar", "editar-prog"],
+                ["Assistir", "assistir"],
+                ["Eliminar", "apagar-prog"],
+              ].map(([nome, acto]) => {
+                const m = el("button", nome);
+                m.type = "button";
+                m.dataset.act = acto;
+                return m;
+              }),
+            );
+            // Estreito só aqui: o menu é partilhado e volta ao normal ao fechar
+            menu!.classList.add("fino");
+            menu!.addEventListener("toggle", (t: Event) => (t as any).newState == "closed" && menu!.classList.remove("fino"), { once: true });
+            (menu as any)!.showPopover();
+            // Por baixo dos pontinhos, alinhado à direita deles
+            const r2 = mais.getBoundingClientRect(),
+              m = menu as HTMLElement;
+            m.style.left = Math.max(8, r2.right - m.offsetWidth) + "px";
+            m.style.top = r2.bottom + 6 + "px";
+          };
+          topo.append(mais);
+          cartao.append(topo, corpo);
+          return cartao;
+        });
+      // Total e paginação, como na Galeria: «‹ 1 de 3 ›»
+      const rodape = el("div", null, "d-pag"),
+        nav = el("div");
+      const seta = (texto: string, rotulo: string, passo: number) => {
+        const b = el("button", texto);
+        b.type = "button";
+        b.setAttribute("aria-label", rotulo);
+        b.disabled = pagina + passo < 1 || pagina + passo > paginas;
+        b.onclick = () => {
+          pagina += passo;
+          draw();
+          g.scrollIntoView({ block: "nearest" });
+        };
+        return b;
+      };
+      nav.append(seta("‹", "Página anterior", -1), el("span", `${pagina} de ${paginas}`), seta("›", "Página seguinte", 1));
+      rodape.append(el("span", `${achados.length} ${achados.length == 1 ? "programa" : "programas"}`), nav);
+      if (cartoes.length) g.replaceChildren(...cartoes, rodape);
+      else g.replaceChildren(Object.assign(document.createElement("p"), { textContent: "Sem resultados" }));
+    }
+    function draw() {
+      const novo = s!.querySelector(".d-add");
+      if (novo) novo.textContent = sec == "programas" ? "Adicionar programa" : "Adicionar vídeo";
+      const c = (SECS as any)[sec],
+        t = (q as any)!.value.trim().toLocaleLowerCase("pt"),
+        head = el("tr"),
+        body = el("tbody");
+      const g = s!.querySelector(".mq-cards");
+      g!.classList.toggle("vids", sec == "videos");
+      g!.classList.toggle("pares", sec == "interesses");
+      g!.classList.remove("grelha");
+      vistas();
+      const tabela = s!.querySelector<HTMLElement>(".mq-table");
+      if (sec == "programas") {
+        const emGrelha = localStorage.getItem("mqVistaProgramas") != "lista";
+        if (tabela) tabela.style.display = emGrelha ? "none" : "";
+        if (emGrelha) return grelha(g as HTMLElement, t);
+        g!.replaceChildren();
+      }
+      if (sec == "videos" || sec == "interesses") {
+        (s!.querySelector(".mq-table") as any)!.style.display = "none";
+        if (!(g as any)!.dataset.dots) {
+          (g as any)!.dataset.dots = 1;
+          g!.addEventListener("click", (e) => {
+            const d = (e.target as any)!.closest(".mq-dots");
+            if (!d) return;
+            row = d.rec;
+            menu!.replaceChildren(
+              ...(SECS as any)[sec].acts(row).map(([n, k]: any) => {
+                const m = el("button", n);
+                m.type = "button";
+                m.dataset.act = k;
+                return m;
+              }),
+            );
+            (menu as any)!.showPopover();
+            place(d);
+          });
+        }
+        return sec == "videos" ? vids(t) : pares(t);
+      }
+      const box = el("input");
+      box.type = "checkbox";
+      box.className = "mq-all";
+      box.setAttribute("aria-label", "Seleccionar todos");
+      const th = el("th");
+      th.append(box);
+      head.append(...(c.nocheck ? [] : [th]), ...c.head.map((h?: any) => el("th", h)), el("th", "Acção"));
+      rows().forEach((r?: any) => {
+        const vals = c.cells(r),
+          text = vals
+            .map((v?: any) => (v && v.a != null ? v.a + " " + v.b : v))
+            .join(" ")
+            .toLocaleLowerCase("pt");
+        if (!text.includes(t) || (sel!.selectedIndex > 0 && r[stateKey()] != sel!.value)) return;
+        const tr = el("tr"),
+          first = el("td"),
+          i = el("input");
+        i.type = "checkbox";
+        i.setAttribute("aria-label", "Seleccionar " + (r.nome || r.titulo || r.prog));
+        first.append(i);
+        const last = el("td"),
+          b = el("button", "⋮", "mq-dots");
+        b.type = "button";
+        b.setAttribute("aria-label", "Acções de " + (r.nome || r.titulo));
+        b.rec = r;
+        last.append(b);
+        tr.append(
+          ...(c.nocheck ? [] : [first]),
+          ...vals.map((v?: any, n?: any) => {
+            const td = el("td", v && v.a != null ? v.a : v);
+            if (c.nocheck && !n) {
+              const k = el("button", v, "d-link");
+              k.type = "button";
+              k.onclick = () => verProg(r);
+              td.replaceChildren(k);
+            }
+            if (v && v.a != null) td.append(el("small", v.b));
+            td.title = v && v.a != null ? "" : v;
+            return td;
+          }),
+          last,
+        );
+        body.append(tr);
+      });
+      if (!body.children.length) {
+        const tr = el("tr"),
+          td = el("td", c.empty && !t && !sel!.selectedIndex ? c.empty : "Sem resultados");
+        td.colSpan = c.head.length + (c.nocheck ? 1 : 2);
+        tr.append(td);
+        body.append(tr);
+      }
+      const h = el("thead");
+      h.append(head);
+      table!.replaceChildren(h, body);
+    }
+    // Dashboard: tudo contado a partir dos registos que o painel mostra
+    let mes = 0,
+      medida = "todos";
+    function stats() {
+      const ic = (k?: any) => (k == "candidaturas" ? icCand : s!.querySelector(".mq-side [data-sec=" + k + "] .d-ic"))!.cloneNode(true);
+      const cartao = (titulo?: any, cls?: any, extra?: any) => {
+        const c = el("div", null, "d-card " + cls),
+          h = el("div", null, "d-cab");
+        h.append(el("h3", titulo));
+        if (extra) h.append(extra);
+        c.append(h);
+        return c;
+      };
+      const botao = (text?: any, sec?: any, cls?: any) => {
+        const b = el("button", text, cls);
+        b.type = "button";
+        b.dataset.sec = sec;
+        return b;
+      };
+      const tiles = [
+        ["interesses", "Interessados"],
+        ["candidaturas", "Candidaturas"],
+        ["cartas", "Cartas"],
+        ["pedidos", "Terapia de Amor"],
+      ].map(([k, label]) => {
+        const b = botao(null, k, "d-tile");
+        const t = el("span");
+        t.append(el("b", String(db[k].length)), el("small", label));
+        b.append(ic(k), t);
+        return b;
+      });
+      // calendário
+      const hoje = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Maputo" })),
+        base = new Date(hoje.getFullYear(), hoje.getMonth() + mes, 1),
+        dom = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + ((7 - hoje.getDay()) % 7));
+      const seta = (n?: any, t?: any, label?: any) => {
+        const b = el("button", t, "d-seta");
+        b.type = "button";
+        b.setAttribute("aria-label", label);
+        b.onclick = () => {
+          mes += n;
+          open("dashboard");
+        };
+        return b;
+      };
+      const nav = el("div", null, "d-mes"),
+        cal = cartao("Calendário e presenças", "d-cal", nav),
+        nome = base.toLocaleDateString("pt-PT", { month: "long", year: "numeric" });
+      const tit = el("button", null, "d-nome");
+      tit.append(
+        el("span", nome[0].toUpperCase() + nome.slice(1)),
+        el(
+          "i",
+          base
+            .toLocaleDateString("pt-PT", { month: "short" })
+            .replace(".", "")
+            .replace(/^./, (x) => x.toUpperCase()) +
+            " " +
+            base.getFullYear(),
+        ),
+      );
+      tit.type = "button";
+      tit.title = "Escolher o mês e o ano";
+      tit.setAttribute("aria-expanded", escMes);
+      tit.onclick = () => {
+        escMes = !escMes;
+        escAno = base.getFullYear();
+        open("dashboard");
+      };
+      nav.append(seta(-1, "‹", "Mês anterior"), tit, seta(1, "›", "Mês seguinte"));
+      const dias = el("div", null, "d-dias");
+      ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"].forEach((d) => dias.append(el("em", d)));
+      for (let i = 0; i < 42; i++) {
+        const d = new Date(base.getFullYear(), base.getMonth(), 1 - base.getDay() + i),
+          same = (x?: any) => d.toDateString() == x.toDateString();
+        const chave = d.toLocaleDateString("sv"),
+          c = el("button", String(d.getDate()).padStart(2, "0")),
+          marc = (db.agenda || []).some((x?: any) => x.data == chave);
+        c.type = "button";
+        c.dataset.dia = chave;
+        c.setAttribute("aria-label", d.toLocaleDateString("pt-PT") + (marc ? ", com agendamento" : ""));
+        c.onclick = () => {
+          dia = dia == chave ? null : chave;
+          open("dashboard");
+        };
+        if (same(dom)) c.className = "d-prox";
+        if (same(hoje)) c.className = "d-hoje";
+        if (d.getMonth() != base.getMonth()) c.classList.add("d-fora");
+        if (marc) c.classList.add("d-marc");
+        if (dia == chave) c.classList.add("d-sel");
+        dias.append(c);
+      }
+      cal.append(dias);
+      if (escMes) {
+        const q = el("div", null, "d-escolha"),
+          an = el("div"),
+          gr = el("div"),
+          b = (t?: any, f?: any, l?: any) => {
+            const x = el("button", t);
+            x.type = "button";
+            x.onclick = f;
+            if (l) x.setAttribute("aria-label", l);
+            return x;
+          };
+        an.append(
+          b(
+            "‹",
+            () => {
+              escAno--;
+              open("dashboard");
+            },
+            "Ano anterior",
+          ),
+          (() => {
+            const n = el("input");
+            n.type = "text";
+            n.inputMode = "numeric";
+            n.maxLength = 4;
+            n.value = escAno;
+            n.setAttribute("aria-label", "Ano");
+            n.onfocus = () => n.select();
+            n.oninput = () => {
+              if (/^(19|20)\d\d$/.test(n.value)) escAno = +n.value;
+            };
+            n.onkeydown = (e?: any) => {
+              if (e.key != "Enter") return;
+              n.value = escAno;
+              mes = (escAno - hoje.getFullYear()) * 12 + base.getMonth() - hoje.getMonth();
+              open("dashboard");
+            };
+            return n;
+          })(),
+          b(
+            "›",
+            () => {
+              escAno++;
+              open("dashboard");
+            },
+            "Ano seguinte",
+          ),
+        );
+        ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"].forEach((m, i) => {
+          const x = b(m, () => {
+            mes = (escAno - hoje.getFullYear()) * 12 + i - hoje.getMonth();
+            escMes = false;
+            open("dashboard");
+          });
+          if (escAno == base.getFullYear() && i == base.getMonth()) x.className = "on";
+          gr.append(x);
+        });
+        q.append(an, gr);
+        cal.append(q);
+      }
+      // actividades por tratar
+      const act = cartao("Notificações de actividades", "d-act", botao("Ver tudo", "cartas", "d-todas"));
+      [
+        ...db.cartas.filter((r?: any) => r.estado == "Por ler").map((r?: any) => ["cartas", r.nome, "Carta da Porta da Esperança por ler", r.texto]),
+        ...db.pedidos.filter((r?: any) => r.estado == "Por ler").map((r?: any) => ["pedidos", r.nome, "Pedido da Terapia de Amor por ler", r.texto]),
+        ...db.candidaturas
+          .filter((r?: any) => r.estado == "Por aprovar")
+          .map((r?: any) => ["candidaturas", r.nome, "Candidatura por aprovar", r.texto]),
+        ...db.interesses
+          .filter((r?: any) => r.pres != "Confirmada")
+          .map((r?: any) => ["interesses", r.nome, "Presença por confirmar", "Interesse em " + r.par]),
+      ]
+        .concat(
+          db.interesses
+            .filter((r?: any) => r.pres == "Confirmada")
+            .map((r?: any) => ["interesses", r.nome, "Presença confirmada", "Interesse em " + r.par]),
+          db.candidaturas
+            .filter((r?: any) => r.estado != "Por aprovar")
+            .map((r?: any) => ["candidaturas", r.nome, "Candidatura recebida", r.texto || r.onde || ""]),
+          db.cartas.filter((r?: any) => r.estado != "Por ler").map((r?: any) => ["cartas", r.nome, "Carta da Porta da Esperança lida", r.texto]),
+        )
+        .slice(0, 4)
+        .forEach(([k, n, t, x]) => {
+          const b = botao(null, k, "d-nota");
+          b.append(el("b", n), el("small", t), el("span", x));
+          act.append(b);
+        });
+      if (!act.querySelector(".d-nota")) act.append(el("p", "Não há nada por tratar"));
+      if (dia) {
+        const [y, m, d] = dia.split("-").map(Number),
+          data = new Date(y, m - 1, d),
+          fechar = el("button", "Notificações", "d-todas");
+        fechar.type = "button";
+        fechar.onclick = () => {
+          dia = null;
+          open("dashboard");
+        };
+        const h3 = act.querySelector("h3");
+        h3.textContent = "Agenda de " + data.toLocaleDateString("pt-PT", { day: "numeric", month: "long" });
+        act.querySelector(".d-todas").replaceWith(fechar);
+        act.querySelectorAll(".d-nota,p").forEach((x?: any) => x.remove());
+        const lista = (db.agenda || []).filter((x?: any) => x.data == dia).sort((a?: any, b?: any) => a.hora.localeCompare(b.hora));
+        lista.forEach((x?: any) => {
+          const i = el("div", null, "d-evento"),
+            t = el("div"),
+            r = el("button", "×");
+          r.type = "button";
+          r.setAttribute("aria-label", "Eliminar o agendamento");
+          r.onclick = () => {
+            if (!r.dataset.sure) {
+              r.dataset.sure = 1;
+              r.textContent = "Eliminar?";
+              return;
+            }
+            db.agenda = db.agenda.filter((v?: any) => v != x);
+            save();
+            open("dashboard");
+          };
+          t.append(el("b", x.hora || "Todo o dia"), el("span", x.texto));
+          i.append(t, r);
+          act.append(i);
+        });
+        if (!lista.length) act.append(el("p", "Sem agendamentos neste dia"));
+        const f = el("form", null, "d-marcar"),
+          hora = el("input"),
+          txt = el("input"),
+          ok = el("button", "Agendar");
+        hora.type = "time";
+        hora.setAttribute("aria-label", "Hora");
+        txt.required = true;
+        txt.maxLength = 300;
+        txt.placeholder = "Descrição do agendamento";
+        txt.setAttribute("aria-label", "Descrição do agendamento");
+        ok.type = "submit";
+        f.append(hora, txt, ok);
+        f.onsubmit = (e?: any) => {
+          e.preventDefault();
+          if (!txt.value.trim()) return;
+          (db.agenda = db.agenda || []).push({ data: dia, hora: hora.value, texto: txt.value.trim() });
+          save();
+          open("dashboard");
+        };
+        act.append(f);
+        if (data.getDay() == 0) {
+          const v = botao("Ver interessados do programa", "interesses", "d-ver");
+          act.append(v);
+        }
+      }
+      // barras em prisma
+      const barras = (titulo?: any, nota?: any, dados?: any, abs?: any) => {
+        const c = cartao(titulo, "d-graf", el("small", nota)),
+          total = (abs ? Math.max(...dados.map((d?: any) => d[1])) : dados.reduce((a?: any, d?: any) => a + d[1], 0)) || 1,
+          cores = ["#1c2e5c", "#3f568c", "#7d8fb8", "#b4bfd6"],
+          corpo = el("div", null, "d-corpo"),
+          leg = el("ul");
+        let svg = "";
+        [100, 75, 50, 25, 0].forEach(
+          (v, i) => (svg += `<text x="0" y="${14 + i * 30}">${v}</text><line x1="30" x2="300" y1="${10 + i * 30}" y2="${10 + i * 30}"/>`),
+        );
+        dados.forEach(([n, v]: any, i?: any) => {
+          const p = (v / total) * 100,
+            x = 58 + i * (240 / dados.length),
+            y = 130 - p * 1.2,
+            f = cores[i % 4];
+          if (p)
+            svg += `<g fill="${f}"><title>${n}: ${Math.round(p)}%</title><path d="M${x} ${y}l14-8 14 8V130H${x}z"/><path d="M${x + 14} ${y + 8}l14-8V130H${x + 14}z" fill="#000" opacity=".16"/><path d="M${x} ${y}l14-8 14 8-14 8z" fill="#fff" opacity=".18"/></g>`;
+          const li = el("li");
+          li.style.setProperty("--c", f);
+          li.append(el("b", n), el("small", abs ? v.toLocaleString("pt-PT") : v + " · " + Math.round(p) + "%"));
+          leg.append(li);
+        });
+        const g = el("div");
+        g.innerHTML = '<svg viewBox="0 0 300 140" role="img" aria-label="' + titulo + '">' + svg + "</svg>";
+        corpo.append(leg, g);
+        c.append(corpo);
+        return c;
+      };
+      const vids = videos(),
+        perf = barras(
+          "Alcance da última publicação",
+          "Dados de exemplo",
+          [
+            ["Pessoas alcançadas", 18400],
+            ["Visualizações", 12600],
+            ["Reacções", 1320],
+            ["Partilhas", 410],
+          ],
+          true,
+        );
+      const ultima = vids.find((v) => v.prog == "Batidas");
+      if (ultima) {
+        const p = el("p", ultima.titulo, "d-pub");
+        p.title = ultima.titulo;
+        perf.insertBefore(p, perf.lastChild);
+      }
+      const estado = barras(
+        "Estado das cartas e pedidos",
+        "Dados em percentagem",
+        CARTA.map((e) => [e, [...db.cartas, ...db.pedidos].filter((r) => r.estado == e).length]),
+      );
+      // participantes mais procuradas
+      const escolha = el("select", null, "tvsg-fb-select");
+      escolha.setAttribute("aria-label", "Contar por");
+      [
+        ["todos", "Todos os interesses"],
+        ["ok", "Presenças confirmadas"],
+      ].forEach(([v, t]) => {
+        const o = el("option", t);
+        o.value = v;
+        escolha.append(o);
+      });
+      escolha.value = medida;
+      escolha.onchange = () => {
+        medida = escolha.value;
+        open("dashboard");
+      };
+      const top = cartao("Participantes mais procuradas", "d-top3", escolha),
+        lista = el("div");
+      Object.keys(CANDS)
+        .map((k) => [k, db.interesses.filter((r?: any) => r.par.split(",")[0] == k && (medida == "todos" || r.pres == "Confirmada")).length])
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 3)
+        .forEach(([k, n], i) => {
+          const b = botao(null, "participantes");
+          const img = el("img");
+          img.src = (CANDS as any)[k].f[0];
+          img.alt = "";
+          const q = el("span");
+          q.append(el("b", (CANDS as any)[k].t.split(",")[0]), el("small", (CANDS as any)[k].s.split(" · ")[0]));
+          const pe = el("i");
+          pe.append(img, q);
+          b.append(el("strong", String(n)), el("small", i + 1 + ".º lugar"), pe);
+          lista.append(b);
+        });
+      top.append(lista);
+      const linha = el("div", null, "d-tiles");
+      linha.append(...tiles);
+      const a = el("div", null, "d-col");
+      a.append(cal, act);
+      const b = el("div", null, "d-col");
+      b.append(perf, top, estado);
+      return [linha, a, b];
+    }
+    // destaque do menu: um só fundo que desliza até ao item escolhido
+    function indicar() {
+      const n = s!.querySelector(".mq-side"),
+        b = n!.querySelector(":scope>button.is-active");
+      if (!b) return;
+      let i = n!.querySelector(".d-ind");
+      if (!i) {
+        i = el("i", null, "d-ind");
+        const t = n!.querySelector(".d-red-tab");
+        if (t) i!.append(t.cloneNode(true));
+        n!.append((i as any));
+        new ResizeObserver(indicar).observe((n!.querySelector("button") as any));
+        addEventListener("resize", indicar);
+      }
+      if (!(b as any).offsetWidth) return;
+      // posição sem contar com o efeito de entrada
+      const x = (e: any): number => (e ? e.offsetLeft + x(e.offsetParent) : 0);
+      // no computador o destaque acaba na borda do painel branco: se passar dela, a curva fica com um degrau
+      const painel = s!.querySelector(".d-content"),
+        largura = painel && innerWidth > 900 ? x(painel) - x(b) : (b as any).offsetWidth + 2;
+      Object.assign((i as any)!.style, {
+        left: (b as any).offsetLeft + "px",
+        top: (b as any).offsetTop + "px",
+        width: largura + "px",
+        height: (b as any).offsetHeight + "px",
+      });
+      if (!i!.classList.contains("ok")) requestAnimationFrame(() => i!.classList.add("ok"));
+    }
+    // emissão: os mesmos horários de onAir
+    function emissao() {
+      let c = s!.querySelector(".d-ar");
+      if (!c) {
+        c = el("div", null, "d-ar");
+        c!.append(el("small"), el("b"));
+        s!.querySelector(".d-me")!.after((c as any));
+      }
+      const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Maputo" })),
+        m = d.getHours() * 60 + d.getMinutes(),
+        dom = d.getDay() == 0;
+      const prox =
+          m < 960
+            ? ["A seguir, hoje", "Batidas, 16:00"]
+            : dom && m < 1050
+              ? ["A seguir, hoje", "Concerto, 17:30"]
+              : ["A seguir, amanhã", "Batidas, 16:00"],
+        t = onAir("mec") ? ["No ar agora", "Concerto, até 19:30"] : onAir("batidas") ? ["No ar agora", "Batidas, até 18:00"] : prox;
+      c!.children[0].textContent = t[0];
+      c!.children[1].textContent = t[1];
+      // com um programa no ar, o próximo continua à vista
+      let p = c!.children[2];
+      if (!p) {
+        p = el("small", null, "d-prox-ar");
+        c!.append(p);
+      }
+      p.textContent = t == prox ? "" : prox.join(": ");
+      (p as any).hidden = t == prox;
+      c!.classList.toggle("on", t[0] == "No ar agora");
+    }
+    setInterval(() => {
+      if (s!.querySelector(".d-ar")) emissao();
+    }, 30000);
+    function animar() {
+      if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
+      s!.classList.remove("anim");
+      void s!.offsetWidth;
+      s!.classList.add("anim");
+      clearTimeout((s as any)!.fimAnim);
+      (s as any)!.fimAnim = setTimeout(() => s!.classList.remove("anim"), 1300);
+      s!.querySelectorAll(".d-tile b,.d-top3 *").forEach((e) => {
+        if (e.children.length || !/^\d+$/.test(e.textContent)) return;
+        const n = +e.textContent,
+          t0 = performance.now();
+        const passo = () => {
+          const p = Math.min(1, (performance.now() - t0) / 900);
+          (e as any).textContent = Math.round(n * (1 - (1 - p) ** 3));
+          if (p < 1) setTimeout(passo, 30);
+        };
+        passo();
+      });
+    }
+    function open(id?: any) {
+      sec = (SECS as any)[id] ? id : "dashboard";
+      const c = (SECS as any)[sec];
+      if (s!.dataset.anim != sec || !s!.classList.contains("on")) {
+        quem = null;
+        s!.dataset.anim = sec;
+        queueMicrotask(animar);
+      }
+      queueMicrotask(() => {
+        indicar();
+        emissao();
+      });
+      {
+        s!.classList.add("home");
+        s!.querySelector(".d-sub")!.textContent = sec == "dashboard" ? "Resumo da actividade da produção" : c.desc;
+        const t = s!.querySelectorAll(".d-title span");
+        t[0].textContent = c.title;
+        t[1].textContent =
+          sec == "dashboard"
+            ? "Dashboard"
+            : sec == "candidaturas"
+              ? "Candidaturas"
+              : (s!.querySelector(".mq-side [data-sec=" + sec + "]") as any)?.title || c.title;
+        (s!.querySelector(".mq-head") as any)!.style.display = sec == "dashboard" ? "none" : "";
+      }
+      s!.querySelectorAll("[data-sec]").forEach((b) => {
+        const on =
+          (b as any).dataset.sec == (b.closest(".mq-side") && sec == "candidaturas" ? "interesses" : sec) ||
+          (b.matches(".mq-side>[data-sec=programas]") &&
+            ["interesses", "candidaturas", "pedidos", "cartas", "participantes"].includes(sec));
+        b.classList.toggle("is-active", on);
+        on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
+      });
+      {
+        const n = s!.querySelector(".mq-side"),
+          b = n!.querySelector("[data-sec=" + (sec == "candidaturas" ? "interesses" : sec) + "]");
+        if (b) n!.scrollLeft += b.getBoundingClientRect().left - n!.getBoundingClientRect().left - 6;
+      }
+      {
+        const home = sec == "dashboard",
+          g = s!.querySelector(".mq-cards");
+        s!.querySelector(".mq-table")!.classList.toggle("vids", sec == "videos");
+        (s!.querySelector(".tvsg-fb-filter-bar") as any)!.style.display = home ? "none" : "";
+        (s!.querySelector(".mq-table") as any)!.style.display = home ? "none" : "";
+        g!.replaceChildren(...(home ? stats() : []));
+      }
+      (q as any)!.value = "";
+      sel!.style.display = c.states ? "" : "none";
+      s!.classList.toggle("pub", sec == "videos" || sec == "programas");
+      moldura(sec);
+      s!.classList.toggle("semsel", !c.states);
+      sel!.replaceChildren(...[c.all || "Todos os estados", ...(c.states || [])].map((t) => el("option", t)));
+      draw();
+    }
+    window.mqPanel = {
+      open: () => open(sec),
+      // cada formulário do site entra na secção respectiva; a senha nunca é guardada
+      add(form?: any) {
+        const v = {};
+        form.querySelectorAll(".mq-field").forEach((l?: any) => {
+          const i = l.querySelector("input,select,textarea"),
+            k = l.querySelector("span")?.textContent.trim();
+          if (!i || i.type == "password" || i.disabled) return;
+          (v as any)[k] = i.type == "file" ? [...i.files].map((f) => f.name).join(", ") : i.value.trim();
+        });
+        const pop = form.closest("dialog").id,
+          name = (v as any)["Nome completo"] || (v as any)["Nome"],
+          age = (v as any)["Idade"],
+          tel = (v as any)["Telefone (só a produção vê)"] || "Sem telefone";
+        if (asking && pop == "mq-inscricao") {
+          const d = (FICHA as any)[asking],
+            nome = (name || "Candidato sem nome") + (age ? ", " + age : "");
+          db.interesses = db.interesses.filter((r?: any) => r.id != "meu");
+          db.interesses.unshift({
+            id: "meu",
+            nome,
+            tel,
+            par: (CANDS as any)[asking].t.replace(" anos", ""),
+            parTel: "84 000 010" + (Object.keys(FICHA).indexOf(asking) + 1),
+            pres: "Por confirmar",
+            res: "—",
+          });
+        } else if (name) {
+          if (pop == "mq-inscricao")
+            db.candidaturas.unshift({
+              nome: name,
+              tel,
+              idade: age ? age + " anos" : "—",
+              onde: (v as any)["Onde mora"] || "—",
+              estado: "Por aprovar",
+              ficha: Object.entries(v).filter(
+                ([k, x]) => x && !["Nome completo", "Idade", "Onde mora", "Telefone (só a produção vê)", "O que procura"].includes(k),
+              ),
+              texto: (v as any)["O que procura"] || "",
+            });
+          else
+            db[pop == "mq-porta" ? "cartas" : "pedidos"].unshift({
+              nome: name + (age ? ", " + age : ""),
+              tel,
+              onde: (v as any)["Cidade ou bairro"] || "—",
+              texto: (v as any)["A sua carta"] || (v as any)["O seu problema"] || "",
+              ficha: (v as any)["Fotografias ou documentos (opcional, até 4)"] ? [["Anexos", (v as any)["Fotografias ou documentos (opcional, até 4)"]]] : [],
+              estado: "Por ler",
+            });
+        }
+        save();
+      },
+      presence(state?: any) {
+        db.interesses = state
+          ? db.interesses.map((r?: any) => (r.id == "meu" ? { ...r, pres: "Confirmada" } : r))
+          : db.interesses.filter((r?: any) => r.id != "meu");
+        save();
+      },
+    };
+    const hide = s!.querySelector(".d-hide"),
+      fold = (on?: any) => {
+        s!.classList.toggle("min", on);
+        hide!.setAttribute("aria-label", (on ? "Mostrar" : "Esconder") + " a barra lateral");
+        try {
+          localStorage.setItem("mqDobra", on ? "1" : "");
+        } catch (e) {}
+      };
+    hide!.addEventListener("click", () => fold(!s!.classList.contains("min")));
+    try {
+      fold(!!localStorage.getItem("mqDobra"));
+    } catch (e) {}
+    const REAIS = {
+        galeria: "/gestao/galeria",
+        noticias: "/gestao/noticias",
+        redes: "/gestao/redes",
+        arquivo: "/gestao/arquivo",
+        perfil: "/gestao/perfil",
+        senha: "/gestao/senha",
+        utilizadores: "/gestao/utilizadores",
+      },
+      criar = (sec?: any) => {
+        const m = s!.querySelector(".mq-main");
+        let f = m!.querySelector(".d-real[data-sec=" + sec + "]");
+        if (!f) {
+          f = el("iframe", null, "d-real");
+          (f as any)!.dataset.sec = sec;
+          (f as any)!.title = sec;
+          (f as any)!.hidden = true;
+          (f as any)!.src = (REAIS as any)[sec];
+          m!.append((f as any));
+        }
+        return f;
+      };
+    /* Uma moldura por secção, que fica carregada: voltar a ela é imediato e não pisca */
+    let adiantadas = false;
+    const moldura = (sec?: any) => {
+      const on = sec in REAIS;
+      s!.classList.toggle("real", on);
+      const f = on ? criar(sec) : null,
+        voltou = f && (f as any).hidden && (f as any).dataset.vista;
+      s!.querySelectorAll(".d-real").forEach((x) => ((x as any).hidden = x !== f));
+      s!.querySelectorAll(".d-voltar").forEach((b) => ((b as any).hidden = (b as any).dataset.sec !== sec));
+      s!.classList.toggle("sub", sec === "noticias");
+      s!.classList.toggle("conta", ["perfil", "senha", "utilizadores"].includes(sec));
+      s!.classList.toggle("psub", ["programas", "interesses", "candidaturas", "pedidos", "cartas", "participantes"].includes(sec));
+      if (f) {
+        (f as any).dataset.vista = "1";
+        if (voltou) (f as any).contentWindow.dispatchEvent(new Event("mq-mostrar"));
+      }
+      if (!adiantadas && s!.getClientRects().length) {
+        adiantadas = true;
+        setTimeout(() => ["noticias", "arquivo", "redes"].forEach(criar), 2000);
+      }
+    };
+    const icCand = s!.querySelector(".mq-side [data-sec=candidaturas] .d-ic")!.cloneNode(true);
+    {
+      const n = s!.querySelector(".mq-side"),
+        i = n!.querySelector("[data-sec=interesses]"),
+        b = n!.querySelector("[data-sec=candidaturas]");
+      (i as any)!.title = "Candidatos";
+      i!.querySelector("span")!.textContent = "Candidatos";
+      (b as any)!.dataset.sec = "noticias";
+      {
+        let ult = b;
+        [
+          [
+            "redes",
+            "Redes sociais",
+            '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></g>',
+          ],
+          [
+            "galeria",
+            "Galeria",
+            '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM4 16l5-5 5 5 2-2 4 4"/><circle cx="15" cy="9" r="1.5"/></g>',
+          ],
+          [
+            "arquivo",
+            "Arquivo",
+            '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/></g>',
+          ],
+        ].forEach(([k, t, svg]) => {
+          const x = b!.cloneNode(true);
+          (x as any).dataset.sec = k;
+          (x as any).title = t;
+          (x as any).querySelector("span").textContent = t;
+          (x as any).querySelector(".d-ic").innerHTML = svg;
+          ult!.after(x);
+          ult = (x as any);
+        });
+      }
+      (b as any)!.title = "Notícias";
+      b!.querySelector("span")!.textContent = "Notícias";
+      b!.querySelector(".d-ic")!.innerHTML =
+        '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 8h3v9a2 2 0 0 1-2 2h-1M7 9h7M7 12h7M7 15h4"/></g>';
+    }
+    // publicar uma vez: nesta maqueta fica só no painel, nada é enviado
+    {
+      const bar = s!.querySelector(".tvsg-fb-filter-bar"),
+        add = el("button", "Adicionar vídeo", "d-add"),
+        d = el("dialog", null, "d-novo"),
+        f = el("form"),
+        PROG = ["Magia do Amor", "Terapia de Amor", "Porta da Esperança", "Batidas"];
+      add.type = "button";
+      bar!.append(add);
+      const campo = (t?: any, c?: any) => {
+          const l = el("label");
+          l.append(el("span", t), c);
+          return l;
+        },
+        tit = el("input"),
+        prog = el("select"),
+        fich = el("input"),
+        desc = el("textarea"),
+        redes = el("fieldset"),
+        x = el("button", "×", "d-x"),
+        ok = el("button", "Publicar", "d-ok"),
+        h = el("div");
+      tit.required = fich.required = true;
+      tit.placeholder = "Título do vídeo";
+      fich.type = "file";
+      fich.accept = "video/*";
+      desc.rows = 3;
+      desc.placeholder = "Descrição";
+      PROG.forEach((p) => prog.append(el("option", p)));
+      redes.append(el("legend", "Publicar em"));
+      ["Site", "YouTube", "Facebook", "Instagram", "TikTok"].forEach((r) => {
+        const l = el("label"),
+          c = el("input");
+        c.type = "checkbox";
+        c.checked = c.defaultChecked = true;
+        c.value = r;
+        l.append(c, el("span", r));
+        redes.append(l);
+      });
+      x.type = "button";
+      x.setAttribute("aria-label", "Fechar");
+      x.onclick = () => d.close();
+      h.append(el("b", "Adicionar vídeo"), x);
+      f.append(
+        campo("Título", tit),
+        campo("Programa", prog),
+        campo(
+          "Ficheiro",
+          (() => {
+            const w = el("span", null, "d-fich"),
+              n = el("em", "Nenhum ficheiro escolhido");
+            w.append(el("i", "Escolher ficheiro"), n, fich);
+            fich.onchange = () => (n.textContent = fich.files[0]?.name || "Nenhum ficheiro escolhido");
+            f.addEventListener("reset", () => (n.textContent = "Nenhum ficheiro escolhido"));
+            return w;
+          })(),
+        ),
+        campo("Descrição", desc),
+        redes,
+        el("small", "Protótipo: nada é enviado para as redes"),
+        ok,
+      );
+      d.append(h, f);
+      s!.append(d);
+      add.onclick = () => {
+        if (sec == "programas") return editarProg(null);
+        f.reset();
+        d.showModal();
+      };
+      f.onsubmit = (e?: any) => {
+        e.preventDefault();
+        const r = [...redes.querySelectorAll("input:checked")].map((c) => c.value);
+        if (!r.length) {
+          redes.querySelector("input").setCustomValidity("Escolha pelo menos um destino");
+          return redes.querySelector("input").reportValidity();
+        }
+        const id = Date.now();
+        (blobs as any)[id] = URL.createObjectURL(fich.files[0]);
+        (db.novos = db.novos || []).unshift({
+          id,
+          prog: prog.value,
+          titulo: tit.value.trim(),
+          desc: desc.value.trim(),
+          redes: r.join(", "),
+        });
+        save();
+        d.close();
+        open("videos");
+        history.replaceState(null, "", "#producao/videos");
+      };
+      redes.onchange = () => redes.querySelector("input").setCustomValidity("");
+    }
+    {
+      const nav = s!.querySelector(".mq-side"),
+        cx = el("div", null, "d-nsub");
+      [
+        ["todas", "Todas as notícias"],
+        ["nova", "Adicionar nova"],
+        ["categorias", "Categorias"],
+        ["etiquetas", "Etiquetas"],
+        ["email", "Notícias por e-mail"],
+        ["reparar", "Reparar imagens"],
+        ["sincronizar", "Sincronizar WordPress"],
+      ].forEach(([k, t], i) => {
+        const b = el("button");
+        b.type = "button";
+        b.title = t;
+        b.setAttribute("aria-label", t);
+        const ic = {
+          todas: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+          nova: "M12 5v14M5 12h14",
+          categorias: "M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+          etiquetas: "M3 3h8l10 10-8 8L3 11zM7.5 7.5h.01",
+          email: "M3 5h18v14H3zM3 7l9 6 9-6",
+          reparar: "M14 6a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-3-3z",
+          sincronizar: "M21 12a9 9 0 0 1-15 6L3 16M3 12a9 9 0 0 1 15-6l3 2M21 3v5h-5M3 21v-5h5",
+        }[k];
+        b.innerHTML =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
+          ic +
+          '"/></svg><span></span>';
+        b.lastChild.textContent = t;
+        b.onclick = (e?: any) => {
+          e.stopPropagation();
+          open("noticias");
+          history.replaceState(null, "", "#producao/noticias");
+          const f = criar("noticias");
+          (f as any)!.dataset.sub = k;
+          (f as any)!.contentWindow?.dispatchEvent(new Event("mq-sub"));
+          cx.querySelectorAll("button").forEach((x?: any) => x.classList.toggle("on", x === b));
+        };
+        if (!i) b.className = "on";
+        cx.append(b);
+      });
+      nav!.append(cx);
+    }
+    {
+      const nav = s!.querySelector(".mq-side"),
+        cx = el("div", null, "d-psub");
+      ["interesses", "pedidos", "cartas", "participantes"].forEach((k) => {
+        const b = nav!.querySelector("[data-sec=" + k + "]");
+        if (b) cx.append(b);
+      });
+      nav!.append(cx);
+    }
+    s!.addEventListener("click", (e) => {
+      const b = (e.target as any)!.closest("[data-sec]");
+      if (!b) return;
+      open(b.dataset.sec);
+      history.replaceState(null, "", "#producao/" + sec);
+    });
+    q!.addEventListener("input", draw);
+    sel!.addEventListener("change", draw);
+    table!.addEventListener("change", (e) => {
+      const all = table!.querySelector(".mq-all"),
+        boxes = [...table!.querySelectorAll("tbody input")];
+      if (e.target == all) boxes.forEach((b) => ((b as any).checked = (all as any)!.checked));
+      const n = boxes.filter((b) => (b as any).checked).length;
+      (all as any)!.checked = n > 0 && n == boxes.length;
+      (all as any)!.indeterminate = n > 0 && n < boxes.length;
+    });
+    // menu dos três pontinhos: à esquerda do botão, centrado a meio dele
+    const place = (d?: any) => {
+      const r = d.getBoundingClientRect();
+      (menu as any)!.style.left = Math.max(8, r.left - (menu as any)!.offsetWidth - 6) + "px";
+      (menu as any)!.style.top = Math.max(8, Math.min(innerHeight - (menu as any)!.offsetHeight - 8, r.top + r.height / 2 - (menu as any)!.offsetHeight / 2)) + "px";
+    };
+    table!.addEventListener("click", (e) => {
+      const d = (e.target as any)!.closest(".mq-dots");
+      if (!d) return;
+      row = d.rec;
+      menu!.replaceChildren(
+        ...(SECS as any)[sec].acts(row).map(([t, k]: any) => {
+          const b = el("button", t);
+          b.type = "button";
+          b.dataset.act = k;
+          return b;
+        }),
+      );
+      (menu as any)!.showPopover();
+      place(d);
+    });
+    menu!.addEventListener("click", (e) => {
+      const b = (e.target as any)!.closest("button"),
+        k = b?.dataset.act;
+      if (!k) return;
+      // eliminar pede um segundo clique
+      if (k == "del" && !b.dataset.sure) {
+        b.dataset.sure = 1;
+        b.textContent = "Confirmar eliminação";
+        return;
+      }
+      (menu as any)!.hidePopover();
+      if (k == "abrir") return window.open(row.url, "_blank", "noopener");
+      if (k == "assistir") return window.open("https://tvsucesso.co.mz/assistir-ao-vivo/", "_blank", "noopener");
+      if (k == "pagina") {
+        (menu as any)!.hidePopover();
+        if (row.pagina != "batidas") sub = row.pagina;
+        go(row.pagina == "batidas" ? "batidas" : "programa");
+        return scrollTo(0, 0);
+      }
+      if (k == "ver-prog" || k == "editar-prog" || k == "apagar-prog") {
+        (menu as any)!.hidePopover();
+        return ({ "ver-prog": verProg, "editar-prog": editarProg, "apagar-prog": apagarProg } as any)[k](row);
+      }
+      if (k == "del") db[sec].splice(db[sec].indexOf(row), 1);
+      else if (k == "ler") {
+        if (row.estado == "Por ler") row.estado = "Lida";
+        read!.querySelector(".mq-brand span")!.lastChild!.textContent =
+          sec == "cartas" ? "Porta da Esperança" : sec == "pedidos" ? "Terapia de Amor" : "Candidatura";
+        const box = read!.querySelector(".mq-read");
+        box!.replaceChildren(
+          el("h3", row.nome),
+          ...[["Telefone", row.tel], ["Onde mora", row.onde], ...(row.ficha || [])].map(([k, v]) => {
+            const p = el("p");
+            p.append(el("b", k + ": "), v);
+            return p;
+          }),
+          el("p", row.texto || "Sem texto", "mq-letter"),
+        );
+        (read as any)!.showModal();
+        read!.focus();
+      } else if (k == "pres") row.pres = row.pres == "Confirmada" ? "Por confirmar" : "Confirmada";
+      else if (sec == "interesses") row.res = k;
+      else row.estado = k;
+      save();
+      draw();
+    });
+    addEventListener("scroll", () => menu!.matches(":popover-open") && (menu as any)!.hidePopover(), true);
+  }
+  document.getElementById("mq-sub")!.addEventListener("change", (e) => {
+    sub = (e.target as any)!.value;
+    go("programa");
+  });
+  // o botão de ficheiro e os avisos do navegador saem no idioma do navegador: passam a português
+  $(".mq-pop input[type=file]").forEach((i) => {
+    const w = document.createElement("span");
+    w.className = "mq-file";
+    const b = document.createElement("b"),
+      n = document.createElement("em");
+    const name = () => {
+      b.textContent = i.multiple ? "Escolher ficheiros" : "Escolher ficheiro";
+      n.textContent = [...i.files].map((f) => f.name).join(", ") || "Nenhum ficheiro";
+    };
+    i.before(w);
+    w.append(b, n, i);
+    name();
+    if (i.multiple) {
+      const g = document.createElement("span");
+      g.className = "mq-thumbs";
+      w.before(g);
+      const draw = () => {
+        if (i.files.length > 4) {
+          const d = new DataTransfer();
+          [...i.files].slice(0, 4).forEach((f) => d.items.add(f));
+          i.files = d.files;
+          name();
+        }
+        g.querySelectorAll("img").forEach((x) => URL.revokeObjectURL(x.src));
+        g.replaceChildren(
+          ...[...i.files].map((f) => {
+            if (!f.type.startsWith("image/")) {
+              const s = document.createElement("em");
+              s.textContent = f.name;
+              return s;
+            }
+            const x = document.createElement("img");
+            x.src = URL.createObjectURL(f);
+            x.alt = f.name;
+            return x;
+          }),
+        );
+      };
+      i.addEventListener("change", draw);
+      i.form.addEventListener("reset", () => setTimeout(draw));
+    }
+    i.addEventListener("change", name);
+    i.form.addEventListener("reset", () => setTimeout(name));
+  });
+  document.addEventListener(
+    "invalid",
+    (e) => {
+      const i = e.target;
+      (i as any)!.setCustomValidity("");
+      if ((i as any)!.validity.valid) return;
+      (i as any)!.setCustomValidity(
+        (i as any)!.type == "checkbox"
+          ? "Assinale esta opção para continuar"
+          : (i as any)!.validity.valueMissing
+            ? "Preencha este campo"
+            : (i as any)!.validity.rangeUnderflow
+              ? "A idade mínima é 18 anos"
+              : "Escreva um valor válido",
+      );
+    },
+    true,
+  );
+  for (const t of ["input", "change"]) document.addEventListener(t, (e) => (e.target as any)!.setCustomValidity?.(""), true);
+  {
+    const [id, s] = location.hash.slice(1).split("/");
+    if (["magia", "terapia", "porta"].includes(s)) sub = s;
+    if (id == "producao" && s) sec = s;
+    if ((CANDS as any)[decodeURIComponent(s || "")]) cand = decodeURIComponent(s);
+    go(id);
+  }
+
+  {
+    (() => {
+      const marca = (ok?: any) => {
+          if (ok) {
+            localStorage.setItem("mqSessao", "1");
+            document.documentElement.classList.add("sessao");
+          } else localStorage.removeItem("mqSessao");
+        },
+        entrar = () => {
+          marca(false);
+          location.replace("/entrar");
+        },
+        ver = () => {
+          if (location.hash.startsWith("#producao"))
+            fetch("/api/sair")
+              .then((r) => {
+                if (r.status === 401) entrar();
+                else marca(true);
+              })
+              .catch(() => marca(true));
+        };
+      document.addEventListener(
+        "click",
+        (e) => {
+          if ((e.target as any)!.closest("#mq-producao .d-off")) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            marca(false);
+            fetch("/api/sair", { method: "POST" }).finally(entrar);
+          } else if ((e.target as any)!.closest('[data-go="producao"]')) setTimeout(ver);
+        },
+        true,
+      );
+      // A página monta depois do pageshow: a sessão tem de ser vista logo aqui
+      ver();
+      addEventListener("pageshow", ver);
+      addEventListener("hashchange", ver);
+    })();
+  }
+
+  {
+    document.addEventListener("click", (e) => {
+      const m = (e.target as any)!.closest("#d-conta a,#d-conta .d-sair");
+      if (!m) return;
+      m.closest("#d-conta").hidePopover?.();
+      if (m.matches(".d-sair")) (document.querySelector(".d-off") as any)?.click();
+    });
+  }
+
+  {
+    /* Popup aberto dentro de uma secção (iframe): o resto do painel, barra lateral incluída, escurece com a mesma cor */
+    (() => {
+      const veu = document.createElement("div");
+      veu.id = "mq-veu";
+      veu.style.cssText = "position:fixed;display:none;z-index:2147483000;pointer-events:none;border-radius:8px";
+      document.body.append(veu);
+      let aberto = false;
+      setInterval(() => {
+        const f = document.querySelector("iframe.d-real:not([hidden])"),
+          d = f && (f as any).offsetParent && (f as any).contentDocument,
+          p = d && d.querySelector("dialog[open],.fixed.inset-0");
+        aberto = !!p;
+        if (!aberto) {
+          veu.style.display = "none";
+          return;
+        }
+        const c = p.tagName == "DIALOG" ? "" : (f as any)!.contentWindow.getComputedStyle(p).backgroundColor,
+          cor = /(\/|rgba\(.*,)\s*0?\.\d+\)$/.test(c) ? c : "rgba(0,0,0,.5)",
+          r = f!.getBoundingClientRect();
+        Object.assign(veu.style, {
+          display: "block",
+          left: r.left + "px",
+          top: r.top + "px",
+          width: r.width + "px",
+          height: r.height + "px",
+          boxShadow: "0 0 0 200vmax " + cor,
+        });
+      }, 120);
+      ["pointerdown", "click", "keydown"].forEach((t) =>
+        addEventListener(
+          t,
+          (e) => {
+            if (aberto) {
+              e.stopPropagation();
+              e.preventDefault();
+            }
+          },
+          true,
+        ),
+      );
+    })();
+  }
+
+  {
+    /* Configuração da conta: menu próprio, no lugar do menu principal, com os mesmos botões */ (() => {
+      const nav = document.querySelector("#mq-producao .mq-side"),
+        base = nav?.querySelector(":scope>button[data-sec=dashboard]");
+      if (!base) return;
+      for (const [k, t, d] of [
+        ["perfil", "Dados da conta", "M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0"],
+        ["senha", "Mudar senha", "M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3"],
+        ["utilizadores", "Utilizadores", "M9 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM2 21a7 7 0 0 1 14 0M16 5a4 4 0 0 1 0 7M18 15a7 7 0 0 1 4 6"],
+      ]) {
+        const b = base.cloneNode(true);
+        (b as any).dataset.sec = k;
+        (b as any).title = t;
+        (b as any).className = "d-cc";
+        (b as any).querySelector("span").textContent = t;
+        (b as any).querySelector(".d-ic g").innerHTML = '<path d="' + d + '"/>';
+        (b as any).classList.remove("is-active");
+        nav!.append(b);
+      }
+      /* Recarregar numa secção da conta: marcar o botão dela */ const h = location.hash.split("/")[1];
+      (nav!.querySelector(':scope>button.d-cc[data-sec="' + h + '"]') as any)?.click();
+    })();
+  }
+
+  {
+    /* Secções próprias como o Dashboard: a moldura tem a altura do conteúdo, o fundo claro segue-o e no fim do deslocamento fica a margem azul. Com um popup aberto volta à altura do ecrã, para ele ficar à vista */
+    (() => {
+      const p = document.getElementById("mq-producao");
+      if (!p) return;
+      setInterval(() => {
+        const f = p.querySelector("iframe.d-real:not([hidden])"),
+          d = f && (f as any).offsetParent && (f as any).contentDocument,
+          m = d && d.querySelector("main");
+        if (!m) return;
+        if (innerWidth < 901) {
+          (f as any).style.removeProperty("height");
+          return;
+        }
+        if (!d.getElementById("mq-altura")) {
+          const e = d.createElement("style");
+          e.id = "mq-altura";
+          e.textContent = ".min-h-screen{min-height:0!important}html,body{background:#f0f1f3}";
+          d.head.append(e);
+        }
+        const cabe = Math.floor(p.querySelector(".d-content")!.clientHeight - 76 * Math.min(innerWidth / 1366, innerHeight / 768)),
+          h = d.querySelector("dialog[open],.fixed.inset-0") ? cabe : Math.max(cabe, Math.ceil(d.body.getBoundingClientRect().height));
+        if ((f as any).style.height !== h + "px") (f as any).style.setProperty("height", h + "px", "important");
+      }, 150);
+    })();
+  }
+
+  {
+    /* Spinner só enquanto se espera: pela sessão ou pela secção do painel */
+    (() => {
+      const g = document.createElement("span");
+      g.className = "gira";
+      g.setAttribute("role", "status");
+      g.setAttribute("aria-label", "A carregar");
+      g.innerHTML = "<i></i>".repeat(6);
+      const ver = () => {
+        const f = document.querySelector("#mq-producao iframe.d-real:not([hidden])"),
+          espera =
+            location.hash.startsWith("#producao") &&
+            (!document.documentElement.classList.contains("sessao") ||
+              !!(f && (f as any).offsetParent && !(f as any).contentDocument?.querySelector("main")));
+        if (espera !== g.isConnected) espera ? document.body.append(g) : g.remove();
+        const a = espera && f && (f as any).offsetParent && f.closest(".d-content");
+        if (a) {
+          const r = a.getBoundingClientRect();
+          g.style.left = r.left + r.width / 2 + "px";
+          g.style.top = r.top + (innerHeight - r.top) / 2 + "px";
+        }
+      };
+      setInterval(ver, 60);
+      ver();
+    })();
+  }
+}

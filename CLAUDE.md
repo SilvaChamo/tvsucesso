@@ -4,7 +4,7 @@ Valem por cima de tudo o que for copiado de outros projectos (ex.: painel único
 
 1. **Antes de criar qualquer componente, verificar se já existe** (no código e no ecrã). Se existe, reutiliza-se; nunca duplicar
 2. **Nunca repetir o título do painel dentro da secção**: o topo já mostra o título e a descrição
-3. **Popups com formulário: um só modelo, o escuro** (fundo `#0f1729`, linha dourada `#e5a93c` em cima, campos `#0b111e`). Nunca popups de fundo branco nem `alert()`/`prompt()`/`confirm()` do navegador. Usar a classe `.popup-escuro` (`app/globals.css`) ou `popup()` (`lib/popup.ts`); no HTML, o modelo `.mq-pop`
+3. **Popups com formulário: um só modelo, o escuro** (fundo `#0f1729`, linha dourada `#e5a93c` em cima, campos `#0b111e`). Nunca popups de fundo branco nem `alert()`/`prompt()`/`confirm()` do navegador. Usar a classe `.popup-escuro` (`app/globals.css`) ou `popup()` (`lib/popup.ts`); na página principal (`components/site/`), o modelo `.mq-pop`
 4. **Pastas e cartões em listagem: 4 colunas** no computador, 2 no tablet, 1 no telemóvel
 5. **Todas as subpáginas do painel têm o botão «← Voltar a …»** no canto da barra lateral (`useVoltar`), sem arredondamento à direita
 6. **Todas as secções entram com o mesmo efeito**, também os itens (`components/gestao/Entrada.tsx`)
@@ -13,3 +13,5 @@ Valem por cima de tudo o que for copiado de outros projectos (ex.: painel único
 9. **Aspecto medido** com `~/.claude/verificador/` antes e depois; o painel pede login, mede-se no navegador interno
 10. **Popups e listas que abrem seguem o ESJ:** sombra, cada opção numa só linha, margem interior de 20px nos popups (nunca menos de 15px), 8px nas listas com 15px de cada lado em cada opção, 6px de folga até ao campo, botões 36px
 11. **Site público: o layout principal é a regra das letras.** Título de notícia ou vídeo: 14px, sempre em maiúsculas (`.titulo-noticia`); título de secção, página ou artigo: `clamp(16px, 2.6vw, 22px)` (`.titulo-seccao`); restante texto entre 10 e 16px. Vale por cima das regras globais de tamanhos e de 1280px. Verificar cada página pública com `scripts/verificar-letras.js`: nada passa fora disto
+12. **Texto e ícones centrados em botões, etiquetas e círculos:** ao meio, na horizontal e na vertical. Confirmar com ampliação no navegador antes de dar por feito. A letra do site e do painel é a Montserrat
+13. **Todo o componente novo é responsivo:** funciona de 320px ao computador, sem deslocamento horizontal da página nem nada cortado. Medir a 320, 768, 1024 e 1440px antes de dar por feito

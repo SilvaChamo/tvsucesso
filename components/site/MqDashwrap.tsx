@@ -35,7 +35,7 @@ export default function MqDashwrap() {
           </a>
         </div>
         {" "}
-        <button type="button" className="d-round d-user" popoverTarget="d-conta" aria-label="Conta">
+        <button type="button" className="d-round d-user" {...{ popovertarget: "d-conta" }} aria-label="Conta">
           <svg viewBox="1162 53.1 38 38" aria-hidden="true" preserveAspectRatio="none">
             <path d="M1187.18 67.98 C1187.18 71.24 1184.53 73.89 1181.27 73.89 C1178.01 73.89 1175.36 71.24 1175.36 67.98 C1175.36 64.71 1178.01 62.07 1181.27 62.07 C1184.53 62.07 1187.18 64.71 1187.18 67.98 Z" fill="none" stroke="#999" />
             <path d="M1172.73 82.10 C1172.73 77.56 1176.41 73.89 1180.94 73.89 L1180.94 73.89 C1185.47 73.89 1189.15 77.56 1189.15 82.10" fill="none" stroke="#999" />

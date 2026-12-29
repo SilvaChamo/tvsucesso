@@ -3,8 +3,8 @@ export const metadata = { title: "Painel | TV Sucesso" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt">
-      <body>{children}</body>
+    <html lang="pt-PT" suppressHydrationWarning>
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

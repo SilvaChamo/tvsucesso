@@ -932,3 +932,12 @@ dialog.popup-escuro button[value="ok"] { background: #e5a93c; border-color: #e5a
 /* Letras do site pelo layout principal: título de notícia ou vídeo 14px em maiúsculas; título de secção ou página como «Batidas» */
 .titulo-noticia { font-size: 14px !important; text-transform: uppercase; }
 .titulo-seccao { font-size: clamp(16px, 2.6vw, 22px) !important; line-height: 1.3 !important; }
+
+/* Arquivo: margem da página e os cantos já definidos no painel */
+.ec-page { padding: clamp(12px, 8.6px + 1.07vw, 18px); }
+
+/* Cantos já definidos no painel: cartões 8px, botões e campos 6px */
+.ec-admin.arquivo [class*="rounded"]:not([class*="rounded-full"]) { border-radius: 8px !important; }
+.ec-admin.arquivo :is(button, select, input:not([type="checkbox"]):not([type="radio"]), a[class*="rounded"], label[class*="rounded"]):not([class*="rounded-full"]):not([aria-pressed]) { border-radius: 6px !important; }
+/* Na lista de notícias do painel o título é um pouco mais pequeno do que no site */
+.ec-admin .lista-noticias .noticia-titulo.noticia-titulo { font-size: clamp(11px, 10.6px + .06vw, 12px) !important; }

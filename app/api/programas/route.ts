@@ -16,7 +16,9 @@ export async function GET() {
   const { data, error } = await db.from("definicoes").select("valor").eq("chave", "programas").maybeSingle();
   // Com a base em falha não se devolve a lista de origem: ao guardar, apagaria o que foi mudado
   if (error) return erro("Não foi possível ler os programas", 500);
-  return NextResponse.json({ programas: data?.valor ?? base });
+  // Porta da Esperança, Terapia e Magia do Amor são agenda do Moçambique em Concerto, não são programas
+  const lista = (data?.valor ?? base) as { id: string }[];
+  return NextResponse.json({ programas: lista.filter((p) => !["porta", "terapia", "magia"].includes(p.id)) });
 }
 
 export async function PUT(req: NextRequest) {
