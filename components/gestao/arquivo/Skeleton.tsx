@@ -10,7 +10,7 @@ import Spinner from '@/components/gestao/arquivo/Spinner';
 function LoadingBlock({ className = '' }: { className?: string }) {
   return (
     <div className={`flex items-center justify-center p-10 ${className}`}>
-      <Spinner size={40} />
+      <Spinner />
     </div>
   );
 }
@@ -20,7 +20,7 @@ export function SkeletonTableRow({ columns = 4 }: { columns?: number }) {
   return (
     <tr>
       <td colSpan={columns} className="p-10 text-center">
-        <Spinner size={40} className="mx-auto" />
+        <Spinner className="mx-auto" />
       </td>
     </tr>
   );
