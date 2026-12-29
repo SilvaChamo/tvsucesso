@@ -650,7 +650,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction
         </table>
       </div>
 
-      <div className="mt-3 grid grid-cols-1 justify-items-center gap-3 whitespace-nowrap text-[13px] text-[#50575e] md:grid-cols-[1fr_auto_1fr] md:items-center md:justify-items-start">
+      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 whitespace-nowrap text-[13px] text-[#50575e]">
         <div className="flex items-center gap-3 max-md:hidden">
           <label className="flex items-center gap-1.5">
             Por página:
@@ -676,7 +676,6 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction
           </span>
         </div>
         {setas}
-        <span className="hidden md:block" />
       </div>
 
       {seo && (
