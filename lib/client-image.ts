@@ -142,3 +142,27 @@ export async function originalOf(url: string): Promise<string> {
   const res = await fetch(`${copy}?v=${Date.now()}`, { method: 'HEAD' }).catch(() => null);
   return res?.ok ? copy : url;
 }
+
+/** Grava por cima da própria foto, sem a duplicar. Devolve null quando não dá (fora da biblioteca ou sem permissão) */
+export async function replacePhoto(url: string, file: File): Promise<string | null> {
+  const clean = url.split('?')[0];
+  if (!clean.includes(MARK) || clean.includes(ORIGINALS)) return null;
+  const form = new FormData();
+  form.append('file', file);
+  form.append('name', decodeURIComponent(clean.split(MARK)[1]));
+  const res = await fetch('/api/admin/media/replace', { method: 'POST', credentials: 'include', body: form });
+  if (res.ok) return `${clean}?v=${Date.now()}`;
+  const body = await res.json().catch(() => ({}));
+  if (res.status === 403 || body.error === 'Nome inválido.') return null;
+  throw new Error(body.error || 'Não foi possível guardar a foto.');
+}
+
+export async function restorePhoto(current: string, original: string): Promise<string> {
+  if (!original.includes(ORIGINALS)) return original;
+  const res = await fetch(`${original}?v=${Date.now()}`);
+  if (!res.ok) throw new Error('Não foi possível repor a foto original.');
+  const blob = await res.blob();
+  const restored = await replacePhoto(current, new File([blob], 'original', { type: blob.type }));
+  if (!restored) throw new Error('Não tem permissão para repor esta foto.');
+  return restored;
+}

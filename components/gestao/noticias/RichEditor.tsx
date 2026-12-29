@@ -29,8 +29,8 @@ import {
 } from 'lucide-react';
 const SITE_ID: string = 'tvsucesso';
 import ImageChooser, { uploadToLibrary } from './ImageChooser';
-import CropDialog from './CropDialog';
-import { cropImage, type CropRect } from '@/lib/client-image';
+import { JanelaFoto, fonteEditavel, notaAoGuardar, tipoDaFoto } from '@/components/gestao/arquivo/EditorFoto';
+import { originalOf, replacePhoto, restorePhoto } from '@/lib/client-image';
 import AdminSelect from './AdminSelect';
 
 type Align = 'center' | 'left' | 'right';
@@ -184,16 +184,6 @@ const Figure = Node.create({
         tr.setSelection(NodeSelection.create(tr.doc, target));
         view.dispatch(tr.scrollIntoView());
       };
-      const remove = () => {
-        const { state, view } = editor;
-        const $p = state.doc.resolve(pos());
-        // Numa linha de duas fotos, apagar uma deixa a outra sozinha (a linha precisa de duas).
-        if ($p.parent.type.name === 'figureRow') {
-          const start = $p.before();
-          view.dispatch(state.tr.replaceWith(start, start + $p.parent.nodeSize, $p.parent.child($p.index() === 0 ? 1 : 0)));
-        } else view.dispatch(state.tr.delete(pos(), pos() + current.nodeSize));
-      };
-
       const button = (label: string, title: string, on: () => void, key?: Align) => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -206,23 +196,15 @@ const Figure = Node.create({
       };
       const cropBtn = button('✂ Recortar', 'Recortar a foto', () => editor.view.dom.dispatchEvent(new CustomEvent('ec-fig-crop', { detail: { pos: pos(), src: current.attrs.src, orig: current.attrs.orig } })));
       cropBtn.classList.add('ec-fig-crop');
-      const lightBtn = button('☀ Clarear', 'Clarear ou escurecer a foto', () => cropBtn.click());
-      lightBtn.classList.add('ec-fig-crop');
-      const revertBtn = button('↺ Original', 'Repor a foto sem recorte', () => { setAttrs({ src: current.attrs.orig, orig: null }); });
-      revertBtn.classList.add('ec-fig-orig');
       bar.append(
         grip,
         button('◧ Esquerda', 'Foto à esquerda, com o texto a contornar', () => setAttrs({ align: 'left' }), 'left'),
         button('▣ Centro', 'Foto sozinha, centrada', () => setAttrs({ align: 'center', width: null }), 'center'),
         button('Direita ◨', 'Foto à direita, com o texto a contornar', () => setAttrs({ align: 'right' }), 'right'),
-        cropBtn,
-        lightBtn,
-        revertBtn,
         button('↑', 'Subir um bloco', () => move(-1)),
+        cropBtn,
         button('↓', 'Descer um bloco', () => move(1)),
-        button('✕', 'Apagar a foto', remove),
       );
-      bar.lastElementChild?.classList.add('ec-fig-del');
       // Nas laterais da foto: juntar outra foto ao lado (esquerda ou direita).
       (['left', 'right'] as const).forEach((side) => {
         const add = document.createElement('button');
@@ -275,7 +257,6 @@ const Figure = Node.create({
         img.setAttribute('alt', n.attrs.alt || '');
         dom.className = n.attrs.align !== 'center' ? `ec-fig-${n.attrs.align}` : '';
         dom.style.width = n.attrs.width ? `${n.attrs.width}%` : '';
-        revertBtn.style.display = n.attrs.orig ? '' : 'none';
         bar.querySelectorAll('button[data-align]').forEach((b) => {
           const on = (b as HTMLElement).dataset.align === n.attrs.align;
           b.classList.toggle('is-on', on);
@@ -591,28 +572,36 @@ export default function RichEditor({ value, onChange, newsTitle = '' }: { value:
     };
     const onCrop = async (e: Event) => {
       const { detail } = e as CustomEvent<{ pos: number; src: string; orig: string | null }>;
-      setCropping({ ...detail, orig: detail.orig || detail.src });
+      const orig = detail.orig && detail.orig !== detail.src ? detail.orig : await originalOf(detail.src);
+      setCropping({ ...detail, orig });
     };
     dom.addEventListener('ec-fig-add', onAdd);
     dom.addEventListener('ec-fig-crop', onCrop);
     return () => { dom.removeEventListener('ec-fig-add', onAdd); dom.removeEventListener('ec-fig-crop', onCrop); };
   }, [editor]);
 
-  const applyCrop = async (rect: CropRect) => {
-    const target = cropping;
+  const trocarFoto = (target: { pos: number; src: string }, attrs: { src: string; orig: string | null }) => {
     setCropping(null);
-    if (!editor || !target) return;
+    const node = editor?.state.doc.nodeAt(target.pos);
+    if (!editor || node?.type.name !== 'figure' || node.attrs.src !== target.src) return; // entretanto a foto mudou de sítio ou foi apagada
+    editor.view.dispatch(editor.state.tr.setNodeMarkup(target.pos, undefined, { ...node.attrs, ...attrs }));
+  };
+  const guardarFoto = async (blob: Blob) => {
+    const target = cropping;
+    if (!target) return;
+    const nome = decodeURIComponent(target.src.split(/[?#]/)[0].split('/').pop() || 'foto').replace(/\.[^.]+$/, '');
+    const ficheiro = new File([blob], `${nome}.${blob.type.split('/')[1].replace('jpeg', 'jpg')}`, { type: blob.type });
+    // Grava por cima da própria foto; só as do site antigo (ou sem permissão) viram uma foto nova
+    const mesma = await replacePhoto(target.src, ficheiro);
+    trocarFoto(target, mesma ? { src: mesma, orig: null } : { src: await uploadToLibrary(ficheiro, newsTitle), orig: target.orig || target.src });
+  };
+  const reporFoto = async () => {
+    const target = cropping;
+    if (!target?.orig) return;
     try {
-      const source = target.orig || target.src;
-      const file = await cropImage(source, rect, decodeURIComponent(source.split(/[?#]/)[0].split('/').pop() || 'foto').replace(/\.[^.]+$/, '') + '-recorte');
-      // O recorte é sempre uma foto nova: a da biblioteca pode estar a ser usada noutros sítios
-      const url = await uploadToLibrary(file, newsTitle);
-      const orig = source;
-      const node = editor.state.doc.nodeAt(target.pos);
-      if (node?.type.name !== 'figure' || node.attrs.src !== target.src) return; // entretanto a foto mudou de sítio ou foi apagada
-      editor.view.dispatch(editor.state.tr.setNodeMarkup(target.pos, undefined, { ...node.attrs, src: url, orig }));
+      trocarFoto(target, { src: await restorePhoto(target.src, target.orig), orig: null });
     } catch (err) {
-      aviso((err as Error).message || 'Não foi possível recortar a foto.');
+      aviso((err as Error).message);
     }
   };
 
@@ -785,7 +774,17 @@ export default function RichEditor({ value, onChange, newsTitle = '' }: { value:
         )}
       </div>
 
-      {cropping && <CropDialog src={cropping.orig || cropping.src} onConfirm={applyCrop} onClose={() => setCropping(null)} />}
+      {cropping && (
+        <JanelaFoto
+          src={fonteEditavel(cropping.src)}
+          tipo={tipoDaFoto(cropping.src)}
+          nota={notaAoGuardar(cropping.src)}
+          recortarJa
+          aoGuardar={guardarFoto}
+          aoCancelar={() => setCropping(null)}
+          aoRepor={cropping.orig && cropping.orig !== cropping.src ? reporFoto : undefined}
+        />
+      )}
 
       {picking && (
         <ImageChooser

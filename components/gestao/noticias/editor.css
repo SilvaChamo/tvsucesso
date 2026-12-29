@@ -164,11 +164,13 @@
   color: #1d2327;
   background: rgba(255, 255, 255, 0.92);
   border: 1px solid #ccd0d4;
-  border-radius: 3px;
+  border-radius: 0;
   cursor: pointer;
   user-select: none;
 }
 .ec-editor .ProseMirror .ec-fig-bar > .ec-fig-grip { cursor: grab; }
+/* As setas de subir e descer precisam de letra maior para se verem */
+.ec-editor .ProseMirror .ec-fig-bar > button[title$="um bloco"] { padding: 0 9px; font-size: 16px; font-weight: 700; line-height: 16px; }
 .ec-editor .ProseMirror .ec-fig-bar > button:hover { background: #fff; color: var(--cor-escura); }
 .ec-editor .ProseMirror .ec-fig-bar > button.is-on { background: var(--cor-principal); border-color: var(--cor-principal); color: #fff; }
 .ec-editor .ProseMirror .ec-fig-resize {
@@ -215,7 +217,7 @@
 .ec-editor .ProseMirror .ec-fig-add-right, .noticia-corpo .ec-fig-add-right { right: -13px; }
 .ec-editor .ProseMirror figure:not(.ec-fig-left):not(.ec-fig-right):hover .ec-fig-add, .ec-editor .ProseMirror figure:not(.ec-fig-left):not(.ec-fig-right).ProseMirror-selectednode .ec-fig-add, .noticia-corpo figure:not(.ec-fig-left):not(.ec-fig-right):hover .ec-fig-add { display: block; }
 .ec-editor .ProseMirror .ec-fig-row .ec-fig-add, .noticia-corpo .ec-fig-row .ec-fig-add { display: none !important; }
-.ec-editor .ProseMirror .ec-fig-row .ec-fig-bar > :not(.ec-fig-del):not(.ec-fig-crop):not(.ec-fig-orig), .ec-editor .ProseMirror .ec-fig-row .ec-fig-resize { display: none !important; }
+.ec-editor .ProseMirror .ec-fig-row .ec-fig-bar > :not(.ec-fig-crop), .ec-editor .ProseMirror .ec-fig-row .ec-fig-resize { display: none !important; }
 .ec-editor .ProseMirror .ProseMirror-selectednode { outline: 2px solid var(--cor-principal); }
 .ec-editor .ProseMirror figure:not(.ec-fig-left):not(.ec-fig-right), .noticia-corpo figure:not(.ec-fig-left):not(.ec-fig-right) {
   margin-left: auto;

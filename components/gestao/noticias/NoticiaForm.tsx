@@ -8,9 +8,9 @@ import { CarregandoTexto } from "@/components/Carregando";
 import AdminSelect from "./AdminSelect";
 import RedesCartao, { activa, REDES, type Partilha, type Rede } from "./RedesCartao";
 import ImageChooser, { uploadToLibrary, type ChosenImage } from "./ImageChooser";
-import CropDialog from "./CropDialog";
 import NewsPreview from "./NewsPreview";
-import { cropImage, type CropRect } from "@/lib/client-image";
+import { originalOf, replacePhoto, restorePhoto, type CropRect } from "@/lib/client-image";
+import { JanelaFoto, fonteEditavel, notaAoGuardar, tipoDaFoto, type Formato } from "@/components/gestao/arquivo/EditorFoto";
 import { paraHtmlEditor } from "@/lib/html-noticia";
 import { gravarNoticia, type EstadoNoticia, type NoticiaGestao } from "@/lib/noticias-gestao";
 import { cmsError } from "@/lib/cms";
@@ -96,12 +96,11 @@ export default function NoticiaForm({ noticia, categoriasUsadas, seccao = "Notí
   const [manterData, setManterData] = useState(!!noticia && (noticia.estado ?? "publicado") === "publicado");
   const [ocupado, setOcupado] = useState(false);
   const [escolher, setEscolher] = useState(false);
-  const [recortar, setRecortar] = useState(false);
+  const [editar, setEditar] = useState<{ recortarJa: boolean; src: string } | null>(null);
   const [preVer, setPreVer] = useState(false);
   const recorte = noticia?.recorte && noticia.recorte.url === noticia.image ? noticia.recorte : null;
   const [original, setOriginal] = useState<string | null>(recorte?.original ?? null);
   const [area, setArea] = useState<CropRect | null>(recorte?.rect ?? null);
-  const [origemEdicao, setOrigemEdicao] = useState("");
   const [fechados, setFechados] = useState<Record<string, boolean>>({});
   const [ordem, setOrdem] = useState(CARTOES);
   const [novaCategoria, setNovaCategoria] = useState<string | null>(null);
@@ -264,26 +263,31 @@ export default function NoticiaForm({ noticia, categoriasUsadas, seccao = "Notí
     setOriginal(null);
     setArea(null);
   };
-  const abrirRecorte = () => {
-    setOrigemEdicao(original || foto);
-    setRecortar(true);
+  const abrirEditor = (recortarJa: boolean) => {
+    setEditar({ recortarJa, src: foto });
+    void originalOf(foto).then((o) => { if (o !== foto) setOriginal((atual) => atual || o); });
   };
-  const aplicarRecorte = async (rect: CropRect) => {
-    setRecortar(false);
-    try {
-      // O recorte é sempre uma foto nova: a da biblioteca pode estar a ser usada noutros sítios
-      const ficheiro = await cropImage(origemEdicao, rect, "destaque-recorte");
-      escolhida({ url: URL.createObjectURL(ficheiro), uploading: uploadToLibrary(ficheiro, titulo) });
-      setOriginal(origemEdicao);
-      setArea(rect);
-    } catch (err) {
-      onAction((err as Error).message || "Não foi possível recortar a foto");
-    }
+  const guardarFoto = async (blob: Blob, _formato: Formato, rect: CropRect) => {
+    // Uma foto ainda a seguir do computador: espera-se por ela, para não ficarem duas
+    const atual = foto.startsWith("blob:") && aEnviar.current ? await aEnviar.current : foto;
+    const ficheiro = new File([blob], `destaque.${blob.type.split("/")[1].replace("jpeg", "jpg")}`, { type: blob.type });
+    // Grava por cima da própria foto; só as do site antigo (ou sem permissão) viram uma foto nova
+    const url = (await replacePhoto(atual, ficheiro)) ?? (await uploadToLibrary(ficheiro, titulo));
+    const antes = await originalOf(url);
+    aEnviar.current = null;
+    setFoto(url);
+    setOriginal((o) => (antes !== url ? antes : o || atual));
+    setArea(rect);
+    setEditar(null);
   };
-  const repor = () => {
+  const repor = async () => {
     if (!original) return;
-    escolhida({ url: original });
-    esquecerRecorte();
+    try {
+      escolhida({ url: await restorePhoto(foto, original) });
+      esquecerRecorte();
+    } catch (err) {
+      onAction((err as Error).message);
+    }
   };
 
   const guardar = async (e: FormEvent) => {
@@ -441,8 +445,8 @@ export default function NoticiaForm({ noticia, categoriasUsadas, seccao = "Notí
                 <img src={foto} className="block h-auto w-full border border-[#ccd0d4]" alt="" />
                 <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1.5">
                   <BotaoFoto label="Substituir" icon={RefreshCw} onClick={() => setEscolher(true)} />
-                  <BotaoFoto label="Recortar" icon={Crop} onClick={abrirRecorte} />
-                  <BotaoFoto label="Clarear" icon={Sun} onClick={abrirRecorte} />
+                  <BotaoFoto label="Recortar" icon={Crop} onClick={() => abrirEditor(true)} />
+                  <BotaoFoto label="Clarear" icon={Sun} onClick={() => abrirEditor(false)} />
                   {original && <BotaoFoto label="Repor" icon={RotateCcw} onClick={repor} />}
                   <BotaoFoto
                     label="Eliminar"
@@ -514,7 +518,17 @@ export default function NoticiaForm({ noticia, categoriasUsadas, seccao = "Notí
       {preVer && (
         <NewsPreview title={titulo} category={categorias[0] ?? ""} date={data} summary={resumo} content={conteudo} image={foto} caption={legenda} onClose={() => setPreVer(false)} />
       )}
-      {recortar && foto && <CropDialog src={origemEdicao} initial={original ? area : null} onConfirm={aplicarRecorte} onClose={() => setRecortar(false)} />}
+      {editar && foto && (
+        <JanelaFoto
+          src={fonteEditavel(editar.src)}
+          tipo={tipoDaFoto(editar.src)}
+          nota={notaAoGuardar(editar.src)}
+          recortarJa={editar.recortarJa}
+          aoGuardar={guardarFoto}
+          aoCancelar={() => setEditar(null)}
+          aoRepor={original ? () => { setEditar(null); void repor(); } : undefined}
+        />
+      )}
       {escolher && (
         <ImageChooser
           title="Imagem de destaque"

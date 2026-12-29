@@ -1,7 +1,7 @@
 'use client';
 
 import { aviso } from '@/lib/popup';
-import { useState, useEffect, useMemo, type ReactNode } from 'react';
+import { useState, useEffect, useMemo, type ReactNode, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { createBrowserSupabase } from '@/lib/supabase/browser';
 import { useAuth } from '@/lib/arquivo-conta';
@@ -23,12 +23,10 @@ import {
   MoreVertical,
   Check,
   FileArchive,
-  Moon,
-  Sun,
 } from 'lucide-react';
 import { SkeletonMediaGrid } from '@/components/gestao/arquivo/Skeleton';
-import { prepareImage, prepareWebp, cropImage, drawWithLight, sharpen, soften, type CropRect } from '@/lib/client-image';
-import CropDialog from '@/components/gestao/noticias/CropDialog';
+import { prepareImage, prepareWebp } from '@/lib/client-image';
+import EditorFoto, { fonteEditavel, tipoDaFoto, type Formato } from '@/components/gestao/arquivo/EditorFoto';
 import ArquivoFolders, { type FolderInfo } from '@/components/gestao/arquivo/ArquivoFolders';
 import AdminSelect from '@/components/gestao/noticias/AdminSelect';
 
@@ -148,37 +146,8 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
   
   // Edição Avançada de Imagem
   const [isEditingImage, setIsEditingImage] = useState(false);
-  const [editWidth, setEditWidth] = useState(0);
-  const [editHeight, setEditHeight] = useState(0);
-  const [editFormat, setEditFormat] = useState<'original' | 'webp' | 'jpeg'>('original');
-  const [processingImage, setProcessingImage] = useState(false);
-  const [cropOpen, setCropOpen] = useState(false);
   const [fullPhoto, setFullPhoto] = useState(false);
-  const [cropRect, setCropRect] = useState<CropRect | null>(null);
-  const [cropPreview, setCropPreview] = useState<string | null>(null);
-  const [editLight, setEditLight] = useState(0);
-  const [editSharp, setEditSharp] = useState(0);
-  const [editSoft, setEditSoft] = useState(0);
   const [editSource, setEditSource] = useState('');
-  const clearCrop = () => {
-    setCropRect(null);
-    setCropPreview((old) => { if (old) URL.revokeObjectURL(old); return null; });
-  };
-  const applyCropChoice = async (rect: CropRect) => {
-    setCropOpen(false);
-    if (!selectedFile) return;
-    try {
-      const file = await cropImage(editSource, { ...rect, light: 0 });
-      setEditLight(rect.light ?? 0);
-      setCropRect(rect);
-      setEditWidth(Math.round(rect.width));
-      setEditHeight(Math.round(rect.height));
-      setCropPreview((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(file); });
-    } catch (err: any) {
-      aviso(err.message || 'Não foi possível recortar a foto.');
-    }
-  };
-  const [estimatedSize, setEstimatedSize] = useState<number | null>(null);
   
   // Metadados
   const [metadata, setMetadata] = useState({
@@ -413,12 +382,17 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
     return edited ? `${url}?v=${Date.parse(file.updated_at!)}` : url;
   };
 
+  const abrirEditor = (file: StorageFile) => {
+    // Edita-se a foto como está guardada: abrir a original desfazia o tamanho e os outros ajustes anteriores
+    setEditSource(fonteEditavel(getPublicUrl(file.name)));
+    setIsEditingImage(true);
+  };
+
   const openDetails = async (file: StorageFile) => {
     setSelectedFile(file);
     setIsEditingImage(false); // Reset edit mode
-    setCropOpen(false);
     setFullPhoto(false);
-    clearCrop();
+    if (file.metadata?.mimetype?.startsWith('image/')) abrirEditor(file); // a foto abre logo no editor
     // Carregar metadados do DB
     const { data } = await supabase.from('media_details').select('*').eq('file_name', file.name).single();
     if (data) {
@@ -438,100 +412,25 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
     }
   };
 
-  // Função para estimar tamanho final
-  useEffect(() => {
-    if (isEditingImage && selectedFile) {
-      const timer = setTimeout(async () => {
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        img.src = `${editSource}${editSource.includes('?') ? '&' : '?'}edit=${Date.now()}`;
-        await new Promise(r => { img.onload = r; img.onerror = r; });
-        if (!img.width) return;
-
-        const canvas = document.createElement('canvas');
-        canvas.width = editWidth || img.width;
-        canvas.height = editHeight || img.height;
-        const ctx = canvas.getContext('2d');
-        if (ctx) {
-          drawWithLight(ctx, () => {
-            if (cropRect) ctx.drawImage(img, cropRect.x, cropRect.y, cropRect.width, cropRect.height, 0, 0, canvas.width, canvas.height);
-            else ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          }, editLight);
-          soften(ctx, editSoft);
-          sharpen(ctx, editSharp);
-        }
-
-        const mimeType = editFormat === 'webp' ? 'image/webp' : editFormat === 'jpeg' ? 'image/jpeg' : selectedFile.metadata?.mimetype || 'image/jpeg';
-        canvas.toBlob((blob) => {
-          if (blob) setEstimatedSize(blob.size);
-        }, mimeType, 0.85);
-      }, 500);
-      return () => clearTimeout(timer);
-    }
-  }, [editWidth, editHeight, editFormat, isEditingImage, cropRect, editLight, editSharp, editSoft, editSource]);
-
-  // Função para processar e guardar imagem editada
-  const applyImageEdits = async () => {
+  // Guardar a foto editada: substitui a da biblioteca (ou cria uma cópia, se for do site antigo)
+  const guardarEdicao = async (blob: Blob, formato: Formato) => {
     if (!selectedFile) return;
-    setProcessingImage(true);
+    // Foto do site antigo: não há o que substituir, guarda-se uma cópia nova na galeria
+    const antiga = /^https?:/.test(selectedFile.name);
+    const extension = antiga ? ({ 'image/png': '.png', 'image/webp': '.webp' }[blob.type] ?? '.jpg') : formato === 'webp' ? '.webp' : formato === 'jpeg' ? '.jpg' : '.' + selectedFile.name.split('.').pop();
+    const newFileName = (antiga ? `galeria/${nomeDeCopia(selectedFile.name)}` : selectedFile.name.replace(/\.[^/.]+$/, '')) + extension;
 
-    try {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      // Nunca fica à espera para sempre: falha de carregamento ou demora a mais dão erro claro.
-      await new Promise<void>((resolve, reject) => {
-        const timer = setTimeout(() => reject(new Error('A imagem demorou demasiado a carregar.')), 20000);
-        img.onload = () => { clearTimeout(timer); resolve(); };
-        img.onerror = () => { clearTimeout(timer); reject(new Error('Não foi possível carregar a imagem para edição.')); };
-        img.src = `${editSource}${editSource.includes('?') ? '&' : '?'}edit=${Date.now()}`; // sem isto o navegador reutiliza a cópia da grelha (sem CORS) e a edição falha
-      });
+    // Grava pelo servidor (a gravação a partir do navegador falha sem aviso)
+    const form = new FormData();
+    form.append('file', new File([blob], newFileName.split('/').pop() || 'imagem', { type: blob.type }));
+    form.append('name', newFileName);
+    const res = await fetch('/api/admin/media/replace', { method: 'POST', credentials: 'include', body: form });
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(body.error || 'Não foi possível guardar a imagem.');
 
-      const canvas = document.createElement('canvas');
-      const ctx = canvas.getContext('2d');
-
-      const finalWidth = editWidth || cropRect?.width || img.width;
-      const finalHeight = editHeight || cropRect?.height || img.height;
-
-      canvas.width = finalWidth;
-      canvas.height = finalHeight;
-
-      if (ctx) {
-        drawWithLight(ctx, () => {
-          if (cropRect) ctx.drawImage(img, cropRect.x, cropRect.y, cropRect.width, cropRect.height, 0, 0, finalWidth, finalHeight);
-          else ctx.drawImage(img, 0, 0, finalWidth, finalHeight);
-        }, editLight);
-        soften(ctx, editSoft);
-        sharpen(ctx, editSharp);
-      }
-
-      const original = selectedFile.metadata?.mimetype || (/\.png$/i.test(selectedFile.name) ? 'image/png' : /\.webp$/i.test(selectedFile.name) ? 'image/webp' : 'image/jpeg');
-      const mimeType = editFormat === 'webp' ? 'image/webp' : editFormat === 'jpeg' ? 'image/jpeg' : original;
-      const blob: Blob = await new Promise((resolve, reject) => {
-        canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Não foi possível processar a imagem.'))), mimeType, 0.85); // 0.85 qualidade optimizada
-      });
-
-      // Foto do site antigo: não há o que substituir, guarda-se uma cópia nova na galeria
-      const antiga = /^https?:/.test(selectedFile.name);
-      const extension = antiga ? ({ 'image/png': '.png', 'image/webp': '.webp' }[blob.type] ?? '.jpg') : editFormat === 'webp' ? '.webp' : editFormat === 'jpeg' ? '.jpg' : '.' + selectedFile.name.split('.').pop();
-      const newFileName = (antiga ? `galeria/${nomeDeCopia(selectedFile.name)}` : selectedFile.name.replace(/\.[^/.]+$/, '')) + extension;
-
-      // Grava pelo servidor (a gravação a partir do navegador falha sem aviso).
-      const form = new FormData();
-      form.append('file', new File([blob], newFileName.split('/').pop() || 'imagem', { type: blob.type || mimeType }));
-      form.append('name', newFileName);
-      const res = await fetch('/api/admin/media/replace', { method: 'POST', credentials: 'include', body: form });
-      const body = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(body.error || 'Não foi possível guardar a imagem.');
-
-      aviso(antiga ? 'Cópia nova guardada na galeria' : 'Imagem processada e guardada com sucesso!');
-      setIsEditingImage(false);
-      clearCrop();
-      loadImages();
-    } catch (err: any) {
-      aviso('Erro ao editar imagem: ' + err.message);
-    } finally {
-      setProcessingImage(false);
-    }
+    aviso(antiga ? 'Cópia nova guardada na galeria' : 'Imagem processada e guardada com sucesso!');
+    setIsEditingImage(false);
+    loadImages();
   };
 
   const saveMetadata = async () => {
@@ -567,7 +466,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
             <label
               aria-disabled={uploadDisabled || !!folderList}
               title={uploadDisabled || folderList ? (source === 'partilhado' ? 'As fotos partilhadas chegam por e-mail.' : 'No Arquivo, as fotos adicionam-se dentro de cada pasta (menu Arquivo de fotos).') : undefined}
-              className={`inline-flex h-9 max-md:px-3 max-md:text-[13px] shrink-0 items-center justify-center whitespace-nowrap px-1.5 sm:px-2 2xl:px-3 text-center bg-white border border-[color:var(--cor-principal)] text-[color:var(--cor-escura)] rounded-[3px] text-[10px] sm:text-xs 2xl:text-sm transition-all ${uploadDisabled || folderList ? 'cursor-not-allowed opacity-40' : 'hover:bg-[#f6f7f7] cursor-pointer'}`}
+              className={`inline-flex h-9 max-md:px-3 max-md:text-[13px] shrink-0 items-center justify-center whitespace-nowrap px-3 text-center bg-white border border-[color:var(--cor-principal)] text-[color:var(--cor-escura)] rounded-[3px] text-[10px] sm:text-xs 2xl:text-sm transition-all ${uploadDisabled || folderList ? 'cursor-not-allowed opacity-40' : 'hover:bg-[#f6f7f7] cursor-pointer'}`}
             >
               {uploading ? 'A carregar...' : (<><span className="md:hidden">Adicionar multimédia</span><span className="max-md:hidden 2xl:hidden">Adicionar</span><span className="hidden 2xl:inline">Adicionar ficheiros multimédia</span></>)}
               <input
@@ -1006,27 +905,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                     />
                     <div className="mt-4 flex flex-wrap justify-center gap-2">
                       <button 
-                        onClick={() => {
-                          const img = new Image();
-                          img.src = getPublicUrl(selectedFile.name);
-                          img.onload = () => {
-                            clearCrop();
-                            setEditLight(0);
-                            setEditSharp(0);
-                            setEditSoft(0);
-                            // Edita-se a foto como está guardada: abrir a original desfazia o tamanho e os outros ajustes anteriores
-                            // As fotos do site antigo vêm pelo servidor, para o navegador as poder editar
-                            const source = /^https?:/.test(selectedFile.name) ? `/api/admin/media/replace?url=${encodeURIComponent(selectedFile.name)}` : img.src;
-                            const atual = new Image();
-                            atual.src = source;
-                            atual.onload = () => {
-                              setEditSource(source);
-                              setEditWidth(atual.width);
-                              setEditHeight(atual.height);
-                              setIsEditingImage(true);
-                            };
-                          };
-                        }}
+                        onClick={() => abrirEditor(selectedFile)}
                         className="px-4 py-1.5 bg-[var(--cor-principal)] text-white text-sm rounded-[3px] hover:bg-[var(--cor-escura)]"
                       >
                         Editar imagem
@@ -1038,151 +917,18 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                   </>
                 ) : (
                   /* Interface de Edição de Imagem */
-                  <div className="w-full max-w-[1280px] bg-white border border-[#ccd0d4] shadow-lg p-4 md:p-6">
-                    <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
-                      <h3 className="text-xl font-bold">Ferramentas de Edição</h3>
-                      <button onClick={() => { setIsEditingImage(false); clearCrop(); }} className="text-sm text-[color:var(--cor-principal)] hover:underline">Voltar aos detalhes</button>
-                    </div>
-
-                    {/* A foto fica com o espaço; as ferramentas numa coluna estreita */}
-                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_clamp(244px,22vw,272px)]">
-                      <div className="flex flex-col items-center justify-center bg-[#f0f0f1] border p-4">
- <img 
-                          src={cropPreview || editSource} 
-                          style={{ filter: `brightness(${1 + editLight / 100})${editSoft ? ' url(#suavizar)' : ''}${editSharp ? ' url(#nitidez)' : ''}` }}
-                          className="max-w-full max-h-[60vh] object-contain"
-                          alt="Preview" 
-                        />
-                      </div>
-
-                      <div className="space-y-6">
-                        {/* Recortar */}
-                        <div className="space-y-3">
-                          <h4 className="font-bold text-sm border-b pb-1">Recortar</h4>
-                          <div className="flex flex-wrap items-center gap-3">
-                            <button onClick={() => setCropOpen(true)} className="px-4 py-1.5 border border-[color:var(--cor-principal)] text-[color:var(--cor-escura)] bg-white text-sm rounded-[3px] hover:bg-[#f6f7f7]">
-                              {cropRect ? 'Alterar recorte' : 'Recortar foto'}
-                            </button>
-                            {cropRect && (
-                              <>
-                                <span className="text-[11px] text-gray-600">Recorte: <strong>{Math.round(cropRect.width)} × {Math.round(cropRect.height)}</strong> px</span>
-                                <button onClick={() => { clearCrop(); const img = new Image(); img.src = editSource; img.onload = () => { setEditWidth(img.width); setEditHeight(img.height); }; }} className="text-[11px] text-[color:var(--cor-principal)] hover:underline">Remover recorte</button>
-                              </>
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="space-y-3">
-                          <h4 className="font-bold text-sm border-b pb-1">Ajustes</h4>
-                          <label className="flex items-center gap-2 text-xs text-gray-600 flex-wrap">
-                            <span className="mr-auto">Nitidez</span>
-                            <input type="range" min={0} max={100} step={5} value={editSharp} onChange={(e) => setEditSharp(Number(e.target.value))} aria-label="Nitidez" className="barra-fina min-w-0 order-last basis-full" style={{ '--p': `${editSharp}%` } as React.CSSProperties} />
-                            <span className="w-9 tabular-nums">{editSharp}%</span>
-                          </label>
-                          <label className="flex items-center gap-2 text-xs text-gray-600 flex-wrap">
-                            <Moon className="h-4 w-4" aria-hidden />
-                            <span className="mr-auto">Escurecer</span>
-                            <input type="range" min={-60} max={60} step={5} value={editLight} onChange={(e) => setEditLight(Number(e.target.value))} aria-label="Escurecer ou clarear" className="barra-fina min-w-0 order-last basis-full" style={{ '--p': `${((editLight + 60) / 120) * 100}%` } as React.CSSProperties} />
-                            Clarear
-                            <Sun className="h-4 w-4" aria-hidden />
-                            <span className="w-9 tabular-nums">{editLight > 0 ? `+${editLight}` : editLight}%</span>
-                          </label>
-                          <label className="flex items-center gap-2 text-xs text-gray-600 flex-wrap">
-                            <span className="mr-auto">Suavizar</span>
-                            <input type="range" min={0} max={100} step={5} value={editSoft} onChange={(e) => setEditSoft(Number(e.target.value))} aria-label="Suavizar" className="barra-fina min-w-0 order-last basis-full" style={{ '--p': `${editSoft}%` } as React.CSSProperties} />
-                            <span className="w-9 tabular-nums">{editSoft}%</span>
-                          </label>
-                          {/* Só para a pré-visualização: a foto guardada é tratada em `soften` e `sharpen` */}
-                          <svg width="0" height="0" aria-hidden className="absolute">
-                            <filter id="suavizar" colorInterpolationFilters="sRGB">
-                              {[1, 2].map((v) => (
-                                <feConvolveMatrix key={v} order="3" preserveAlpha="true" kernelMatrix={`0 ${editSoft / 500} 0 ${editSoft / 500} ${1 - editSoft / 125} ${editSoft / 500} 0 ${editSoft / 500} 0`} />
-                              ))}
-                            </filter>
-                            <filter id="nitidez" colorInterpolationFilters="sRGB">
-                              <feConvolveMatrix order="3" preserveAlpha="true" kernelMatrix={`0 ${-editSharp / 100} 0 ${-editSharp / 100} ${1 + editSharp / 25} ${-editSharp / 100} 0 ${-editSharp / 100} 0`} />
-                            </filter>
-                          </svg>
-                          <p className="text-[11px] text-gray-600">{/^https?:/.test(selectedFile.name) ? 'Ao guardar, é criada uma cópia na galeria' : 'Ao guardar, a foto é substituída'}</p>
-                        </div>
-
-                        {/* Redimensionar */}
-                        <div className="space-y-3">
-                          <h4 className="font-bold text-sm border-b pb-1">Redimensionar</h4>
-                          <div className="flex items-center gap-4">
-                            <div className="flex flex-col gap-1">
-                              <label className="text-xs text-gray-500">Largura</label>
-                              <input 
-                                type="number" 
-                                value={editWidth}
-                                onChange={(e) => setEditWidth(parseInt(e.target.value))}
-                                className="w-24 h-8 border border-[#ccd0d4] text-sm px-2 outline-none focus:border-[color:var(--cor-principal)]"
-                              />
-                            </div>
-                            <span className="mt-4 text-gray-400">×</span>
-                            <div className="flex flex-col gap-1">
-                              <label className="text-xs text-gray-500">Altura</label>
-                              <input 
-                                type="number" 
-                                value={editHeight}
-                                onChange={(e) => setEditHeight(parseInt(e.target.value))}
-                                className="w-24 h-8 border border-[#ccd0d4] text-sm px-2 outline-none focus:border-[color:var(--cor-principal)]"
-                              />
-                            </div>
-                          </div>
-                          <div className="flex gap-2">
-                            <button onClick={() => { setEditWidth(Math.round(editWidth*0.5)); setEditHeight(Math.round(editHeight*0.5)); }} className="text-[11px] text-[color:var(--cor-principal)] hover:underline">50%</button>
-                            <button onClick={() => { setEditWidth(Math.round(editWidth*0.75)); setEditHeight(Math.round(editHeight*0.75)); }} className="text-[11px] text-[color:var(--cor-principal)] hover:underline">75%</button>
-                          </div>
-                          
-                          <div className="bg-[#f6f7f7] p-2 border border-[#ccd0d4] rounded-[2px] mt-2">
-                            <p className="text-[11px] text-gray-600">Tamanho actual: <strong>{formatSize(selectedFile.metadata?.size || 0)}</strong></p>
-                            <p className="text-[11px] text-[color:var(--cor-principal)]">Tamanho final estimado: <strong>{estimatedSize ? formatSize(estimatedSize) : 'A calcular...'}</strong></p>
-                          </div>
-                        </div>
-
-                        {/* Conversão */}
-                        <div className="space-y-3">
-                          <h4 className="font-bold text-sm border-b pb-1">Formato e Optimização</h4>
-                          <div className="flex flex-col gap-2">
-                            <label className="flex items-center gap-2 text-xs cursor-pointer">
-                              <input type="radio" checked={editFormat === 'original'} onChange={() => setEditFormat('original')} />
-                              <span>Manter original ({selectedFile.metadata?.mimetype})</span>
-                            </label>
-                            <label className="flex items-center gap-2 text-xs cursor-pointer">
-                              <input type="radio" checked={editFormat === 'webp'} onChange={() => setEditFormat('webp')} />
-                              <span className="font-medium text-green-700">Converter para WebP</span>
-                            </label>
-                            <label className="flex items-center gap-2 text-xs cursor-pointer">
-                              <input type="radio" checked={editFormat === 'jpeg'} onChange={() => setEditFormat('jpeg')} />
-                              <span>Converter para JPEG</span>
-                            </label>
-                          </div>
-                        </div>
-
-                        <div className="pt-6 border-t flex flex-wrap gap-2">
-                          <button 
-                            onClick={applyImageEdits}
-                            disabled={processingImage}
-                            className="px-4 py-2 bg-[var(--cor-principal)] text-white text-sm whitespace-nowrap rounded-[3px] hover:bg-[var(--cor-escura)] disabled:opacity-50"
-                          >
-                            {processingImage ? 'A processar...' : 'Guardar Alterações'}
-                          </button>
-                          <button 
-                            onClick={() => { setIsEditingImage(false); clearCrop(); }}
-                            className="px-4 py-2 border border-[#ccd0d4] text-sm whitespace-nowrap rounded-[3px] hover:bg-[#f6f7f7]"
-                          >
-                            Cancelar
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
+                  <EditorFoto
+                    key={editSource}
+                    src={editSource}
+                    tipo={selectedFile.metadata?.mimetype || tipoDaFoto(selectedFile.name)}
+                    tamanho={selectedFile.metadata?.size || 0}
+                    nota={/^https?:/.test(selectedFile.name) ? 'Ao guardar, é criada uma cópia na galeria' : 'Ao guardar, a foto é substituída'}
+                    aoGuardar={guardarEdicao}
+                    aoCancelar={() => setIsEditingImage(false)}
+                    aoVoltar={() => setIsEditingImage(false)}
+                  />
                 )}
               </div>
-
-              {/* No computador fica por cima da zona da foto, com a coluna dos detalhes à vista */}
-              {cropOpen && <CropDialog className="fixed inset-0 z-[400] md:absolute md:right-[300px]" src={editSource} onConfirm={applyCropChoice} onClose={() => setCropOpen(false)} />}
 
               {/* Detail Sidebar */}
               <div className="popup-escuro cheio rola shrink-0 md:shrink w-full md:w-[300px] bg-[#f6f7f7] border-l border-[#ccd0d4] overflow-y-auto p-4 space-y-4">
