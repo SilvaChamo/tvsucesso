@@ -1,24 +1,104 @@
-import { NextResponse } from "next/server";
-import { pedirSuperAdmin } from "@/lib/gestao-api-auth";
+import { NextRequest, NextResponse } from "next/server";
+import { createServerSupabase } from "@/lib/supabase/server";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
-import { eSuperAdmin, nomeDeUser } from "@/lib/gestao-auth";
+import { eDono, eSuperAdmin, nomeDeUser } from "@/lib/gestao-auth";
+import { PAPEIS } from "@/lib/papeis";
 
 export const dynamic = "force-dynamic";
 
+const falha = (error: string, status = 400) => NextResponse.json({ error }, { status });
+
+async function contexto() {
+  const { data } = await createServerSupabase().auth.getUser();
+  if (!eSuperAdmin(data.user)) return falha("Inicie a sessão", 401);
+  const admin = getSupabaseAdmin();
+  if (!admin) return falha("A base de dados não está configurada", 500);
+  return { eu: data.user!, admin };
+}
+
 /** Contas do login próprio da TV Sucesso, só as que têm papel no painel */
 export async function GET() {
-  if (!(await pedirSuperAdmin())) return NextResponse.json({ error: "Inicie a sessão" }, { status: 401 });
-  const admin = getSupabaseAdmin();
-  if (!admin) return NextResponse.json({ error: "A base de dados não está configurada" }, { status: 500 });
+  const c = await contexto();
+  if (c instanceof NextResponse) return c;
   const utilizadores = [];
   for (let page = 1; ; page += 1) {
-    const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 1000 });
-    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+    const { data, error } = await c.admin.auth.admin.listUsers({ page, perPage: 1000 });
+    if (error) return falha(error.message, 500);
     for (const u of data.users) {
       if (!eSuperAdmin(u) && !u.app_metadata?.tv_role) continue;
-      utilizadores.push({ id: u.id, nome: nomeDeUser(u), email: u.email, papel: eSuperAdmin(u) ? "Administrador" : String(u.app_metadata.tv_role), ultima: u.last_sign_in_at ?? null });
+      utilizadores.push({
+        id: u.id,
+        nome: nomeDeUser(u),
+        email: u.email,
+        papel: eSuperAdmin(u) ? "administrador" : String(u.app_metadata.tv_role),
+        ultima: u.last_sign_in_at ?? null,
+        criada: u.created_at,
+        foto: String(u.user_metadata?.foto ?? ""),
+        eu: u.id === c.eu.id,
+        fixo: eDono(u) || !u.app_metadata?.tv_role,
+      });
     }
     if (data.users.length < 1000) break;
   }
   return NextResponse.json({ utilizadores });
+}
+
+/** Cria (sem `id`) ou altera (com `id`) uma conta; a foto vai para o balde da TV Sucesso */
+export async function POST(req: NextRequest) {
+  const c = await contexto();
+  if (c instanceof NextResponse) return c;
+  const f = await req.formData();
+  const campo = (n: string) => String(f.get(n) ?? "").trim();
+  const id = campo("id"),
+    nome = campo("nome").slice(0, 80),
+    email = campo("email").toLowerCase(),
+    senha = String(f.get("senha") ?? ""),
+    papel = campo("papel"),
+    foto = f.get("foto");
+  if (!nome || !email) return falha("Indique o nome e o email");
+  if (!(PAPEIS as readonly string[]).includes(papel)) return falha("Papel desconhecido");
+  if ((!id || senha) && senha.length < 8) return falha("A senha precisa de 8 caracteres ou mais");
+
+  let actual;
+  if (id) {
+    actual = (await c.admin.auth.admin.getUserById(id)).data.user;
+    // Só as contas deste painel; a do super admin não se mexe daqui
+    if (!actual?.app_metadata?.tv_role || (eDono(actual) && id !== c.eu.id)) return falha("Esta conta não se altera aqui", 403);
+    if (id === c.eu.id && papel !== actual.app_metadata.tv_role) return falha("Não pode mudar o seu próprio papel");
+  }
+
+  let url = "";
+  if (foto instanceof File && foto.size) {
+    const tipo = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" }[foto.type];
+    if (!tipo || foto.size > 2 * 1024 * 1024) return falha("A foto tem de ser JPG, PNG ou WebP até 2 MB");
+    const caminho = `avatares/${crypto.randomUUID()}.${tipo}`;
+    const { error } = await c.admin.storage.from("tvsucesso-media").upload(caminho, foto, { contentType: foto.type });
+    if (error) return falha("Não foi possível guardar a foto", 500);
+    url = c.admin.storage.from("tvsucesso-media").getPublicUrl(caminho).data.publicUrl;
+  }
+
+  const dados = {
+    email,
+    ...(senha ? { password: senha } : {}),
+    user_metadata: { ...actual?.user_metadata, nome, full_name: nome, ...(url ? { foto: url } : {}) },
+    app_metadata: { tv_role: papel, sites: ["tvsucesso"] },
+  };
+  // Uma conta que já exista nunca recebe o papel: ou se cria nova, ou se altera uma deste painel
+  const { error } = id
+    ? await c.admin.auth.admin.updateUserById(id, { ...dados, email_confirm: true })
+    : await c.admin.auth.admin.createUser({ ...dados, email_confirm: true });
+  if (error) return falha(/already|registered/i.test(error.message) ? "Esse email já tem conta" : error.message);
+  return NextResponse.json({ ok: true });
+}
+
+export async function DELETE(req: NextRequest) {
+  const c = await contexto();
+  if (c instanceof NextResponse) return c;
+  const id = req.nextUrl.searchParams.get("id") || "";
+  if (id === c.eu.id) return falha("Não pode eliminar a sua própria conta");
+  const alvo = id ? (await c.admin.auth.admin.getUserById(id)).data.user : null;
+  if (!alvo?.app_metadata?.tv_role || eDono(alvo)) return falha("Esta conta não se elimina aqui", 403);
+  const { error } = await c.admin.auth.admin.deleteUser(id);
+  if (error) return falha(error.message, 500);
+  return NextResponse.json({ ok: true });
 }
