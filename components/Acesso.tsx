@@ -42,6 +42,11 @@ export default function Acesso({ criar, nova }: { criar?: boolean; nova?: boolea
     history.replaceState(null, "", pagina + location.search + (parte ? `#${parte}` : ""));
   };
 
+  // Sessão terminada dentro de uma secção do painel (moldura): a entrada abre na janela toda
+  useEffect(() => {
+    if (window.top && window.top !== window) window.top.location.replace("/entrar");
+  }, []);
+
   useEffect(() => {
     if (location.hash === "#recuperar") setModo("recuperar");
   }, []);
