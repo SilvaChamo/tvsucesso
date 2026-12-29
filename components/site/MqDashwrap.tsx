@@ -25,7 +25,6 @@ export default function MqDashwrap() {
         </small>
         <div className="d-top">
           <a href="#programa" data-go="programa">
-            {"Domingo, 17:30"}
           </a>
           <a href="#entretenimento" data-go="entretenimento">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

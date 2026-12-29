@@ -1682,6 +1682,14 @@ export default function arrancar() {
     setInterval(() => {
       if (s!.querySelector(".d-ar")) emissao();
     }, 30000);
+    /* Dia e hora de Maputo no topo do painel */
+    function relogio() {
+      const a = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Maputo" }));
+      const t = s!.querySelector('.d-top a[data-go="programa"]');
+      if (t) t.textContent = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"][a.getDay()] + ", " + String(a.getHours()).padStart(2, "0") + ":" + String(a.getMinutes()).padStart(2, "0");
+    }
+    relogio();
+    setInterval(relogio, 10000);
     function animar() {
       if (matchMedia("(prefers-reduced-motion:reduce)").matches) return;
       s!.classList.remove("anim");
