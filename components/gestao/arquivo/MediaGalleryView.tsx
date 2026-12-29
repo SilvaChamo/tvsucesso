@@ -969,9 +969,9 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
               <button onClick={() => setSelectedFile(null)} className="p-2 hover:bg-[#ccd0d4]"><X className="w-6 h-6" /></button>
             </div>
             
-            <div className="flex-1 flex flex-col md:flex-row overflow-hidden bg-[#f0f0f1]">
+            <div className="flex-1 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden bg-[#f0f0f1]">
               {/* Image Preview Area */}
-              <div className="flex-1 p-4 flex flex-col items-center justify-center overflow-auto bg-checkerboard">
+              <div className="shrink-0 md:flex-1 md:shrink p-4 flex flex-col items-center [justify-content:safe_center] md:overflow-auto bg-checkerboard">
                 {!isEditingImage ? (
                   <>
                     <img 
@@ -1134,7 +1134,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
               {cropOpen && <CropDialog src={editSource} onConfirm={applyCropChoice} onClose={() => setCropOpen(false)} />}
 
               {/* Detail Sidebar */}
-              <div className="w-full md:w-[300px] bg-[#f6f7f7] border-l border-[#ccd0d4] overflow-y-auto p-4 space-y-4">
+              <div className="shrink-0 md:shrink w-full md:w-[300px] bg-[#f6f7f7] border-l border-[#ccd0d4] overflow-y-auto p-4 space-y-4">
                 <div className="text-[12px] text-[#50575e] space-y-1 break-all">
                   <p><strong>Carregado em:</strong> {selectedFile.created_at ? new Date(selectedFile.created_at).toLocaleDateString('pt-PT') : '-'}</p>
                   <p><strong>Nome:</strong> {selectedFile.name.split('/').pop()}</p>
