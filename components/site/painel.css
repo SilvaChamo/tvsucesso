@@ -373,3 +373,23 @@ body:has(#mq-producao.on) .mq-dashwrap{overflow:hidden}
 .tvsg-fb-gallery #mq-producao .d-fio{position:absolute;z-index:1;margin-left:-16px;width:calc(9*var(--u));border-radius:0 5px 5px 0;background:#fbbe28;pointer-events:none}
 @media(max-width:900px){.tvsg-fb-gallery #mq-producao .d-fio{width:8px;margin-left:-8px}}
 .tvsg-fb-gallery #mq-producao .mq-side button .d-red-tab{display:none!important}
+/* Calendário em grelha: semana em caixas, domingo a vermelho e cada dia na sua casa */
+.tvsg-fb-gallery #mq-producao .d-cal .d-dias{gap:0;align-items:stretch;justify-items:stretch}
+.tvsg-fb-gallery #mq-producao .d-cal .d-dias em{margin:0 1px 2px;padding:5px 0;border:0;border-radius:0;background:#ececef;color:#4b5563;text-transform:uppercase}
+.tvsg-fb-gallery #mq-producao .d-cal .d-dias em:first-child{background:#c93c4b;color:#fff}
+.tvsg-fb-gallery #mq-producao .d-cal .d-dias>button{justify-self:stretch;width:auto;border-radius:0;border-style:solid;border-color:#e8e9ed;border-width:0 1px 1px 0;font-weight:500;color:#374151;opacity:1}
+.tvsg-fb-gallery #mq-producao .d-cal .d-dias>button:nth-child(7n+1){border-left-width:1px;color:#d63b4a}
+.tvsg-fb-gallery #mq-producao .d-cal .d-dias>button:nth-child(n+8):nth-child(-n+14){border-top-width:1px}
+.tvsg-fb-gallery #mq-producao .d-cal .d-dias>button.d-fora{cursor:default}
+.tvsg-fb-gallery #mq-producao .d-cal .d-dias>button.d-hoje{background:#1c2e5c!important;border-color:#1c2e5c;color:#fff}
+.tvsg-fb-gallery #mq-producao .d-cal .d-dias>button.d-hoje.d-marc{color:#fbbe28}
+/* o número ao meio do quadrado */
+.tvsg-fb-gallery #mq-producao .d-cal .d-dias>button{padding:0!important}
+/* próximo domingo e dia escolhido: pinta a própria linha da grelha, sem segunda linha por dentro */
+.tvsg-fb-gallery #mq-producao .d-cal .d-dias>button:is(.d-prox,.d-sel){position:relative;outline:0;border-color:#1c2e5c;box-shadow:-1px 0 0 #1c2e5c,0 -1px 0 #1c2e5c}
+.tvsg-fb-gallery #mq-producao .d-cal .d-dias>button.d-sel{border-color:#fbbe28;box-shadow:-1px 0 0 #fbbe28,0 -1px 0 #fbbe28}
+.tvsg-fb-gallery #mq-producao .d-cal .d-dias>button:nth-child(7n+1):is(.d-prox,.d-sel){box-shadow:0 -1px 0 #1c2e5c}
+.tvsg-fb-gallery #mq-producao .d-cal .d-dias>button:nth-child(7n+1).d-sel{box-shadow:0 -1px 0 #fbbe28}
+@media(max-width:600px){.tvsg-fb-gallery #mq-producao .d-cal .d-dias em{font-size:clamp(8px,2.5vw,11px)}}
+/* casas um pouco mais altas */
+.tvsg-fb-gallery #mq-producao .d-cal .d-dias>button{height:clamp(28px,2.8vw,36px)!important}

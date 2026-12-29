@@ -1304,7 +1304,7 @@ export default function arrancar() {
         const d = new Date(base.getFullYear(), base.getMonth(), 1 - base.getDay() + i),
           same = (x?: any) => d.toDateString() == x.toDateString();
         const chave = d.toLocaleDateString("sv"),
-          c = el("button", String(d.getDate()).padStart(2, "0")),
+          c = el("button", String(d.getDate())),
           marc = (db.agenda || []).some((x?: any) => x.data == chave);
         c.type = "button";
         c.dataset.dia = chave;
@@ -1318,6 +1318,13 @@ export default function arrancar() {
         if (d.getMonth() != base.getMonth()) c.classList.add("d-fora");
         if (marc) c.classList.add("d-marc");
         if (dia == chave) c.classList.add("d-sel");
+        // dias dos meses vizinhos: a casa fica na grelha, vazia
+        if (d.getMonth() != base.getMonth()) {
+          c.textContent = "";
+          c.disabled = true;
+          c.className = "d-fora";
+          c.setAttribute("aria-hidden", "true");
+        }
         dias.append(c);
       }
       cal.append(dias);
