@@ -564,6 +564,7 @@ export default function arrancar() {
       ["Magia do Amor", "Ménia", "Julieta", "Osvaldo", "Esménia"].forEach((n) => (x = x.replace(new RegExp(n, "gi"), n)));
       return x;
     };
+    let alcanceDe = "Batidas";
     const videos = () => {
       const seen = {};
       $(".tvsg-fb-card[data-tvsg-fb-video]").forEach((c) => {
@@ -941,7 +942,15 @@ export default function arrancar() {
         if (k == "nome") i.required = true;
         if (tag == "textarea") i.rows = 4;
         (campos as any)[k] = i;
-        l.append(el("span", t), i);
+        if (k == "imagem") {
+          // Link à mão ou imagem escolhida: o botão vai dentro do campo
+          const caixa = el("div", null, "d-img"),
+            b = el("button", "Subir imagem");
+          b.type = "button";
+          b.onclick = () => escolherImagem((url) => (i.value = url));
+          caixa.append(i, b);
+          l.append(el("span", t), caixa);
+        } else l.append(el("span", t), i);
         f.append(l);
       });
       f.append(accao("Guardar", "d-ok"));
@@ -952,6 +961,26 @@ export default function arrancar() {
         for (const k in campos) novo[k] = (campos as any)[k].value.trim();
         if (novo.nome && (await guardarProg(p ? programas.map((x) => (x.id == r.id ? novo : x)) : [...programas, novo]))) d.close();
       };
+    }
+    // Abre por cima do formulário o selector de imagens (computador ou galeria) e devolve o endereço
+    function escolherImagem(usar: (url: string) => void) {
+      const d = el("dialog", null, "d-escolher"),
+        q = el("iframe");
+      q.src = "/gestao/imagem";
+      q.title = "Imagem do programa";
+      const receber = (m: MessageEvent) => {
+        if (m.origin != location.origin || m.source != q.contentWindow || typeof m.data?.tvImagem != "string") return;
+        if (m.data.tvImagem) usar(m.data.tvImagem);
+        d.close();
+      };
+      addEventListener("message", receber);
+      d.onclose = () => {
+        removeEventListener("message", receber);
+        d.remove();
+      };
+      d.append(q);
+      s!.append(d);
+      d.showModal();
     }
     function apagarProg(r?: any) {
       const f = el("form");
@@ -997,7 +1026,7 @@ export default function arrancar() {
       procurado = "";
     // Ao clicar no cartão: os detalhes do programa, como no site principal
     function detalhe(r: any, e: ReturnType<typeof proximaEmissao>) {
-      const f = el("form");
+      const d = el("dialog", null, "d-sp");
       const capa = el("div", null, "d-sp-capa");
       if (r.imagem) {
         const i = el("img");
@@ -1005,18 +1034,31 @@ export default function arrancar() {
         i.alt = "";
         capa.append(i);
       }
-      capa.append(el("h3", r.nome));
-      const etiquetas = el("div", null, "d-sp-chips");
+      const x = el("button", "×", "d-sp-x");
+      x.type = "button";
+      x.setAttribute("aria-label", "Fechar");
+      x.onclick = () => d.close();
+      capa.append(x, el("h3", r.nome));
+      const corpo = el("div", null, "d-sp-corpo"),
+        etiquetas = el("div", null, "d-sp-chips");
       const data = e && e.data.toLocaleDateString("pt-PT", { weekday: "long", day: "2-digit", month: "2-digit" }).replace("-feira", "");
-      for (const t of e ? [data, e.horas, e.minutos + " min", r.genero] : [r.horario, r.genero]) if (t) etiquetas.append(el("span", t));
-      f.append(capa, etiquetas);
-      if (r.texto) f.append(el("p", r.texto));
-      const a = el("a", "Assistir agora ›", "d-sp-ver");
+      // «L» e «HD» são fixos no popup do site principal
+      for (const t of [...(e ? [data, e.horas, e.minutos + " min"] : [r.horario]), "L", "HD", r.genero]) if (t) etiquetas.append(el("span", t, t == "L" ? "d-sp-l" : ""));
+      corpo.append(etiquetas);
+      if (r.texto) corpo.append(el("p", r.texto));
+      const a = el("a", "Assistir Agora ›", "d-sp-ver");
       a.href = "https://tvsucesso.co.mz/assistir-ao-vivo/";
       a.target = "_blank";
       a.rel = "noopener";
-      f.append(a);
-      janela(r.nome, f).classList.add("d-sp");
+      corpo.append(a);
+      d.append(capa, corpo);
+      // clicar fora do cartão fecha, como no site
+      d.onclick = (k: MouseEvent) => {
+        if (k.target == d) d.close();
+      };
+      d.onclose = () => d.remove();
+      s!.append(d);
+      d.showModal();
     }
     function grelha(g: HTMLElement, procura: string) {
       g.classList.add("grelha");
@@ -1075,7 +1117,6 @@ export default function arrancar() {
             menu!.replaceChildren(
               ...[
                 ["Editar", "editar-prog"],
-                ["Assistir", "assistir"],
                 ["Eliminar", "apagar-prog"],
               ].map(([nome, acto]) => {
                 const m = el("button", nome);
@@ -1483,24 +1524,60 @@ export default function arrancar() {
         c.append(corpo);
         return c;
       };
+      // Alcance por programa de entretenimento; os números são de exemplo até haver estatísticas reais
+      const ALCANCE: Record<string, number[]> = {
+        Batidas: [18400, 12600, 1320, 410],
+        "Moçambique em Concerto": [22100, 15300, 1870, 520],
+        "Terapia de Amor": [14800, 9900, 2100, 380],
+        "Porta da Esperança": [11200, 7400, 980, 290],
+        "Magia do Amor": [9600, 6100, 870, 240],
+      };
       const vids = videos(),
         perf = barras(
           "Alcance da última publicação",
           "Dados de exemplo",
-          [
-            ["Pessoas alcançadas", 18400],
-            ["Visualizações", 12600],
-            ["Reacções", 1320],
-            ["Partilhas", 410],
-          ],
+          ["Pessoas alcançadas", "Visualizações", "Reacções", "Partilhas"].map((n, i) => [n, ALCANCE[alcanceDe][i]]),
           true,
         );
-      const ultima = vids.find((v) => v.prog == "Batidas");
-      if (ultima) {
-        const p = el("p", ultima.titulo, "d-pub");
-        p.title = ultima.titulo;
-        perf.insertBefore(p, perf.lastChild);
-      }
+      const ultima = vids.find((v) => v.prog == alcanceDe);
+      // Sem a linha vertical antes do dia da data
+      const texto = ultima ? ultima.titulo.replace(/\s*\|(?=\s*\d{1,2}\|)/, " ") : alcanceDe;
+      const pub = el("p", texto, "d-pub");
+      pub.title = texto;
+      const troca = el("button", null, "d-troca");
+      troca.type = "button";
+      troca.title = "Ver outro programa";
+      troca.setAttribute("aria-label", "Ver o alcance de outro programa");
+      troca.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+      // Segundo clique na seta fecha; vê-se antes de o navegador fechar o menu por si
+      let aberto = false;
+      troca.onpointerdown = () => (aberto = menu!.matches(":popover-open") && (menu as any).dono === troca);
+      troca.onclick = (e: Event) => {
+        e.stopPropagation();
+        if (aberto) return (aberto = false);
+        (menu as any).dono = troca;
+        menu!.replaceChildren(
+          ...Object.keys(ALCANCE).map((nome) => {
+            const m = el("button", nome);
+            m.type = "button";
+            if (nome == alcanceDe) m.setAttribute("aria-current", "true");
+            m.onclick = () => {
+              alcanceDe = nome;
+              (menu as any).hidePopover();
+              s!.querySelector(".mq-cards")!.replaceChildren(...stats());
+            };
+            return m;
+          }),
+        );
+        (menu as any).showPopover();
+        const r = troca.getBoundingClientRect(),
+          m = menu as HTMLElement;
+        m.style.left = Math.max(8, r.right - m.offsetWidth) + "px";
+        m.style.top = r.bottom + 6 + "px";
+      };
+      const faixa = el("div", null, "d-pubq");
+      faixa.append(pub, troca);
+      perf.insertBefore(faixa, perf.lastChild);
       const estado = barras(
         "Estado das cartas e pedidos",
         "Dados em percentagem",
@@ -2029,7 +2106,6 @@ export default function arrancar() {
       }
       (menu as any)!.hidePopover();
       if (k == "abrir") return window.open(row.url, "_blank", "noopener");
-      if (k == "assistir") return window.open("https://tvsucesso.co.mz/assistir-ao-vivo/", "_blank", "noopener");
       if (k == "pagina") {
         (menu as any)!.hidePopover();
         if (row.pagina != "batidas") sub = row.pagina;
