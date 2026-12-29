@@ -351,3 +351,4 @@ body:has(#mq-producao.on) .mq-dashwrap{overflow:hidden}
 #mq-producao .d-img>button{position:absolute;top:50%;right:4px;transform:translateY(-50%);width:auto!important;height:28px!important;min-height:0!important;margin:0!important;padding:0 10px!important;border:0!important;border-radius:5px!important;background:#e5a93c!important;color:#1c2e5c!important;font:700 12px/1 Montserrat,sans-serif!important;white-space:nowrap;cursor:pointer}
 #mq-producao dialog.d-escolher{box-sizing:border-box;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0f1729}
 #mq-producao dialog.d-escolher iframe{display:block;width:100%;height:100%;border:0}
+.tvsg-fb-gallery #mq-producao .mq-table.d-justa table :is(th,td):nth-child(-n+2){width:1%;padding-right:24px}

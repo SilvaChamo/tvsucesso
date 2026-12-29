@@ -893,37 +893,9 @@ export default function arrancar() {
       draw();
       return true;
     };
-    // O cartão do programa: o mesmo no popup (lista) e na grelha
-    function corpoProg(r: any, antes: () => void) {
-      const c = el("form");
-      if (r.imagem) {
-        const i = el("img");
-        i.src = r.imagem;
-        i.alt = r.nome;
-        i.loading = "lazy";
-        c.append(i);
-      }
-      c.append(el("small", r.genero), el("p", r.horario));
-      if (r.texto) c.append(el("p", r.texto));
-      const a = el("a", "Assistir", "d-ok");
-      a.href = "https://tvsucesso.co.mz/assistir-ao-vivo/";
-      a.target = "_blank";
-      a.rel = "noopener";
-      // Editar, Eliminar e Assistir na mesma linha, em três colunas
-      const acs = el("div", null, "d-acs"),
-        abrir = (f: (p: any) => void) => () => {
-          antes();
-          f(r);
-        };
-      acs.append(accao("Editar", "d-cancel", abrir(editarProg)), accao("Eliminar", "d-cancel", abrir(apagarProg)), a);
-      c.append(acs);
-      return c;
-    }
+    // Ver na lista: o mesmo popup da grelha
     function verProg(r?: any) {
-      const d = janela(
-        r.nome,
-        corpoProg(r, () => d.close()),
-      );
+      detalhe(r, proximaEmissao(r.horario, new Date()));
     }
     function editarProg(p?: any) {
       const r = p || { id: "p" + Date.now() },
@@ -1206,6 +1178,8 @@ export default function arrancar() {
       const th = el("th");
       th.append(box);
       head.append(...(c.nocheck ? [] : [th]), ...c.head.map((h?: any) => el("th", h)), el("th", "Acção"));
+      // Programas: nome e género só com a largura do texto, o horário fica com o resto
+      s!.querySelector(".mq-table")?.classList.toggle("d-justa", sec == "programas");
       rows().forEach((r?: any) => {
         const vals = c.cells(r),
           text = vals

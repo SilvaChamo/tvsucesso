@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useState } from 'react';
 import { CheckCircle2, ChevronDown, CircleAlert, CircleSlash, ExternalLink, Eye, EyeOff, Plus, RefreshCw, Save, Trash2 } from 'lucide-react';
 import { CarregandoTexto } from '@/components/Carregando';
+import { emissaoAgora, proximaEmissao } from '@/lib/grelha';
+
+type Programa = { nome: string; horario: string; imagem?: string };
 
 const DO_JORNAL = 'da TV Sucesso';
 const O_JORNAL = 'a TV Sucesso';
@@ -141,12 +144,27 @@ const CARTOES: Cartao[] = [
 ];
 
 const EXTRAS = ['youtube', 'x', 'tiktok', 'whatsapp'];
+
+const EMISSAO = 'https://tvsucesso.co.mz/assistir-ao-vivo/';
+const milhares = (n: number) => n.toLocaleString('pt-PT', { useGrouping: 'always' } as object);
+
+// shortcut: números de exemplo (rede, seguidores, gostos, comentários, partilhas, alcance); passam a reais quando as redes forem ligadas
+const RELATORIO: [string, ...number[]][] = [
+  ['Facebook', 48200, 12600, 1320, 910, 86400],
+  ['Instagram', 21500, 9800, 740, 380, 41200],
+  ['YouTube', 15300, 5400, 620, 290, 33800],
+  ['TikTok', 12900, 14200, 880, 1150, 57600],
+  ['LinkedIn', 3100, 420, 65, 48, 5200],
+  ['X (Twitter)', 2700, 310, 90, 120, 4600],
+  ['WhatsApp (canal)', 6400, 530, 0, 210, 6100],
+];
 const inputCls = 'h-9 w-full border border-[#8c8f94] bg-white px-4 text-[13px] focus:border-[var(--cor-principal)] focus:outline-none';
 
 // Cópia das Redes sociais do painel dos jornais
 /** Redes sociais da TV Sucesso: em cada cartão, o interruptor liga a rede e mostra o link e os dados de ligação. Os segredos ficam cifrados no servidor. */
 export default function RedesSociais() {
   const [data, setData] = useState<Data | null>(null);
+  const [aba, setAba] = useState<'relatorio' | 'noar' | 'ligacoes'>('noar');
   const [checking, setChecking] = useState(false);
   const [msg, setMsg] = useState<{ tipo: 'ok' | 'erro'; texto: string } | null>(null);
   // O que se escreve nos campos (as chaves nunca voltam do servidor: em branco = manter).
@@ -157,6 +175,47 @@ export default function RedesSociais() {
   const [customLoaded, setCustomLoaded] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [vistas, setVistas] = useState<Record<string, boolean>>({});
+
+  // Programa no ar (hora de Maputo): cada rede abre para mostrar quem o está a ver
+  const [programas, setProgramas] = useState<Programa[]>([]);
+  useEffect(() => {
+    fetch('/api/programas', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((d) => setProgramas(d?.programas ?? [])).catch(() => {});
+  }, []);
+  // De 30 em 30 segundos: quando um programa acaba, o seguinte passa sozinho para o cabeçalho
+  const [, setRelogio] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setRelogio((n) => n + 1), 30000);
+    return () => clearInterval(id);
+  }, []);
+  const agora = new Date(new Date().toLocaleString('en-US', { timeZone: 'Africa/Maputo' }));
+  const noAr = emissaoAgora(programas, agora).no;
+  const proximos = programas
+    .map((p) => ({ p, e: proximaEmissao(p.horario, agora) }))
+    .flatMap(({ p, e }) => (e && !e.noAr ? [{ p, e }] : []))
+    .sort((a, b) => a.e.ordem - b.e.ordem)
+    .slice(0, 8);
+  const quando = (d: Date) => {
+    if (d.toDateString() === agora.toDateString()) return 'Hoje';
+    const dia = d.toLocaleDateString('pt-PT', { weekday: 'long' });
+    return dia[0].toUpperCase() + dia.slice(1);
+  };
+
+  // O painel carrega esta página escondida: o vídeo só existe enquanto ela está à vista, para não correr em fundo
+  const [visivel, setVisivel] = useState(false);
+  useEffect(() => {
+    const ver = () => setVisivel(!window.frameElement || window.frameElement.getClientRects().length > 0);
+    ver();
+    const id = setInterval(ver, 1000);
+    return () => clearInterval(id);
+  }, []);
+  // shortcut: pessoas de exemplo; passam a reais quando as redes forem ligadas. O WhatsApp (canal) não transmite
+  const aoVivo = RELATORIO.filter(([rede]) => !rede.startsWith('WhatsApp')).map(([rede, seguidores]) => ({
+    rede,
+    id: rede.split(' ')[0].toLowerCase(),
+    ligadas: Math.round((seguidores as number) * 0.026),
+  }));
+
+  const totalLigadas = aoVivo.reduce((t, r) => t + r.ligadas, 0);
 
   const load = useCallback(async (check: boolean) => {
     setChecking(check);
@@ -283,16 +342,95 @@ export default function RedesSociais() {
 
   return (
     <div className="ec-admin text-[#2c3338]">
-      <div className="mb-[18px] flex justify-end">
-        <button onClick={() => load(true)} disabled={checking} className="flex h-9 items-center gap-1.5 border border-[var(--cor-principal)] px-4 text-[13px] font-medium text-[var(--cor-principal)] hover:bg-[#f6f7f7] disabled:opacity-50">
-          <RefreshCw className={`h-4 w-4 ${checking ? 'animate-spin' : ''}`} /> Verificar ligação
-        </button>
+      {/* Separadores em forma de pasta, como o Silva desenhou, com o botão na mesma linha */}
+      <div className="-mx-3 -mt-3 mb-[18px] flex items-stretch bg-white pt-3 md:-mx-[18px] md:-mt-[18px] md:pt-[18px]">
+        <span aria-hidden="true" className="w-3 shrink-0 border-b border-[#ccd0d4] md:w-[18px]" />
+        <div role="tablist" className="flex">
+          {(['noar', 'relatorio', 'ligacoes'] as const).map((t) => (
+            <button key={t} type="button" role="tab" aria-selected={aba === t} onClick={() => setAba(t)} className={`aba-tab self-end !no-underline flex items-center justify-center whitespace-nowrap rounded-t-md border text-sm max-sm:text-[12px] ${t === 'relatorio' ? 'px-3 max-sm:px-2' : 'px-5 max-sm:px-2'} ${aba === t ? 'border-[#ccd0d4] border-b-transparent font-semibold text-[color:var(--cor-escura)]' : 'border-transparent border-b-[#ccd0d4] text-[#50575e]'}`}>
+              {{ relatorio: 'Relatório', noar: 'No ar', ligacoes: 'Ligações' }[t]}
+            </button>
+          ))}
+        </div>
+        <div className="flex min-w-0 flex-1 items-end justify-end border-b border-[#ccd0d4] pl-2 pr-3 md:pr-[18px]">
+          <button onClick={() => load(true)} disabled={checking} aria-label="Verificar ligação" title="Verificar ligação" className={`mb-[3px] shrink-0 ${aba === 'ligacoes' ? 'flex' : 'hidden'} h-7 items-center gap-1.5 border border-[var(--cor-principal)] px-4 max-sm:px-2 text-[13px] font-medium text-[var(--cor-principal)] hover:bg-[#f6f7f7] disabled:opacity-50`}>
+            <RefreshCw className={`h-4 w-4 ${checking ? 'animate-spin' : ''}`} /> <span className="max-sm:hidden">Verificar ligação</span>
+          </button>
+        </div>
       </div>
 
       {msg && (
         <div className={`mb-4 border px-4 py-2 text-[13px] ${msg.tipo === 'ok' ? 'border-green-200 bg-green-50 text-green-800' : 'border-red-200 bg-red-50 text-red-700'}`}>{msg.texto}</div>
       )}
 
+      {aba === 'noar' ? (
+        <div className="no-ar">
+          {noAr && (
+            // Programa no ar, com o aspecto do popup do programa; cada rede abre a emissão nessa rede
+            <div className="cartao mb-[18px] grid overflow-hidden rounded-lg bg-[#141414] !text-white md:grid-cols-[minmax(0,1fr)_minmax(0,320px)]">
+              <div className="flex min-w-0 items-center bg-black">
+                {/* O vídeo vem directamente do Kick (o mesmo leitor do site): não passa pelo nosso servidor */}
+                <div className="aspect-video w-full">
+                  {visivel && <iframe src="https://player.kick.com/TvSucesso?autoplay=false" title="Tv Sucesso em directo" allow="fullscreen; picture-in-picture" allowFullScreen className="h-full w-full border-0" />}
+                </div>
+              </div>
+              <div className="flex flex-col gap-1.5 p-3">
+                <div className="mb-1 px-1">
+                  <p className="text-[clamp(16px,2vw,22px)] font-extrabold uppercase leading-tight !text-white">{noAr.nome}</p>
+                  <p className="mt-1 text-[12px] font-semibold !text-[#e5e7eb]">No ar: até {noAr.ate}</p>
+                  <p className="-mx-1 mt-2 flex items-center justify-between border-t border-white/20 px-4 pt-2 text-[12px] !text-[#d1d5db]">
+                    <span className="uppercase">Pessoas ligadas</span> <strong className="text-[18px] font-bold text-[#e5a93c]">{milhares(totalLigadas)}</strong>
+                  </p>
+                </div>
+                {aoVivo.map((r) => (
+                  <a key={r.rede} href={data.profiles[r.id] || EMISSAO} target="_blank" rel="noopener noreferrer" className="flex h-10 items-center justify-between gap-3 whitespace-nowrap rounded-md bg-white/10 px-4 text-[13px] font-semibold !text-white hover:bg-white/20">
+                    {r.rede}
+                    <span className="!text-[#e5a93c]">{milhares(r.ligadas)}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
+          {!noAr && <p className="mb-[18px] text-[13px] text-[#50575e]">Nenhum programa no ar agora</p>}
+          <p className="mb-2 text-[15px] font-bold text-[#1d2327]">A seguir</p>
+          <div className="entra-itens grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {proximos.map(({ p, e }) => (
+              <div key={p.nome + e.ordem} className="cartao overflow-hidden rounded-lg border border-[#ccd0d4] bg-white">
+                <div className="capa-cartao aspect-video bg-[#1b2234]">{p.imagem && <img src={p.imagem} alt="" loading="lazy" className="h-full w-full object-cover" />}</div>
+                <div className="px-3 py-2">
+                  <p className="truncate text-[13px] font-bold text-[#1d2327]" title={p.nome}>{p.nome}</p>
+                  <p className="text-[12px] text-[#646970]">{quando(e.data)}, {e.horas}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-[12px] text-[#646970]">Números de exemplo até as redes serem ligadas</p>
+        </div>
+      ) : aba === 'relatorio' ? (
+        <>
+          <div className="cartao overflow-x-auto border border-[#ccd0d4] bg-white">
+            <table className="w-full border-collapse text-[13px] text-[#1d2327]">
+              <thead>
+                <tr className="whitespace-nowrap border-b border-[#ccd0d4] bg-[#f6f7f7] text-[15px]">
+                  {['Rede', 'Seguidores', 'Gostos', 'Comentários', 'Partilhas', 'Alcance'].map((t, i) => (
+                    <th key={t} className={`px-4 py-3 ${i ? 'text-right' : 'text-left'}`}>{t}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {RELATORIO.map(([rede, ...n]) => (
+                  <tr key={rede} className="whitespace-nowrap even:bg-[#f6f7f9]">
+                    <td className="px-4 py-2.5 font-semibold">{rede}</td>
+                    {n.map((v, i) => <td key={i} className="px-4 py-2.5 text-right">{v.toLocaleString('pt-PT')}</td>)}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <p className="mt-3 text-[12px] text-[#646970]">Números de exemplo até as redes serem ligadas</p>
+        </>
+      ) : (
+        <>
       <div className="divide-y divide-[#ccd0d4] cartao-redes overflow-hidden border border-[#ccd0d4] bg-white">
         {CARTOES.map((c) => {
           const on = ligado(c);
@@ -396,7 +534,7 @@ export default function RedesSociais() {
       {/* Redes acrescentadas à mão: aparecem no cabeçalho do site junto com as outras */}
       <div className="cartao mt-4 border border-[#ccd0d4] bg-white p-4">
         <p className="text-[14px] font-semibold text-[#1d2327]">Outras redes</p>
-        <p className="mt-0.5 text-[13px] leading-5 text-[#50575e]">Acrescente qualquer outra rede ou página que {O_JORNAL} use (Telegram, Pinterest, Threads…). Aparece no cabeçalho do site com a inicial do nome</p>
+        <p className="mt-0.5 text-[13px] leading-5 text-[#50575e]">Acrescente qualquer outra rede ou página que {O_JORNAL} use</p>
         <div className="mt-3 space-y-2">
           {custom.map((c, i) => (
             <div key={c.id} className="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -418,6 +556,8 @@ export default function RedesSociais() {
         </div>
       </div>
       <p className="mt-3 text-[12px] text-[#646970]">Os tokens e IDs ficam cifrados no servidor e nunca voltam ao navegador</p>
+        </>
+      )}
     </div>
   );
 }

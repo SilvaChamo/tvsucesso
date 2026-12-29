@@ -883,11 +883,11 @@ body { font-family: Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif
 /* Itens das secções do painel: entram como nos outros menus */
 @keyframes itemEntra { from { opacity: 0; transform: translateY(14px); } }
 @media (prefers-reduced-motion: no-preference) {
-  .ec-admin.entra :is(tbody tr, .cartao-redes > *, .ec-page .grid > *) { animation: itemEntra .45s ease-out backwards; }
-  .ec-admin.entra :is(tbody tr, .cartao-redes > *, .ec-page .grid > *):nth-child(2) { animation-delay: .05s; }
-  .ec-admin.entra :is(tbody tr, .cartao-redes > *, .ec-page .grid > *):nth-child(3) { animation-delay: .1s; }
-  .ec-admin.entra :is(tbody tr, .cartao-redes > *, .ec-page .grid > *):nth-child(4) { animation-delay: .15s; }
-  .ec-admin.entra :is(tbody tr, .cartao-redes > *, .ec-page .grid > *):nth-child(n+5) { animation-delay: .2s; }
+  .ec-admin.entra :is(tbody tr, .cartao-redes > *, .ec-page .grid > *, .no-ar > .cartao, .no-ar > p, .entra-itens > *) { animation: itemEntra .45s ease-out backwards; }
+  .ec-admin.entra :is(tbody tr, .cartao-redes > *, .ec-page .grid > *, .no-ar > .cartao, .no-ar > p, .entra-itens > *):nth-child(2) { animation-delay: .05s; }
+  .ec-admin.entra :is(tbody tr, .cartao-redes > *, .ec-page .grid > *, .no-ar > .cartao, .no-ar > p, .entra-itens > *):nth-child(3) { animation-delay: .1s; }
+  .ec-admin.entra :is(tbody tr, .cartao-redes > *, .ec-page .grid > *, .no-ar > .cartao, .no-ar > p, .entra-itens > *):nth-child(4) { animation-delay: .15s; }
+  .ec-admin.entra :is(tbody tr, .cartao-redes > *, .ec-page .grid > *, .no-ar > .cartao, .no-ar > p, .entra-itens > *):nth-child(n+5) { animation-delay: .2s; }
 }
 
 /* Popups com formulário: um só modelo, o escuro dos formulários do site */
@@ -941,3 +941,11 @@ dialog.popup-escuro button[value="ok"] { background: #e5a93c; border-color: #e5a
 .ec-admin.arquivo :is(button, select, input:not([type="checkbox"]):not([type="radio"]), a[class*="rounded"], label[class*="rounded"]):not([class*="rounded-full"]):not([aria-pressed]) { border-radius: 6px !important; }
 /* Na lista de notícias do painel o título é um pouco mais pequeno do que no site */
 .ec-admin .lista-noticias .noticia-titulo.noticia-titulo { font-size: clamp(11px, 10.6px + .06vw, 12px) !important; }
+
+/* Separadores em forma de pasta: por baixo ficam a direito, para a linha não curvar */
+.ec-admin.ec-admin.ec-admin button.aba-tab.aba-tab.aba-tab.aba-tab { height: 32px !important; min-height: 0 !important; border-radius: 6px 6px 0 0 !important; }
+
+/* Capa no topo de um cartão: por baixo fica a direito */
+.ec-admin.ec-admin .capa-cartao.capa-cartao, .ec-admin.ec-admin .capa-cartao.capa-cartao > img { border-radius: 8px 8px 0 0 !important; }
+/* O separador activo leva o cinzento da página */
+.ec-admin.ec-admin.ec-admin button.aba-tab.aba-tab.aba-tab.aba-tab[aria-selected="true"] { background-color: #f0f1f3 !important; border-color: #ccd0d4 #ccd0d4 transparent !important; }
