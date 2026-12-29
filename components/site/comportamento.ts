@@ -1608,9 +1608,7 @@ export default function arrancar() {
       let i = n!.querySelector(".d-ind");
       if (!i) {
         i = el("i", null, "d-ind");
-        const t = n!.querySelector(".d-red-tab");
-        if (t) i!.append(t.cloneNode(true));
-        n!.append((i as any));
+        n!.append((i as any), el("i", null, "d-fio") as any);
         new ResizeObserver(indicar).observe((n!.querySelector("button") as any));
         addEventListener("resize", indicar);
       }
@@ -1627,6 +1625,26 @@ export default function arrancar() {
         width: largura + "px",
         height: (b as any).offsetHeight + "px",
       });
+      // linha amarela: mesma altura da ranhura; ao mudar de menu estica até ao novo e depois encolhe
+      const fio = n!.querySelector(".d-fio") as HTMLElement,
+        topo = parseFloat((i as HTMLElement).style.top),
+        alto = (b as HTMLElement).offsetHeight,
+        antes = parseFloat(fio.style.top),
+        altoAntes = parseFloat(fio.style.height),
+        sec = (b as HTMLElement).dataset.sec!;
+      if (fio.dataset.sec && fio.dataset.sec != sec && !matchMedia("(prefers-reduced-motion:reduce)").matches) {
+        const de = Math.min(antes, topo);
+        fio.animate(
+          [
+            { top: antes + "px", height: altoAntes + "px" },
+            { top: de + "px", height: Math.max(antes + altoAntes, topo + alto) - de + "px" },
+            { top: topo + "px", height: alto + "px" },
+          ],
+          { duration: 350, easing: "ease-in-out" },
+        );
+      }
+      fio.dataset.sec = sec;
+      Object.assign(fio.style, { left: (b as HTMLElement).offsetLeft + "px", top: topo + "px", height: alto + "px" });
       if (!i!.classList.contains("ok")) requestAnimationFrame(() => i!.classList.add("ok"));
     }
     // emissão: os mesmos horários de onAir
