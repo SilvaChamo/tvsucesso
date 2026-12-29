@@ -521,11 +521,13 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
     if (!selectedFile) return;
     setSavingMetadata(true);
     try {
-      await supabase.from('media_details').upsert({
+      const { error } = await supabase.from('media_details').upsert({
         file_name: selectedFile.name,
         ...metadata,
         updated_at: new Date().toISOString()
       }, { onConflict: 'file_name' });
+      if (error) throw error; // o popup fica aberto, para não se perder o que foi escrito
+      setSelectedFile(null);
       aviso('Guardado!');
     } catch (err: any) {
       aviso('Erro ao guardar');
