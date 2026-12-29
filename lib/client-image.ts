@@ -89,6 +89,32 @@ export async function cropImage(src: string, rect: CropRect, fileName = 'foto'):
   return new File([blob], `${fileName.replace(/\.[^.]+$/, '')}.${ext}`, { type });
 }
 
+/** Nitidez: realça cada ponto em relação aos quatro vizinhos, à distância `r` (maior nas fotos grandes) */
+export function afiar(dados: Uint8ClampedArray, largura: number, altura: number, forca: number, r = 1) {
+  const antes = dados.slice();
+  for (let y = 0; y < altura; y++) {
+    const linha = y * largura, cima = Math.max(0, y - r) * largura, baixo = Math.min(altura - 1, y + r) * largura;
+    for (let x = 0; x < largura; x++) {
+      const i = (linha + x) * 4, n = (cima + x) * 4, s = (baixo + x) * 4;
+      const o = (linha + Math.max(0, x - r)) * 4, e = (linha + Math.min(largura - 1, x + r)) * 4;
+      for (let c = 0; c < 3; c++) dados[i + c] = antes[i + c] + forca * (4 * antes[i + c] - antes[n + c] - antes[s + c] - antes[o + c] - antes[e + c]);
+    }
+  }
+}
+
+function retocar(ctx: CanvasRenderingContext2D, forca: number, vezes: number) {
+  if (!forca) return;
+  const { width, height } = ctx.canvas;
+  const img = ctx.getImageData(0, 0, width, height);
+  for (let v = 0; v < vezes; v++) afiar(img.data, width, height, forca, Math.max(1, Math.round(width / 900)));
+  ctx.putImageData(img, 0, 0);
+}
+
+export const sharpen = (ctx: CanvasRenderingContext2D, amount = 0) => retocar(ctx, amount / 100, 1);
+
+/** Suavizar é `afiar` ao contrário: cada ponto aproxima-se dos vizinhos (duas passagens) */
+export const soften = (ctx: CanvasRenderingContext2D, amount = 0) => retocar(ctx, -amount / 500, 2);
+
 export function drawWithLight(ctx: CanvasRenderingContext2D, draw: () => void, light = 0) {
   draw();
   if (!light) return;

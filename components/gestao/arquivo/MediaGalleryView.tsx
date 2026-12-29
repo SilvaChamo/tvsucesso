@@ -27,7 +27,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { SkeletonMediaGrid } from '@/components/gestao/arquivo/Skeleton';
-import { prepareImage, prepareWebp, cropImage, drawWithLight, type CropRect } from '@/lib/client-image';
+import { prepareImage, prepareWebp, cropImage, drawWithLight, sharpen, soften, type CropRect } from '@/lib/client-image';
 import CropDialog from '@/components/gestao/noticias/CropDialog';
 import ArquivoFolders, { type FolderInfo } from '@/components/gestao/arquivo/ArquivoFolders';
 import AdminSelect from '@/components/gestao/noticias/AdminSelect';
@@ -157,6 +157,8 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
   const [cropRect, setCropRect] = useState<CropRect | null>(null);
   const [cropPreview, setCropPreview] = useState<string | null>(null);
   const [editLight, setEditLight] = useState(0);
+  const [editSharp, setEditSharp] = useState(0);
+  const [editSoft, setEditSoft] = useState(0);
   const [editSource, setEditSource] = useState('');
   const clearCrop = () => {
     setCropRect(null);
@@ -455,6 +457,8 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
             if (cropRect) ctx.drawImage(img, cropRect.x, cropRect.y, cropRect.width, cropRect.height, 0, 0, canvas.width, canvas.height);
             else ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
           }, editLight);
+          soften(ctx, editSoft);
+          sharpen(ctx, editSharp);
         }
 
         const mimeType = editFormat === 'webp' ? 'image/webp' : editFormat === 'jpeg' ? 'image/jpeg' : selectedFile.metadata?.mimetype || 'image/jpeg';
@@ -464,7 +468,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
       }, 500);
       return () => clearTimeout(timer);
     }
-  }, [editWidth, editHeight, editFormat, isEditingImage, cropRect, editLight, editSource]);
+  }, [editWidth, editHeight, editFormat, isEditingImage, cropRect, editLight, editSharp, editSoft, editSource]);
 
   // Função para processar e guardar imagem editada
   const applyImageEdits = async () => {
@@ -496,6 +500,8 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
           if (cropRect) ctx.drawImage(img, cropRect.x, cropRect.y, cropRect.width, cropRect.height, 0, 0, finalWidth, finalHeight);
           else ctx.drawImage(img, 0, 0, finalWidth, finalHeight);
         }, editLight);
+        soften(ctx, editSoft);
+        sharpen(ctx, editSharp);
       }
 
       const original = selectedFile.metadata?.mimetype || (/\.png$/i.test(selectedFile.name) ? 'image/png' : /\.webp$/i.test(selectedFile.name) ? 'image/webp' : 'image/jpeg');
@@ -538,8 +544,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
         updated_at: new Date().toISOString()
       }, { onConflict: 'file_name' });
       if (error) throw error; // o popup fica aberto, para não se perder o que foi escrito
-      setSelectedFile(null);
-      aviso('Guardado!');
+      setSelectedFile(null); // fechar a janela já diz que guardou: sem aviso
     } catch (err: any) {
       aviso('Erro ao guardar');
     } finally {
@@ -1007,6 +1012,8 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                           img.onload = () => {
                             clearCrop();
                             setEditLight(0);
+                            setEditSharp(0);
+                            setEditSoft(0);
                             // Edita-se a foto como está guardada: abrir a original desfazia o tamanho e os outros ajustes anteriores
                             // As fotos do site antigo vêm pelo servidor, para o navegador as poder editar
                             const source = /^https?:/.test(selectedFile.name) ? `/api/admin/media/replace?url=${encodeURIComponent(selectedFile.name)}` : img.src;
@@ -1042,7 +1049,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                       <div className="flex flex-col items-center justify-center bg-[#f0f0f1] border p-4">
  <img 
                           src={cropPreview || editSource} 
-                          style={{ filter: `brightness(${1 + editLight / 100})` }}
+                          style={{ filter: `brightness(${1 + editLight / 100})${editSoft ? ' url(#suavizar)' : ''}${editSharp ? ' url(#nitidez)' : ''}` }}
                           className="max-w-full max-h-[60vh] object-contain"
                           alt="Preview" 
                         />
@@ -1066,7 +1073,12 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                         </div>
 
                         <div className="space-y-3">
-                          <h4 className="font-bold text-sm border-b pb-1">Clarear e escurecer</h4>
+                          <h4 className="font-bold text-sm border-b pb-1">Ajustes</h4>
+                          <label className="flex items-center gap-2 text-xs text-gray-600 flex-wrap">
+                            <span className="mr-auto">Nitidez</span>
+                            <input type="range" min={0} max={100} step={5} value={editSharp} onChange={(e) => setEditSharp(Number(e.target.value))} aria-label="Nitidez" className="barra-fina min-w-0 order-last basis-full" style={{ '--p': `${editSharp}%` } as React.CSSProperties} />
+                            <span className="w-9 tabular-nums">{editSharp}%</span>
+                          </label>
                           <label className="flex items-center gap-2 text-xs text-gray-600 flex-wrap">
                             <Moon className="h-4 w-4" aria-hidden />
                             <span className="mr-auto">Escurecer</span>
@@ -1075,6 +1087,22 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                             <Sun className="h-4 w-4" aria-hidden />
                             <span className="w-9 tabular-nums">{editLight > 0 ? `+${editLight}` : editLight}%</span>
                           </label>
+                          <label className="flex items-center gap-2 text-xs text-gray-600 flex-wrap">
+                            <span className="mr-auto">Suavizar</span>
+                            <input type="range" min={0} max={100} step={5} value={editSoft} onChange={(e) => setEditSoft(Number(e.target.value))} aria-label="Suavizar" className="barra-fina min-w-0 order-last basis-full" style={{ '--p': `${editSoft}%` } as React.CSSProperties} />
+                            <span className="w-9 tabular-nums">{editSoft}%</span>
+                          </label>
+                          {/* Só para a pré-visualização: a foto guardada é tratada em `soften` e `sharpen` */}
+                          <svg width="0" height="0" aria-hidden className="absolute">
+                            <filter id="suavizar" colorInterpolationFilters="sRGB">
+                              {[1, 2].map((v) => (
+                                <feConvolveMatrix key={v} order="3" preserveAlpha="true" kernelMatrix={`0 ${editSoft / 500} 0 ${editSoft / 500} ${1 - editSoft / 125} ${editSoft / 500} 0 ${editSoft / 500} 0`} />
+                              ))}
+                            </filter>
+                            <filter id="nitidez" colorInterpolationFilters="sRGB">
+                              <feConvolveMatrix order="3" preserveAlpha="true" kernelMatrix={`0 ${-editSharp / 100} 0 ${-editSharp / 100} ${1 + editSharp / 25} ${-editSharp / 100} 0 ${-editSharp / 100} 0`} />
+                            </filter>
+                          </svg>
                           <p className="text-[11px] text-gray-600">{/^https?:/.test(selectedFile.name) ? 'Ao guardar, é criada uma cópia na galeria' : 'Ao guardar, a foto é substituída'}</p>
                         </div>
 
@@ -1123,7 +1151,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                             </label>
                             <label className="flex items-center gap-2 text-xs cursor-pointer">
                               <input type="radio" checked={editFormat === 'webp'} onChange={() => setEditFormat('webp')} />
-                              <span className="font-medium text-green-700">Converter para WebP (Optimizado para Web)</span>
+                              <span className="font-medium text-green-700">Converter para WebP</span>
                             </label>
                             <label className="flex items-center gap-2 text-xs cursor-pointer">
                               <input type="radio" checked={editFormat === 'jpeg'} onChange={() => setEditFormat('jpeg')} />
