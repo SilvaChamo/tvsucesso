@@ -1,5 +1,6 @@
 "use client";
 
+import Spinner from "@/components/Spinner";
 import { useEffect, useState } from "react";
 import { Pencil, Plus, Save, Tag, Trash2, X } from "lucide-react";
 import { slugificar } from "@/lib/category-palette";
@@ -12,14 +13,15 @@ const icone = "inline-flex h-7 w-7 items-center justify-center text-[#50575e] ho
 
 export default function EtiquetasPainel() {
   const [lista, setLista] = useState<Etiqueta[] | null>(null);
+  const [falhou, setFalhou] = useState(false);
   const [procura, setProcura] = useState("");
   const [nova, setNova] = useState<Etiqueta | null>(null);
   const [edicao, setEdicao] = useState<(Etiqueta & { antigo: string }) | null>(null);
 
   useEffect(() => {
     void fetch("/api/etiquetas", { cache: "no-store" })
-      .then(async (r) => { const j = await r.json(); if (r.ok) setLista(j.etiquetas); else void aviso(j.error); })
-      .catch(() => void aviso("Sem ligação ao servidor"));
+      .then(async (r) => { const j = await r.json(); if (r.ok) setLista(j.etiquetas); else { setFalhou(true); void aviso(j.error); } })
+      .catch(() => { setFalhou(true); void aviso("Sem ligação ao servidor"); });
   }, []);
 
   const guardar = async (etiquetas: Etiqueta[]) => {
@@ -83,6 +85,7 @@ export default function EtiquetasPainel() {
         ))}
         {lista && !visiveis.length && <p className="w-full py-6 text-center text-[13px] text-[#50575e]">Nenhuma etiqueta encontrada</p>}
       </div>
+      {!lista && !falhou && <Spinner />}
       {lista && <p className="mt-4 text-[13px] text-[#50575e]">{visiveis.length} de {lista.length} etiquetas</p>}
     </div>
   );

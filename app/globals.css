@@ -957,6 +957,9 @@ dialog.popup-escuro button[value="ok"] { background: #e5a93c; border-color: #e5a
 .ec-admin.ec-admin.ec-admin .galeria-baixa :is(.h-8, .h-9):not(.ecra-inteiro *) { height: clamp(30px, 29.1px + .28vw, 32px) !important; min-height: 0 !important; }
 .ec-admin.ec-admin.ec-admin .galeria-baixa .w-9.h-9:not(.ecra-inteiro *) { width: clamp(30px, 29.1px + .28vw, 32px) !important; min-width: 0 !important; }
 
+/* Menu «+ bloco» do editor: linhas juntas */
+.ec-admin.ec-admin.ec-admin button.opcao-bloco { height: clamp(26px, 25px + .3vw, 30px) !important; min-height: 0 !important; padding-block: 0 !important; }
+
 /* Barra de clarear e escurecer: linha fina, com a parte percorrida a cheio */
 .ec-admin input.barra-fina { appearance: none; height: 14px; margin: 0; padding: 0; border: 0; cursor: pointer; background: linear-gradient(to right, var(--cor-principal) var(--p), #ccd0d4 var(--p)) center / 100% 3px no-repeat; }
 .ec-admin input.barra-fina::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; border-radius: 50%; background: var(--cor-principal); }

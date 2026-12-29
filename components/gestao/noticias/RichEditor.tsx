@@ -760,7 +760,7 @@ export default function RichEditor({ value, onChange, newsTitle = '' }: { value:
                       overBtn.current = false;
                       setHover(null);
                     }}
-                    className="block w-full px-3 py-1 text-left text-[12px] leading-snug text-[#1d2327] hover:bg-gray-100"
+                    className="opcao-bloco block w-full px-3 text-left text-[12px] leading-snug text-[#1d2327] hover:bg-gray-100"
                   >
                     {b.label}
                   </button>
@@ -775,7 +775,7 @@ export default function RichEditor({ value, onChange, newsTitle = '' }: { value:
                     setHover(null);
                     setPicking(true);
                   }}
-                  className="block w-full px-3 py-1 text-left text-[12px] leading-snug text-[#1d2327] hover:bg-gray-100"
+                  className="opcao-bloco block w-full px-3 text-left text-[12px] leading-snug text-[#1d2327] hover:bg-gray-100"
                 >
                   Imagem com legenda
                 </button>

@@ -28,7 +28,7 @@ export default function NewsPreview({ title, category, date, summary, content, i
 ${image ? `<figure class="capa"><img src="${esc(image)}" alt="">${caption ? `<figcaption>${esc(caption)}</figcaption>` : ''}</figure>` : ''}
 ${summary ? `<p><strong>${esc(summary)}</strong></p>` : ''}${content}</article>`;
   return (
-    <div className="fixed inset-0 z-[400] flex flex-col bg-white" role="dialog" aria-modal="true" aria-label="Pré-visualização da notícia" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
+    <div className="ecra-inteiro fixed inset-0 z-[400] flex flex-col bg-white" role="dialog" aria-modal="true" aria-label="Pré-visualização da notícia" onKeyDown={(e) => e.key === 'Escape' && onClose()}>
       <div className="flex shrink-0 items-center justify-between border-b border-[#ccd0d4] px-4 py-2">
         <h2 className="text-[14px] font-semibold text-[#1d2327]">Pré-visualização</h2>
         <button type="button" autoFocus onClick={onClose} className="p-1.5 text-gray-500 hover:text-[#1d2327]" aria-label="Fechar"><X className="h-5 w-5" /></button>

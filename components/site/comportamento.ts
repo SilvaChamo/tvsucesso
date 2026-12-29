@@ -1277,6 +1277,7 @@ export default function arrancar() {
       const nav = el("div", null, "d-mes"),
         cal = cartao("Calendário e presenças", "d-cal", nav),
         nome = base.toLocaleDateString("pt-PT", { month: "long", year: "numeric" });
+      cal.querySelector("h3")!.remove(); // o calendário não leva título: fica só o mês
       const tit = el("button", null, "d-nome");
       tit.append(
         el("span", nome[0].toUpperCase() + nome.slice(1)),
@@ -1319,9 +1320,8 @@ export default function arrancar() {
         if (d.getMonth() != base.getMonth()) c.classList.add("d-fora");
         if (marc) c.classList.add("d-marc");
         if (dia == chave) c.classList.add("d-sel");
-        // dias dos meses vizinhos: a casa fica na grelha, vazia
+        // dias dos meses vizinhos: mostram-se apagados e não se escolhem
         if (d.getMonth() != base.getMonth()) {
-          c.textContent = "";
           c.disabled = true;
           c.className = "d-fora";
           c.setAttribute("aria-hidden", "true");
@@ -2504,7 +2504,7 @@ export default function arrancar() {
       g.className = "gira";
       g.setAttribute("role", "status");
       g.setAttribute("aria-label", "A carregar");
-      g.innerHTML = "<i></i>".repeat(6);
+      g.innerHTML = "<i></i>".repeat(5);
       const ver = () => {
         const f = document.querySelector("#mq-producao iframe.d-real:not([hidden])"),
           espera =

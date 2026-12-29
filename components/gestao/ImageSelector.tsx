@@ -175,7 +175,7 @@ export default function ImageSelector({
   if (!mounted) return null;
 
   return createPortal(
-    <div className="popup-escuro cheio fixed inset-0 z-[9999] flex flex-col">
+    <div className="ecra-inteiro popup-escuro cheio fixed inset-0 z-[9999] flex flex-col">
       <div className="flex items-center justify-between p-4 border-b border-[#ccd0d4] bg-white shrink-0">
         <h2 className="text-[18px] font-semibold text-[#1d2327]">{titulo}</h2>
         <button

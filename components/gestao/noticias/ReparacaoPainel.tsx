@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Check, ChevronLeft, ChevronRight, Redo2, RefreshCw, Save, Search, Trash2, TriangleAlert, Undo2 } from "lucide-react";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
+import Spinner from "@/components/Spinner";
 import { bucket } from "@/lib/jornal";
 import { aviso, popup } from "@/lib/popup";
 
@@ -147,6 +148,7 @@ export default function ReparacaoPainel({ onMudou }: { onMudou: () => void }) {
         <button type="button" onClick={() => void ler()} disabled={!noticias} className={botao}><RefreshCw className="h-4 w-4" /> Actualizar</button>
       </div>
 
+      {!noticias && <Spinner />}
       {noticias && !actual && <p className="cartao border border-[#ccd0d4] bg-white p-10 text-center text-[13px]">Todas as notícias têm fotos válidas</p>}
 
       {actual && (

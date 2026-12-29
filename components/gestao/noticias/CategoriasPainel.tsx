@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Folder, Pencil, Plus, Save, Trash2, X } from "lucide-react";
 import { aviso, popup } from "@/lib/popup";
+import Spinner from "@/components/Spinner";
 
 type Categoria = { slug: string; name: string; description: string; count: number };
 type Form = { name: string; description: string };
@@ -16,12 +17,13 @@ export default function CategoriasPainel({ onMudou, onAbrir }: { onMudou: () => 
   const [nova, setNova] = useState<Form | null>(null);
   const [edicao, setEdicao] = useState<(Form & { slug: string }) | null>(null);
   const [ocupado, setOcupado] = useState(false);
+  const [falhou, setFalhou] = useState(false);
 
   const ler = useCallback(async () => {
     const r = await fetch("/api/categorias", { cache: "no-store" });
     const j = await r.json();
     if (r.ok) setLista(j.options);
-    else void aviso(j.error);
+    else { setFalhou(true); void aviso(j.error); }
   }, []);
   useEffect(() => void ler(), [ler]);
 
@@ -114,6 +116,7 @@ export default function CategoriasPainel({ onMudou, onAbrir }: { onMudou: () => 
           </tbody>
         </table>
       </div>
+      {!lista && !falhou && <Spinner />}
       {lista && <p className="mt-4 text-[13px] text-[#50575e]">{lista.length} categorias</p>}
     </div>
   );

@@ -82,7 +82,7 @@ export default function PartilhadoPage() {
 
   return (
     <div className="ec-page min-h-screen text-[#2c3338]">
-      <p className="mb-3 text-sm text-[#50575e]">{data?.address ? <>Arquivos partilhados por email: <strong>{data.address}</strong></> : 'Arquivos partilhados por email: o e-mail da redacção ainda não está ligado ao servidor'}</p>
+      {data?.address ? <p className="mb-3 text-sm text-[#50575e]">Arquivos partilhados por email: <strong>{data.address}</strong></p> : null}
 
       <ArquivoTabs
         active="partilhadas"

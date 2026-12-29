@@ -1,5 +1,6 @@
 "use client";
 
+import Spinner from "@/components/Spinner";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import AdminSelect from "@/components/gestao/noticias/AdminSelect";
 import type { Ficha } from "@/lib/contas";
@@ -143,6 +144,6 @@ export default function Perfil({ onSair }: { onSair?: () => void }) {
       .then(setConta)
       .catch(() => setErro("Não foi possível ler a conta"));
   }, []);
-  if (!conta) return <p role="status" className="estado">{erro || "A carregar…"}</p>;
+  if (!conta) return erro ? <p role="status" className="estado">{erro}</p> : <Spinner />;
   return <Formulario conta={conta} onSair={onSair} />;
 }

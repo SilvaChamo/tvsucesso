@@ -1,5 +1,6 @@
 "use client";
 
+import Spinner from "@/components/Spinner";
 import { Fragment, useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { botaoTopo, cabeca, celula, coluna, linhaLista, rodapeLista, tabela } from "@/components/gestao/lista";
@@ -169,7 +170,7 @@ export default function Utilizadores() {
               <tbody>
                 {!vistos.length && (
                   <tr>
-                    <td colSpan={8} className="p-10 text-center text-gray-500">{lista ? "Nenhum utilizador encontrado" : "A carregar…"}</td>
+                    <td colSpan={8} className="p-10 text-center text-gray-500">{lista ? "Nenhum utilizador encontrado" : erro ? "" : <Spinner />}</td>
                   </tr>
                 )}
                 {vistos.map((u, i) => {

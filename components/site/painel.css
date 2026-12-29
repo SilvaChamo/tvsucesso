@@ -374,12 +374,12 @@ body:has(#mq-producao.on) .mq-dashwrap{overflow:hidden}
 .tvsg-fb-gallery #mq-producao .mq-side button .d-red-tab{display:none!important}
 /* Calendário em grelha: semana em caixas, domingo a vermelho e cada dia na sua casa */
 .tvsg-fb-gallery #mq-producao .d-cal .d-dias{gap:0;align-items:stretch;justify-items:stretch}
-.tvsg-fb-gallery #mq-producao .d-cal .d-dias em{margin:0 1px 2px;padding:5px 0;border:0;border-radius:0;background:#ececef;color:#4b5563;text-transform:uppercase}
+.tvsg-fb-gallery #mq-producao .d-cal .d-dias em{margin:0 1px 2px;padding:3px 0;font-size:clamp(11px,10.4px + .19vw,13px)!important;line-height:1.5;border:0;border-radius:0;background:#ececef;color:#4b5563;text-transform:uppercase}
 .tvsg-fb-gallery #mq-producao .d-cal .d-dias em:first-child{background:#c93c4b;color:#fff}
 .tvsg-fb-gallery #mq-producao .d-cal .d-dias>button{justify-self:stretch;width:auto;border-radius:0;border-style:solid;border-color:#e8e9ed;border-width:0 1px 1px 0;font-weight:500;color:#374151;opacity:1}
 .tvsg-fb-gallery #mq-producao .d-cal .d-dias>button:nth-child(7n+1){border-left-width:1px;color:#d63b4a}
 .tvsg-fb-gallery #mq-producao .d-cal .d-dias>button:nth-child(n+8):nth-child(-n+14){border-top-width:1px}
-.tvsg-fb-gallery #mq-producao .d-cal .d-dias>button.d-fora{cursor:default}
+.tvsg-fb-gallery #mq-producao .d-cal .d-dias>button.d-fora{cursor:default;color:#b0b6c2}
 .tvsg-fb-gallery #mq-producao .d-cal .d-dias>button.d-hoje{background:#1c2e5c!important;border-color:#1c2e5c;color:#fff}
 .tvsg-fb-gallery #mq-producao .d-cal .d-dias>button.d-hoje.d-marc{color:#fbbe28}
 /* o número ao meio do quadrado */
@@ -448,6 +448,9 @@ body:has(#mq-producao.on) .mq-dashwrap{overflow:hidden}
 .tvsg-fb-gallery #mq-producao.usub .d-usub span{display:none}}
 /* Em ecrãs baixos o menu passa por baixo do avatar */
 @media(min-width:901px){.tvsg-fb-gallery #mq-producao .d-me{z-index:3}.tvsg-fb-gallery #mq-producao.sub:not(.min) .mq-side{height:100%;clip-path:inset(calc(109.1*var(--u)) -100vw calc(max(calc(134*var(--u)),calc(88*var(--u) + 62px)) + 2px) -100vw)}.tvsg-fb-gallery #mq-producao.min.sub .mq-side{height:100%;clip-path:inset(calc(109.1*var(--u)) -100vw calc(94*var(--u) + 2px) -100vw)}}
+
+/* Agenda do dia: mais 1px na letra */
+.tvsg-fb-gallery #mq-producao .d-act>p,.tvsg-fb-gallery #mq-producao .d-act .d-marcar :is(input,button),.tvsg-fb-gallery #mq-producao .d-act .d-marcar input::placeholder,.tvsg-fb-gallery #mq-producao .d-act .d-evento :is(b,span,button){font-size:clamp(13px,12.57px + .134vw,14px)!important}
 
 /* Separadores parados: o negrito do escolhido faz-se sem alargar o botão */
 .tvsg-fb-gallery #mq-producao .d-abas button{transition:background-color .2s,color .2s!important}
