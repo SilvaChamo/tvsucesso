@@ -2034,8 +2034,12 @@ export default function arrancar() {
     s!.addEventListener("click", (e) => {
       const b = (e.target as any)!.closest("[data-sec]");
       if (!b) return;
+      // Carregar outra vez no menu pai recolhe o submenu; a vez seguinte abre-o
+      const pai = b.matches(".mq-side>button") ? (({ noticias: "sub", programas: "psub" }) as any)[b.dataset.sec] : null,
+        recolher = pai && sec == b.dataset.sec && s!.classList.contains(pai);
       open(b.dataset.sec);
       history.replaceState(null, "", "#producao/" + sec);
+      if (recolher) s!.classList.remove(pai);
     });
     q!.addEventListener("input", draw);
     sel!.addEventListener("change", draw);

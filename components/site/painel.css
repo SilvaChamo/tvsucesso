@@ -352,3 +352,20 @@ body:has(#mq-producao.on) .mq-dashwrap{overflow:hidden}
 #mq-producao dialog.d-escolher{box-sizing:border-box;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#0f1729}
 #mq-producao dialog.d-escolher iframe{display:block;width:100%;height:100%;border:0}
 .tvsg-fb-gallery #mq-producao .mq-table.d-justa table :is(th,td):nth-child(-n+2){width:1%;padding-right:24px}
+/* Ao abrir a barra lateral o texto já lá está: o conteúdo destapa os menus e o nome no topo é destapado ao mesmo ritmo */
+@keyframes mqDestapa{from{clip-path:inset(-4px 100% -4px 0)}to{clip-path:inset(-4px 0 -4px 0)}}
+@media(min-width:901px) and (prefers-reduced-motion:no-preference){.tvsg-fb-gallery #mq-producao:not(.min) .d-logo :is(b,small){animation:mqDestapa .35s cubic-bezier(.4,0,.2,1)}}
+/* Barra recolhida: o submenu fica na mesma vertical do menu pai e mais pequeno */
+@media(min-width:901px){.tvsg-fb-gallery #mq-producao.min .mq-side>.d-psub button{height:32px!important;padding:0 0 0 calc(14*var(--u) + 3px)!important}.tvsg-fb-gallery #mq-producao.min .mq-side>.d-psub button :is(svg,.d-ic){width:16px!important;height:16px!important}}
+/* Barra recolhida: submenu de Notícias, igual ao de Programas; os menus seguintes descem (7 itens de 33px) */
+@media(min-width:901px){.tvsg-fb-gallery #mq-producao.min.sub .d-nsub{display:block;position:absolute;left:calc(68*var(--u));top:calc(109.1*var(--u) + 82*var(--us));width:calc(60*var(--u))}.tvsg-fb-gallery #mq-producao.min.sub .mq-side>.d-nsub button{display:flex;align-items:center;width:100%;height:calc(26*var(--us))!important;margin:0 0 1px!important;padding:0 0 0 calc(14*var(--u) + 3px)!important}.tvsg-fb-gallery #mq-producao.min.sub .d-nsub svg{display:block;width:16px;height:16px}.tvsg-fb-gallery #mq-producao.min.sub .mq-side>.d-nsub button span{display:none!important}.tvsg-fb-gallery #mq-producao.min.sub .mq-side>button:nth-child(n+3){translate:0 calc(182*var(--us) + 16px)}}
+/* Ao abrir a barra, os títulos do menu entram com dissolve */
+@keyframes mqDissolve{from{opacity:0}}
+@media(min-width:901px) and (prefers-reduced-motion:no-preference){.tvsg-fb-gallery #mq-producao:not(.min) .mq-side button span:not(.d-ic){animation:mqDissolve .25s ease-in}}
+@media(min-width:901px){.tvsg-fb-gallery #mq-producao.min.sub .d-nsub::after{content:"";display:block;height:1px;margin:3px 0 0 calc(14*var(--u) - 3px);width:28px;background:rgba(255,255,255,.22)}}
+@media(max-width:900px){.tvsg-fb-gallery #mq-producao:not(.psub) .mq-side>.d-psub{display:none}}
+/* Submenus: fundo azul escuro ao passar e no item activo, só na barra recolhida (e no telemóvel), centrado no ícone */
+@media(min-width:901px){.tvsg-fb-gallery #mq-producao.min .mq-side>:is(.d-nsub,.d-psub) button:is(:hover,.on,.is-active){background:#0f1a3a!important}}
+@media(max-width:900px){.tvsg-fb-gallery #mq-producao .mq-side>:is(.d-nsub,.d-psub) button:is(:hover,.on,.is-active){background:#0f1a3a!important}}
+@media(min-width:901px){.tvsg-fb-gallery #mq-producao.min.min.min .mq-side>:is(.d-nsub,.d-psub) button{display:flex;align-items:center;justify-content:center;width:calc(26*var(--us))!important;height:calc(26*var(--us))!important;margin:0 0 1px calc(14*var(--u) + 11px - 13*var(--us))!important;padding:0!important}}
+@media(min-width:901px){.tvsg-fb-gallery #mq-producao.min.min.min .mq-side>:is(.d-nsub,.d-psub) button span:not(.d-ic){display:none!important}}
