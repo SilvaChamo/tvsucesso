@@ -27,7 +27,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { SkeletonMediaGrid } from '@/components/gestao/arquivo/Skeleton';
-import { prepareImage, prepareWebp, cropImage, drawWithLight, originalOf, type CropRect } from '@/lib/client-image';
+import { prepareImage, prepareWebp, cropImage, drawWithLight, type CropRect } from '@/lib/client-image';
 import CropDialog from '@/components/gestao/noticias/CropDialog';
 import ArquivoFolders, { type FolderInfo } from '@/components/gestao/arquivo/ArquivoFolders';
 import AdminSelect from '@/components/gestao/noticias/AdminSelect';
@@ -1007,17 +1007,17 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                           img.onload = () => {
                             clearCrop();
                             setEditLight(0);
+                            // Edita-se a foto como está guardada: abrir a original desfazia o tamanho e os outros ajustes anteriores
                             // As fotos do site antigo vêm pelo servidor, para o navegador as poder editar
-                            originalOf(/^https?:/.test(selectedFile.name) ? `/api/admin/media/replace?url=${encodeURIComponent(selectedFile.name)}` : img.src).then((source) => {
-                              const original = new Image();
-                              original.src = source;
-                              original.onload = () => {
-                                setEditSource(source);
-                                setEditWidth(original.width);
-                                setEditHeight(original.height);
-                                setIsEditingImage(true);
-                              };
-                            });
+                            const source = /^https?:/.test(selectedFile.name) ? `/api/admin/media/replace?url=${encodeURIComponent(selectedFile.name)}` : img.src;
+                            const atual = new Image();
+                            atual.src = source;
+                            atual.onload = () => {
+                              setEditSource(source);
+                              setEditWidth(atual.width);
+                              setEditHeight(atual.height);
+                              setIsEditingImage(true);
+                            };
                           };
                         }}
                         className="px-4 py-1.5 bg-[var(--cor-principal)] text-white text-sm rounded-[3px] hover:bg-[var(--cor-escura)]"
