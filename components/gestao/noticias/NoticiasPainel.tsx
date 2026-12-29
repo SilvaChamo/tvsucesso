@@ -1,5 +1,11 @@
 "use client";
 
+import { aviso } from "@/lib/popup";
+import CategoriasPainel from "@/components/gestao/noticias/CategoriasPainel";
+import NoticiasEmailPainel from "@/components/gestao/noticias/NoticiasEmailPainel";
+import ReparacaoPainel from "@/components/gestao/noticias/ReparacaoPainel";
+import EtiquetasPainel from "@/components/gestao/noticias/EtiquetasPainel";
+import { useVoltar } from '@/components/gestao/useVoltar';
 // Página de notícias igual à do painel dos jornais (painel único), sobre os dados da TV Sucesso
 import { Fragment, useEffect, useState } from "react";
 import { AlertTriangle, Archive, Plus, Recycle, Trash2, X } from "lucide-react";
@@ -18,7 +24,7 @@ import {
 } from "@/lib/noticias-gestao";
 import { cmsError } from "@/lib/cms";
 
-type Vista = "activas" | "arquivado" | "lixo";
+type Vista = "activas" | "categorias" | "etiquetas" | "email" | "reparar" | "arquivado" | "lixo";
 type Rapida = { slug: string; novoSlug: string; title: string; excerpt: string; estado: EstadoNoticia; categorias: string[]; data: string };
 
 const POR_PAGINA = [30, 50, 100, 200, 0];
@@ -46,13 +52,14 @@ function verificacoes(n: NoticiaGestao) {
   ];
 }
 
-export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial = "activas" }: { vistaInicial?: "activas" | "arquivado"; onAction: (m: string) => void; onIrNewsletter: () => void }) {
+export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction: (m: string) => void; onIrNewsletter: () => void }) {
   const [itens, setItens] = useState<NoticiaGestao[] | null>(null);
   const [erro, setErro] = useState("");
   /** `undefined` = lista; `null` = notícia nova. */
   const [aEditar, setAEditar] = useState<NoticiaGestao | null | undefined>(undefined);
-  const [vista, setVista] = useState<Vista>(vistaInicial);
+  const [vista, setVista] = useState<Vista>("activas");
   const [pesquisa, setPesquisa] = useState("");
+  const [categoria, setCategoria] = useState("");
   /** Notícias cuja foto não abre; `null` = sem esse filtro. */
   const [marcadas, setMarcadas] = useState<string[]>([]);
   const [pagina, setPagina] = useState(1);
@@ -82,17 +89,54 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
       .catch(() => {});
     const guardado = localStorage.getItem(POR_PAGINA_KEY);
     if (guardado !== null && POR_PAGINA.includes(Number(guardado))) setPorPagina(Number(guardado));
+    // O painel mantém esta página carregada: ao voltar a ela, relê a lista sem a esconder
+    window.addEventListener("mq-mostrar", carregar);
+    return () => window.removeEventListener("mq-mostrar", carregar);
   }, []);
 
+  // A lista de categorias é a guardada em «Categorias»; sem resposta, fica a de origem
+  const [base, setBase] = useState<string[]>(CATEGORIAS_BASE);
+  const lerCategorias = () =>
+    void fetch("/api/categorias", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => j && setBase(j.options.map((c: { name: string }) => c.name)))
+      .catch(() => {});
+  useEffect(lerCategorias, []);
+
+  useVoltar(aEditar === undefined && vista !== "activas" ? "Notícias" : null, () => setVista("activas"));
+  // Submenu «Notícias» do painel
+  useEffect(() => {
+    const ir = () => {
+      const moldura = window.frameElement;
+      const pedido = moldura?.getAttribute("data-sub");
+      if (!pedido) return;
+      moldura?.removeAttribute("data-sub");
+      setAEditar(pedido === "nova" ? null : undefined);
+      setCategoria("");
+      setVista(pedido === "categorias" || pedido === "etiquetas" || pedido === "email" || pedido === "reparar" ? pedido : "activas");
+      if (pedido === "sincronizar") {
+        void fetch("/api/noticias/sincronizar", { method: "POST" })
+          .then((r) => r.json())
+          .then((r) => {
+            if (r.novas) void carregar();
+            void aviso(r.error ?? (r.novas ? `${r.novas} notícia(s) trazida(s) do site` : "Não há notícias novas no site"));
+          })
+          .catch(() => void aviso("O site da TV Sucesso não respondeu"));
+      }
+    };
+    ir();
+    window.addEventListener("mq-sub", ir);
+    return () => window.removeEventListener("mq-sub", ir);
+  }, []);
   const botaoNova = <button id="btn-criar-noticia" type="button" hidden onClick={() => setAEditar(null)} />;
 
   const todas = itens ?? [];
-  const categorias = Array.from(new Set([...CATEGORIAS_BASE, ...todas.flatMap((n) => n.categorias ?? [])]));
+  const categorias = Array.from(new Set([...base, ...todas.flatMap((n) => n.categorias ?? [])]));
   const filtradas = todas.filter((n) => {
     const estado = estadoDe(n);
     if (vista === "activas" ? estado === "arquivado" || estado === "lixo" : estado !== vista) return false;
     if (pesquisa && !n.title.toLowerCase().includes(pesquisa.trim().toLowerCase())) return false;
-    return true;
+    return !categoria || Boolean(n.categorias?.includes(categoria));
   });
   const tamanho = porPagina || Math.max(filtradas.length, 1);
   const paginas = Math.max(1, Math.ceil(filtradas.length / tamanho));
@@ -234,6 +278,23 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
     setNovaCat("");
   };
 
+  if (vista === "reparar" && aEditar === undefined) return <ReparacaoPainel onMudou={() => void carregar()} />;
+
+  if (vista === "email" && aEditar === undefined) {
+    // Abre no editor a notícia criada pelo e-mail (ainda que esteja pendente e fora da lista)
+    const abrir = (slug: string) =>
+      void listarNoticiasPainel()
+        .then((l) => { const n = l.find((x) => x.slug === slug); if (n) setAEditar(n); else void aviso("Essa notícia já não existe"); })
+        .catch(() => void aviso("Não foi possível abrir a notícia"));
+    return <NoticiasEmailPainel onAbrir={abrir} onMudou={() => void carregar()} />;
+  }
+
+  if (vista === "etiquetas" && aEditar === undefined) return <EtiquetasPainel />;
+
+  if (vista === "categorias" && aEditar === undefined) {
+    return <CategoriasPainel onAbrir={(nome) => { setCategoria(nome); setPagina(1); setVista("activas"); }} onMudou={() => { lerCategorias(); void carregar(); }} />;
+  }
+
   if (aEditar !== undefined) {
     return (
       <>
@@ -241,7 +302,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
         <NoticiaForm
           key={aEditar?.slug ?? "nova"}
           noticia={aEditar}
-          categoriasUsadas={(itens ?? []).flatMap((n) => n.categorias ?? [])}
+          categoriasUsadas={categorias}
           onAction={onAction}
           onSair={() => {
             setAEditar(undefined);
@@ -262,6 +323,12 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
             <Plus className="h-4 w-4" />
             Adicionar nova
           </button>
+          {categoria && (
+            <button type="button" title="Mostrar todas as categorias" onClick={() => setCategoria("")} className={`${botaoTopo} whitespace-nowrap border border-[#ccd0d4] bg-white text-[#1d2327]`}>
+              {categoria}
+              <X className="h-4 w-4" />
+            </button>
+          )}
         </div>
         <div className="flex items-center gap-2 md:min-w-0 md:flex-1 md:justify-end">
           <input
@@ -614,7 +681,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
 
       {seo && (
         <div className="fixed inset-0 bg-navy-900/50 z-[300] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Detalhes de SEO" onClick={() => setSeo(null)}>
-          <div className="w-full max-w-md bg-white border border-navy-100 p-[15px]" onClick={(e) => e.stopPropagation()}>
+          <div className="popup-escuro w-full max-w-md bg-white border border-navy-100 p-5" onClick={(e) => e.stopPropagation()}>
             <h3 className="text-[16px] font-semibold text-[#1d2327]">SEO desta notícia</h3>
             <p className="mt-1 line-clamp-2 text-[13px] text-[#50575e]">{seo.title}</p>
             <ul className="mt-4 divide-y divide-[#e2e4e7] text-[13px]">
@@ -648,7 +715,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
 
       {sched && (
         <div className="fixed inset-0 bg-navy-900/50 z-[10000] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Agendar na newsletter" onClick={() => setSched(null)}>
-          <div className="w-full max-w-md border border-[#ccd0d4] bg-white" onClick={(e) => e.stopPropagation()}>
+          <div className="popup-escuro w-full max-w-md border border-[#ccd0d4] bg-white" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-start justify-between gap-3 border-b border-[#ccd0d4] bg-[#f6f7f7] px-4 py-3">
               <div className="min-w-0">
                 <div className="text-[13px] text-[#1d2327]">Agendar na newsletter</div>
@@ -690,7 +757,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
 
       {ask && (
         <div className="fixed inset-0 bg-navy-900/50 z-[10000] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Confirmar">
-          <div className="w-full max-w-sm bg-white border border-navy-100 p-[15px]">
+          <div className="popup-escuro w-full max-w-sm bg-white border border-navy-100 p-5">
             <p className="text-center text-sm text-[#3c434a]">{ask.text}</p>
             <div className="mt-[18px] flex justify-center gap-2">
               <button type="button" onClick={() => { ask.done(false); setAsk(null); }} className="rounded-[3px] border border-[#ccd0d4] bg-white px-4 py-1.5 text-sm font-semibold text-[#50575e] hover:bg-[#f6f7f7]">Cancelar</button>
@@ -702,7 +769,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, vistaInicial 
 
       {aApagar && (
         <div className="fixed inset-0 bg-navy-900/50 z-[300] flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Confirmar">
-          <div className="w-full max-w-sm bg-white border border-navy-100 p-[15px] text-center">
+          <div className="popup-escuro w-full max-w-sm bg-white border border-navy-100 p-5 text-center">
             <p className="text-sm text-[#3c434a]">
               Apagar de vez {aApagar.length === 1 ? "esta notícia" : `estas ${aApagar.length} notícias`}? Não é possível recuperar
             </p>

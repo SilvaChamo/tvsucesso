@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import NoticiasPainel from "@/components/gestao/noticias/NoticiasPainel";
+import Entrada from "@/components/gestao/Entrada";
 import RedesSociais from "@/components/gestao/noticias/RedesSociais";
 
 /** As páginas copiadas da ESJ, abertas dentro da área branca do painel */
-export default function Embutido({ pagina }: { pagina: "noticias" | "arquivo" | "redes" }) {
+export default function Embutido({ pagina }: { pagina: "noticias" | "redes" }) {
   const [aviso, setAviso] = useState("");
   const avisar = (m: string) => {
     setAviso(m);
@@ -18,13 +19,13 @@ export default function Embutido({ pagina }: { pagina: "noticias" | "arquivo" | 
           {aviso}
         </p>
       )}
-      <div className="ec-admin">
+      <Entrada>
         {pagina === "redes" ? (
           <RedesSociais />
         ) : (
-          <NoticiasPainel onAction={avisar} onIrNewsletter={() => avisar("Os horários de envio criam-se na secção Newsletter, que não faz parte deste painel")} vistaInicial={pagina === "arquivo" ? "arquivado" : "activas"} />
+          <NoticiasPainel onAction={avisar} onIrNewsletter={() => avisar("Os horários de envio criam-se na secção Newsletter, que não faz parte deste painel")} />
         )}
-      </div>
+      </Entrada>
     </main>
   );
 }

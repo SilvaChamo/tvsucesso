@@ -1,5 +1,6 @@
 "use client";
 
+import { useVoltar } from "@/components/gestao/useVoltar";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import dynamic from "next/dynamic";
 import { ArrowDown, ArrowUp, Calendar, ChevronUp, Crop, Eye, Key, RefreshCw, RotateCcw, Sun, Trash2 } from "lucide-react";
@@ -11,7 +12,7 @@ import CropDialog from "./CropDialog";
 import NewsPreview from "./NewsPreview";
 import { cropImage, type CropRect } from "@/lib/client-image";
 import { paraHtmlEditor } from "@/lib/html-noticia";
-import { CATEGORIAS_BASE, gravarNoticia, type EstadoNoticia, type NoticiaGestao } from "@/lib/noticias-gestao";
+import { gravarNoticia, type EstadoNoticia, type NoticiaGestao } from "@/lib/noticias-gestao";
 import { cmsError } from "@/lib/cms";
 
 // O editor de texto é pesado e só corre no navegador
@@ -103,32 +104,7 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
   const aEnviar = useRef<Promise<string> | null>(null);
   const tituloRef = useRef<HTMLTextAreaElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  // Subpágina do painel: o programa do canto dá lugar a «Voltar a Notícias»
-  const sairRef = useRef(onSair);
-  sairRef.current = onSair;
-  useEffect(() => {
-    const canto = window.frameElement?.closest("#mq-producao")?.querySelector(".d-ar");
-    if (!canto) return;
-    const voltar = canto.ownerDocument.createElement("button");
-    voltar.type = "button";
-    voltar.className = "d-voltar";
-    voltar.textContent = "← Voltar a Notícias";
-    voltar.onclick = () => sairRef.current();
-    // Ou o programa ou o botão: nunca os dois
-    const programa = [...canto.children] as HTMLElement[];
-    programa.forEach((e) => (e.style.display = "none"));
-    canto.append(voltar);
-    const tirar = () => {
-      voltar.remove();
-      programa.forEach((e) => (e.style.display = ""));
-    };
-    // Mudar de secção remove a moldura sem desmontar o React
-    window.addEventListener("pagehide", tirar);
-    return () => {
-      window.removeEventListener("pagehide", tirar);
-      tirar();
-    };
-  }, []);
+  useVoltar("Notícias", onSair);
   // Dentro do painel o título vai para o topo dele; aberto sozinho, fica aqui
   const [noTopo, setNoTopo] = useState(false);
   const tituloPagina = noticia ? "Editar artigo" : "Adicionar artigo";
@@ -136,9 +112,13 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
     const topo = window.frameElement?.closest("#mq-producao")?.querySelector(".d-title span");
     if (!topo) return;
     const antes = topo.textContent;
-    topo.textContent = tituloPagina;
+    const por = () => (topo.textContent = tituloPagina);
+    por();
     setNoTopo(true);
+    // Ao voltar à secção o painel repõe o título dele: volta a pôr-se o do editor
+    window.addEventListener("mq-mostrar", por);
     return () => {
+      window.removeEventListener("mq-mostrar", por);
       topo.textContent = antes;
     };
   }, [tituloPagina]);
@@ -250,7 +230,7 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
     <Cabecalho titulo={nome} aberto={!fechados[chave]} alternar={() => setFechados((f) => ({ ...f, [chave]: !f[chave] }))} subir={mover(chave, -1)} descer={mover(chave, 1)} />
   );
 
-  const todasCategorias = Array.from(new Set([...CATEGORIAS_BASE, ...categoriasUsadas, ...categorias]));
+  const todasCategorias = Array.from(new Set([...categoriasUsadas, ...categorias]));
   const marcarCategoria = (c: string) => setCategorias((l) => (l.includes(c) ? l.filter((x) => x !== c) : [...l, c]));
   const juntarCategoria = () => {
     const nome = (novaCategoria ?? "").trim().replace(/\s+/g, " ").slice(0, 40);

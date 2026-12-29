@@ -45,7 +45,7 @@ export default async function NoticiaPage({ params }: { params: { slug: string }
       <article className="mx-auto max-w-7xl px-4 py-6 md:py-8">
         <div className="grid lg:grid-cols-[1fr_320px] gap-5 items-stretch">
           <div className="min-w-0 bg-white border border-navy-100 p-6 md:p-8">
-            <h1 className="font-serif text-3xl md:text-4xl font-bold text-navy-900 leading-tight">
+            <h1 className="titulo-seccao font-serif font-bold uppercase text-navy-900">
               {item.title}
             </h1>
             <div className="mt-3 flex items-center gap-2 text-sm text-navy-900/55">
@@ -70,7 +70,7 @@ export default async function NoticiaPage({ params }: { params: { slug: string }
 
           {maisLidas.length > 0 && (
             <aside className="lg:sticky lg:top-24 bg-white border border-navy-100 p-6">
-              <h2 className="font-serif text-lg font-bold text-navy-900 mb-4">
+              <h2 className="titulo-seccao font-serif font-bold text-navy-900 mb-4">
                 Notícias mais lidas
               </h2>
               <div className="space-y-4">
@@ -92,7 +92,7 @@ export default async function NoticiaPage({ params }: { params: { slug: string }
                     </div>
                     <div className="min-w-0">
                       <p className="text-[10px] font-bold tracking-widest text-sky">{n.date}</p>
-                      <p className="mt-0.5 text-[11px] font-semibold text-navy-900 leading-snug line-clamp-2 group-hover:text-crimson transition-colors">
+                      <p className="mt-0.5 text-[11px] font-semibold uppercase text-navy-900 leading-snug line-clamp-2 group-hover:text-crimson transition-colors">
                         {n.title}
                       </p>
                       <p className="mt-0.5 text-[10px] text-navy-900/45">
@@ -136,7 +136,7 @@ export default async function NoticiaPage({ params }: { params: { slug: string }
                   </div>
                   <div className="p-5 flex-1 flex flex-col">
                     <p className="text-[10px] font-bold tracking-widest text-sky">{n.date}</p>
-                    <h3 className="mt-2 font-serif font-bold text-base text-navy-900 leading-normal group-hover:text-crimson transition-colors">
+                    <h3 className="titulo-noticia mt-2 font-serif font-bold text-navy-900 leading-normal group-hover:text-crimson transition-colors">
                       {n.title}
                     </h3>
                   </div>

@@ -176,7 +176,8 @@ export default function RedesSociais() {
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  useEffect(() => { load(true); }, [load]);
+  // Primeiro os cartões; a verificação das ligações, que é demorada, vem depois
+  useEffect(() => { load(false).then(() => load(true)); }, [load]);
 
   // Guia de activação: aberto por defeito enquanto a rede não está ligada; depois, o que o utilizador escolher.
   const [guias, setGuias] = useState<Record<string, boolean>>({});
@@ -282,11 +283,7 @@ export default function RedesSociais() {
 
   return (
     <div className="ec-admin text-[#2c3338]">
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-[#1d2327]">Redes sociais</h1>
-          <p className="mt-1 max-w-xl text-[13px] text-[#50575e]">Ligue as redes sociais {DO_JORNAL} com o sistema de partilha de publicações</p>
-        </div>
+      <div className="mb-4 flex justify-end">
         <button onClick={() => load(true)} disabled={checking} className="flex h-9 items-center gap-1.5 border border-[var(--cor-principal)] px-4 text-[13px] font-medium text-[var(--cor-principal)] hover:bg-[#f6f7f7] disabled:opacity-50">
           <RefreshCw className={`h-4 w-4 ${checking ? 'animate-spin' : ''}`} /> Verificar ligação
         </button>
@@ -296,7 +293,7 @@ export default function RedesSociais() {
         <div className={`mb-4 border px-4 py-2 text-[13px] ${msg.tipo === 'ok' ? 'border-green-200 bg-green-50 text-green-800' : 'border-red-200 bg-red-50 text-red-700'}`}>{msg.texto}</div>
       )}
 
-      <div className="divide-y divide-[#ccd0d4] border border-[#ccd0d4] bg-white">
+      <div className="divide-y divide-[#ccd0d4] cartao-redes overflow-hidden border border-[#ccd0d4] bg-white">
         {CARTOES.map((c) => {
           const on = ligado(c);
           return (
@@ -321,7 +318,7 @@ export default function RedesSociais() {
                     </div>
                   ))}
                   {c.guia && (
-                    <div className="border border-[#ccd0d4] bg-[#f6f7f7] text-[13px] leading-6 text-[#2c3338]">
+                    <div className="cartao border border-[#ccd0d4] bg-[#f6f7f7] text-[13px] leading-6 text-[#2c3338]">
                       <button type="button" aria-expanded={guiaAberto(c)} onClick={() => setGuias({ ...guias, [c.id]: !guiaAberto(c) })} className="flex w-full items-center justify-between gap-2 p-3 text-left font-medium text-[#1d2327]">
                         {c.guia.titulo}
                         <ChevronDown className={`h-4 w-4 shrink-0 transition-transform duration-300 motion-reduce:transition-none ${guiaAberto(c) ? 'rotate-180' : ''}`} />
@@ -397,7 +394,7 @@ export default function RedesSociais() {
         })}
       </div>
       {/* Redes acrescentadas à mão: aparecem no cabeçalho do site junto com as outras */}
-      <div className="mt-4 border border-[#ccd0d4] bg-white p-4">
+      <div className="cartao mt-4 border border-[#ccd0d4] bg-white p-4">
         <p className="text-[14px] font-semibold text-[#1d2327]">Outras redes</p>
         <p className="mt-0.5 text-[13px] leading-5 text-[#50575e]">Acrescente qualquer outra rede ou página que {O_JORNAL} use (Telegram, Pinterest, Threads…). Aparece no cabeçalho do site com a inicial do nome</p>
         <div className="mt-3 space-y-2">

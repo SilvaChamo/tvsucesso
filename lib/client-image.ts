@@ -104,3 +104,15 @@ export function drawWithLight(ctx: CanvasRenderingContext2D, draw: () => void, l
   }
   ctx.restore();
 }
+
+// Antes de se substituir uma foto, a original fica guardada em _originais/
+const MARK = `/tvsucesso-media/`;
+const ORIGINALS = `${MARK}_originais/`;
+
+export async function originalOf(url: string): Promise<string> {
+  const clean = url.split('?')[0];
+  if (!clean.includes(MARK) || clean.includes(ORIGINALS)) return url;
+  const copy = clean.replace(MARK, ORIGINALS);
+  const res = await fetch(`${copy}?v=${Date.now()}`, { method: 'HEAD' }).catch(() => null);
+  return res?.ok ? copy : url;
+}

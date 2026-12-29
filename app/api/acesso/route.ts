@@ -20,8 +20,8 @@ export async function POST(req: NextRequest) {
     if (data.users.some((u) => u.app_metadata?.tv_role === "administrador")) return recusar("O painel já tem acesso criado: use «Entrar»");
     if (data.users.length < 1000) break;
   }
-  // Conta nova: nunca se dá o papel a uma conta que já existe noutro site
+  // Sempre conta nova: nunca se dá o papel a uma conta que já exista no login da TV Sucesso
   const { error } = await admin.auth.admin.createUser({ email, password, email_confirm: true, app_metadata: { tv_role: "administrador", sites: ["tvsucesso"] } });
-  if (error) return recusar(/already|registered/i.test(error.message) ? "Esse email já tem conta noutro site: use outro" : error.message, 400);
+  if (error) return recusar(/already|registered/i.test(error.message) ? "Esse email já tem conta: use outro" : error.message, 400);
   return NextResponse.json({ ok: true });
 }

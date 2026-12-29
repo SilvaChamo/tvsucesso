@@ -1,10 +1,16 @@
 "use client";
 
 import Image, { type ImageProps } from "next/image";
+import Spinner from "@/components/Spinner";
 import { IframeHTMLAttributes, ImgHTMLAttributes, useEffect, useState } from "react";
 
 export function CarregandoTexto({ texto }: { texto: string }) {
-  return <p className="px-6 py-6 md:py-8 text-center text-sm text-navy-900/60">{texto}</p>;
+  return (
+    <div className="px-6 py-6 md:py-8 text-center text-sm text-navy-900/60">
+      <Spinner />
+      {texto && <p className="mt-3">{texto}</p>}
+    </div>
+  );
 }
 
 export default function Carregando({ texto }: { texto: string }) {

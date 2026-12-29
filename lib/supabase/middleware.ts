@@ -32,7 +32,7 @@ export async function updateSession(request: NextRequest) {
   } catch {
     user = null;
   }
-  // Conta criada noutro site: aqui não abre nada. «local» só tira a sessão deste navegador
+  // Conta sem papel da TV Sucesso: aqui não abre nada. «local» só tira a sessão deste navegador
   if (user && !eContaDaEsj(user)) {
     await supabase.auth.signOut({ scope: "local" }).catch(() => {});
     user = null;

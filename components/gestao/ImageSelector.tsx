@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Check, FileText, ImageIcon, Upload, X } from "lucide-react";
-import { cmsError, listMediaBiblioteca, listMediaDocumentos, listMediaGaleria, listMediaPasta, uploadMedia, type MediaFile } from "@/lib/cms";
+import { cmsError, listMediaBiblioteca, listMediaDocumentos, listMediaPasta, uploadMedia, type MediaFile } from "@/lib/cms";
+import { createBrowserSupabase } from "@/lib/supabase/browser";
 
 function eImagemNome(nome: string, mime?: string | null) {
   if (mime?.startsWith("image/")) return true;
@@ -18,11 +19,26 @@ function eDocumentoNome(nome: string, mime?: string | null) {
   return true;
 }
 
+async function pedir<T>(url: string): Promise<T> {
+  const r = await fetch(url, { cache: "no-store" });
+  const j = await r.json();
+  if (!r.ok) throw new Error(j.error || "Não foi possível ler as fotos");
+  return j;
+}
+
+async function fotos(consulta: string): Promise<MediaFile[]> {
+  const { files } = await pedir<{ files: { name: string }[] }>(`/api/admin/media/list${consulta}`);
+  const balde = createBrowserSupabase().storage.from("tvsucesso-media");
+  return files
+    .filter((f) => eImagemNome(f.name))
+    .map((f) => ({ name: f.name, url: /^https?:/.test(f.name) ? f.name : balde.getPublicUrl(f.name).data.publicUrl, size: null, mimeType: null, createdAt: null }));
+}
+
 interface ImageSelectorProps {
   onSelect?: (url: string) => void;
   onSelectMany?: (urls: string[]) => void;
   onClose: () => void;
-  initialTab?: "upload" | "galeria";
+  initialTab?: "upload" | "galeria" | "arquivo";
   titulo?: string;
   accept?: string;
   pasta?: string;
@@ -39,7 +55,7 @@ export default function ImageSelector({
   pasta = "galeria",
   multiple = false,
 }: ImageSelectorProps) {
-  const [tab, setTab] = useState<"upload" | "galeria">(initialTab);
+  const [tab, setTab] = useState<"upload" | "galeria" | "arquivo">(initialTab);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
   const [escolhidas, setEscolhidas] = useState<string[]>([]);
@@ -48,6 +64,9 @@ export default function ImageSelector({
   const soImagens = accept === "image/*" || accept.startsWith("image/");
   const [files, setFiles] = useState<MediaFile[]>([]);
   const [loadingGaleria, setLoadingGaleria] = useState(false);
+
+  const [pastas, setPastas] = useState<{ slug: string; nome: string; count: number }[]>([]);
+  const [aberta, setAberta] = useState("");
 
   const rotuloBiblioteca =
     pasta === "biblioteca"
@@ -63,13 +82,20 @@ export default function ImageSelector({
   }, []);
 
   useEffect(() => {
-    if (tab !== "galeria") return;
+    if (tab === "upload") return;
+    if (tab === "arquivo" && !aberta) {
+      setFiles([]);
+      void pedir<{ folders: typeof pastas }>("/api/admin/arquivo")
+        .then((r) => setPastas(r.folders))
+        .catch((err) => setError(cmsError(err)));
+      return;
+    }
     setLoadingGaleria(true);
     setError("");
     const carregar = async () => {
-      if (soImagens || pasta === "galeria") {
-        return (await listMediaGaleria()).filter((f) => eImagemNome(f.name, f.mimeType));
-      }
+      // Galeria (com todas as fotos das notícias) ou uma pasta do Arquivo, como no menu do painel
+      if (tab === "arquivo") return fotos(`?source=arquivo&pasta=${aberta}`);
+      if (soImagens || pasta === "galeria") return fotos("");
       if (pasta === "biblioteca") {
         return (await listMediaBiblioteca()).filter((f) => eDocumentoNome(f.name, f.mimeType));
       }
@@ -85,7 +111,7 @@ export default function ImageSelector({
       .then(setFiles)
       .catch((err) => setError(cmsError(err)))
       .finally(() => setLoadingGaleria(false));
-  }, [tab, pasta, soImagens]);
+  }, [tab, aberta, pasta, soImagens]);
 
   // Enquanto carrega: não fechar com Escape
   useEffect(() => {
@@ -149,7 +175,7 @@ export default function ImageSelector({
   if (!mounted) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[9999] bg-white flex flex-col">
+    <div className="popup-escuro cheio fixed inset-0 z-[9999] flex flex-col">
       <div className="flex items-center justify-between p-4 border-b border-[#ccd0d4] bg-white shrink-0">
         <h2 className="text-[18px] font-semibold text-[#1d2327]">{titulo}</h2>
         <button
@@ -184,6 +210,18 @@ export default function ImageSelector({
         >
           {rotuloBiblioteca}
         </button>
+        {soImagens && (
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => { setTab("arquivo"); setAberta(""); }}
+            className={`esj-tab px-6 py-3 text-[13px] font-medium transition-all disabled:opacity-50 ${
+              tab === "arquivo" ? "esj-tab-activo text-[#2271b1]" : "text-[#50575e] hover:text-[#2271b1]"
+            }`}
+          >
+            Arquivo
+          </button>
+        )}
       </div>
 
       <div className="flex-1 overflow-y-auto flex flex-col bg-[#f0f0f1]">
@@ -232,7 +270,17 @@ export default function ImageSelector({
           </div>
         ) : (
           <div className="flex-1 p-4">
-            {loadingGaleria ? (
+            {tab === "arquivo" && (
+              <div className="flex flex-wrap gap-2 mb-4">
+                {pastas.map((p) => (
+                  <button key={p.slug} type="button" onClick={() => setAberta(p.slug)} aria-pressed={aberta === p.slug} className={`h-9 px-4 text-[13px] border rounded-md ${aberta === p.slug ? "border-[#e5a93c]" : "border-[#ccd0d4]"}`}>
+                    {p.nome} ({p.count})
+                  </button>
+                ))}
+                {pastas.length === 0 && <p className="text-sm">O Arquivo ainda não tem pastas</p>}
+              </div>
+            )}
+            {tab === "arquivo" && !aberta ? null : loadingGaleria ? (
               <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
                 {Array.from({ length: 12 }).map((_, i) => (
                   <div key={i} className="aspect-square bg-gray-200 animate-pulse" />

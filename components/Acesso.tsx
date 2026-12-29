@@ -98,7 +98,8 @@ export default function Acesso({ criar, nova }: { criar?: boolean; nova?: boolea
     else localStorage.removeItem(LEMBRADO);
     const next = new URLSearchParams(location.search).get("next");
     // Aberto dentro do painel, fica na moldura; directamente, abre o painel
-    location.href = window.top !== window ? (next?.startsWith("/gestao/") ? next : "/gestao/noticias") : "/maquete-mocambique-em-concerto.html#producao/noticias";
+    localStorage.setItem("mqSessao", "1");
+    location.href = window.top !== window ? (next?.startsWith("/gestao/") ? next : "/gestao/noticias") : "/#producao/noticias";
   };
 
   const titulo = { entrar: "Entrar", criar: "Criar acesso", recuperar: "Recuperar senha", nova: "Nova senha" }[modo];

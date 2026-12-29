@@ -21,7 +21,7 @@ function emailsSuperAdmin(): string[] {
  */
 export function eSuperAdmin(user: User | null | undefined): boolean {
   if (!user) return false;
-  // «tv_role» e não «role»: as contas são partilhadas com outros sites.
+  // «tv_role» e não «role»: nome do tempo do login partilhado; a TV Sucesso já tem login próprio (tvsucesso-login).
   if (user.app_metadata?.tv_role === "administrador") return true;
   const email = (user.email || "").trim().toLowerCase();
   return Boolean(email && user.email_confirmed_at && emailsSuperAdmin().includes(email));

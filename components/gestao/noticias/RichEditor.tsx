@@ -1,5 +1,6 @@
 'use client';
 
+import { aviso, popup } from '@/lib/popup';
 import './editor.css';
 
 import { useEffect, useRef, useState } from 'react';
@@ -611,15 +612,15 @@ export default function RichEditor({ value, onChange, newsTitle = '' }: { value:
       if (node?.type.name !== 'figure' || node.attrs.src !== target.src) return; // entretanto a foto mudou de sítio ou foi apagada
       editor.view.dispatch(editor.state.tr.setNodeMarkup(target.pos, undefined, { ...node.attrs, src: url, orig }));
     } catch (err) {
-      alert((err as Error).message || 'Não foi possível recortar a foto.');
+      aviso((err as Error).message || 'Não foi possível recortar a foto.');
     }
   };
 
   if (!editor) return <div className="min-h-[400px] bg-white" />;
 
-  const setLink = () => {
+  const setLink = async () => {
     const previous = editor.getAttributes('link').href as string | undefined;
-    const url = window.prompt('Endereço da ligação (deixe vazio para remover):', previous || 'https://');
+    const url = await popup('Endereço da ligação (deixe vazio para remover)', previous || 'https://');
     if (url === null) return;
     if (url.trim() === '' || url.trim() === 'https://') editor.chain().focus().extendMarkRange('link').unsetLink().run();
     else editor.chain().focus().extendMarkRange('link').setLink({ href: url.trim() }).run();
@@ -804,7 +805,7 @@ export default function RichEditor({ value, onChange, newsTitle = '' }: { value:
               else insertBlock(editor, { type: 'figure', attrs: { src: url, alt: '' } });
               sideRef.current = null;
             } catch {
-              alert('Não foi possível enviar a foto. Tente de novo.');
+              aviso('Não foi possível enviar a foto. Tente de novo.');
             }
           }}
         />

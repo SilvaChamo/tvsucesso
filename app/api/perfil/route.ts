@@ -16,13 +16,13 @@ export async function GET() {
   return NextResponse.json({ email: s.user.email, nome: s.user.user_metadata?.nome ?? "" });
 }
 
-/** Guarda o nome e, se vier, a senha nova da própria conta */
+/** Guarda o que vier: o nome ou a senha nova da própria conta */
 export async function POST(req: NextRequest) {
   const s = await sessao();
   if (!s) return NextResponse.json({ error: "Sem sessão" }, { status: 401 });
   const { nome, senha } = await req.json();
   if (senha && String(senha).length < 8) return NextResponse.json({ error: "A senha precisa de 8 caracteres ou mais" }, { status: 400 });
-  const { error } = await s.supabase.auth.updateUser({ data: { nome: String(nome ?? "").trim().slice(0, 80) }, ...(senha ? { password: String(senha) } : {}) });
+  const { error } = await s.supabase.auth.updateUser({ ...(nome === undefined ? {} : { data: { nome: String(nome).trim().slice(0, 80) } }), ...(senha ? { password: String(senha) } : {}) });
   if (error) return NextResponse.json({ error: "Não foi possível guardar" }, { status: 400 });
   return NextResponse.json({ ok: true });
 }

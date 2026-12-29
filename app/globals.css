@@ -470,6 +470,10 @@ select:not(.appearance-none):not([multiple]) {
   border-radius: 0 !important;
 }
 
+/* Cartão das redes sociais: os cantos dos cartões do painel */
+.ec-admin .cartao-redes,
+.ec-admin :is(div, form).cartao { border-radius: 8px !important; }
+
 /* Editor de notícias: cantos arredondados (excepção aos cantos rectos) */
 .editor-noticia [class*="rounded"]:not([class*="rounded-full"]):not(.ProseMirror *),
 .editor-noticia :is(textarea, select, button, input:not([type="checkbox"]):not([type="radio"])):not([class*="rounded-full"]):not(.ProseMirror *),
@@ -871,4 +875,58 @@ body { font-family: Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif
 .editor-noticia .selector-estado.selector-estado { height: clamp(28px, 26px + 0.4vw, 32px) !important; min-height: 0 !important; }
 .editor-noticia button.selector-estado.selector-estado.selector-estado.selector-estado.selector-estado.selector-estado { border-radius: 6px !important; }
 /* Lista de notícias: cantos como nos outros painéis de notícias */
-.ec-admin.lista-noticias.lista-noticias :is(button, select, input:not([type="checkbox"]):not([type="radio"]), .overflow-x-auto):not(.d-nada) { border-radius: 6px !important; }
+.ec-admin.lista-noticias.lista-noticias :is(button, select, input:not([type="checkbox"]):not([type="radio"])):not(.d-nada) { border-radius: 6px !important; }
+.ec-admin.lista-noticias.lista-noticias .overflow-x-auto:not(.d-nada) { border-radius: 8px !important; }
+
+/* Itens das secções do painel: entram como nos outros menus */
+@keyframes itemEntra { from { opacity: 0; transform: translateY(14px); } }
+@media (prefers-reduced-motion: no-preference) {
+  .ec-admin.entra :is(tbody tr, .cartao-redes > *, .ec-page .grid > *) { animation: itemEntra .45s ease-out backwards; }
+  .ec-admin.entra :is(tbody tr, .cartao-redes > *, .ec-page .grid > *):nth-child(2) { animation-delay: .05s; }
+  .ec-admin.entra :is(tbody tr, .cartao-redes > *, .ec-page .grid > *):nth-child(3) { animation-delay: .1s; }
+  .ec-admin.entra :is(tbody tr, .cartao-redes > *, .ec-page .grid > *):nth-child(4) { animation-delay: .15s; }
+  .ec-admin.entra :is(tbody tr, .cartao-redes > *, .ec-page .grid > *):nth-child(n+5) { animation-delay: .2s; }
+}
+
+/* Popups com formulário: um só modelo, o escuro dos formulários do site */
+.popup-escuro { background: #0f1729 !important; color: #e2e8f0; border: 1px solid rgba(148, 163, 184, .35) !important; border-top: 2px solid #e5a93c !important; border-radius: 8px !important; overflow: hidden; }
+.popup-escuro :is(div, p, span, label, strong, h3, ul, li) { color: inherit; border-color: rgba(148, 163, 184, .22) !important; }
+.popup-escuro :is(h3, p, span, label, li, strong, div):not([class*="rounded-full"], [class*="text-red"], [class*="text-green"]) { color: #e2e8f0 !important; }
+.popup-escuro div[class*="bg-["] { background: #060a14 !important; }
+.popup-escuro :is(label, div)[class*="hover:bg"]:hover { background: #172036 !important; }
+.popup-escuro :is(input:not([type="checkbox"]), select, textarea) { background-color: #0b111e !important; color: #fff !important; border: 1px solid rgba(148, 163, 184, .3) !important; border-radius: 5px !important; }
+.popup-escuro button:not([aria-label]) { border-radius: 6px !important; }
+.popup-escuro button[class*="cor-principal"] { background: #e5a93c !important; color: #1c2e5c !important; }
+.popup-escuro button[class*="bg-white"] { background: transparent !important; color: #cbd5e1 !important; border-color: rgba(148, 163, 184, .35) !important; }
+dialog.popup-escuro { width: min(420px, calc(100vw - 16px)); margin: auto; padding: 20px; }
+dialog.popup-escuro::backdrop { background: rgba(0, 0, 0, .5); }
+dialog.popup-escuro form { display: flex; flex-direction: column; gap: 14px; }
+dialog.popup-escuro h3 { font-size: clamp(14px, 13.2px + .25vw, 16px); font-weight: 700; text-align: center; }
+dialog.popup-escuro input { height: 36px; padding: 0 12px; font-size: 13px; }
+dialog.popup-escuro form > div { display: flex; flex-direction: row-reverse; justify-content: center; gap: 8px; }
+dialog.popup-escuro button { height: 36px; padding: 0 16px; font-size: 13px; font-weight: 700; border: 1px solid rgba(148, 163, 184, .35); color: #cbd5e1; }
+dialog.popup-escuro button[value="ok"] { background: #e5a93c; border-color: #e5a93c; color: #1c2e5c; }
+.popup-escuro.cheio { border: 0 !important; border-radius: 0 !important; }
+.popup-escuro.cheio :is(div, aside, section)[class*="bg-white"] { background: #0f1729 !important; }
+.popup-escuro.cheio button[class*="bg-white"] { background: transparent !important; }
+.popup-escuro [class*="text-red"] { color: #fca5a5 !important; }
+.popup-escuro [class*="text-green"] { color: #86efac !important; }
+.popup-escuro h2 { color: #e2e8f0 !important; }
+.popup-escuro .esj-tab { color: #a3b1c6 !important; }
+.popup-escuro .esj-tab-activo { color: #e5a93c !important; }
+
+/* Popups e listas que abrem (regras do ESJ): sombra, folga até ao campo, margem interior e cada opção numa só linha */
+.ec-admin [role="listbox"], .ec-admin [role="menu"] { margin-top: 6px !important; padding: 8px !important; border: 1px solid #ccd0d4 !important; border-radius: 8px !important; box-shadow: 0 10px 30px rgba(0, 0, 0, .16) !important; }
+.ec-admin [role="listbox"] button, .ec-admin [role="menu"] :is(button, a) { min-height: 36px; padding-inline: 15px !important; border-radius: 6px !important; white-space: nowrap; }
+.ec-admin [role="listbox"] button:hover, .ec-admin [role="menu"] :is(button, a):hover { background: #f0f1f3; }
+
+/* Cartões 8px, botões e campos 6px: excepção aos cantos rectos, nos painéis que usam .cantos */
+.ec-admin .cantos .cartao { border-radius: 8px !important; }
+.ec-admin .cantos :is(button:not([class*="rounded-full"]), input:not([type="checkbox"]):not([type="radio"]), textarea, a.botao) { border-radius: 6px !important; }
+
+/* Miniaturas, fotos e pastas em cartão: os 8px dos cartões (Galeria e Arquivo) */
+.ec-admin [class*="aspect-"], .ec-admin [class*="aspect-"] > img { border-radius: 8px !important; }
+
+/* Letras do site pelo layout principal: título de notícia ou vídeo 14px em maiúsculas; título de secção ou página como «Batidas» */
+.titulo-noticia { font-size: 14px !important; text-transform: uppercase; }
+.titulo-seccao { font-size: clamp(16px, 2.6vw, 22px) !important; line-height: 1.3 !important; }

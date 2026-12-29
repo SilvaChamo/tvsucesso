@@ -57,7 +57,7 @@ export default async function NoticiasPage({
               </div>
               <div className="p-3 flex-1 flex flex-col">
                 {item.categorias?.[0] && <p className="text-xs sm:text-[10px] font-bold text-sky uppercase tracking-wide">{item.categorias[0]}</p>}
-                <h2 className="mt-1 font-serif font-bold text-navy-900 text-sm leading-snug line-clamp-2 group-hover:text-crimson transition-colors">
+                <h2 className="titulo-noticia mt-1 font-serif font-bold text-navy-900 leading-snug line-clamp-2 group-hover:text-crimson transition-colors">
                   {item.title}
                 </h2>
                 <p className="mt-1 text-xs sm:text-[11px] leading-relaxed text-navy-900/65 line-clamp-2">{item.excerpt?.replace(/\.\s*$/, "")}</p>

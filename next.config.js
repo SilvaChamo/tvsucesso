@@ -15,6 +15,13 @@ const nextConfig = {
       "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzg3OTAxMDgzLCJleHAiOjIxMDMyNjEwODN9.Tb-G_3LeHG0a7c9oY7gMcF_CeEgTH4fQTrtHMEtXitQ",
   },
   // Imagens guardadas 7 dias no navegador; sem "immutable" porque os nomes não mudam quando a foto muda
+  // A maquete abre em «/» sem o nome do ficheiro no endereço; o endereço antigo leva para lá (o «#» mantém-se)
+  async rewrites() {
+    return { beforeFiles: [{ source: "/", destination: "/maquete-mocambique-em-concerto.html" }] };
+  },
+  async redirects() {
+    return [{ source: "/maquete-mocambique-em-concerto.html", destination: "/", permanent: false }];
+  },
   async headers() {
     return [
       // Obriga a HTTPS, impede outro site de meter as páginas numa moldura e o navegador de adivinhar tipos
@@ -30,11 +37,13 @@ const nextConfig = {
         ],
       },
       {
-        source: "/:ficheiro*.(webp|jpg|jpeg|png|svg|gif)",
+        source: "/:ficheiro*.(webp|avif|jpg|jpeg|png|svg|gif|woff2)",
         headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
       },
     ];
   },
+  // O e-mail e as fotos do Arquivo correm só no servidor
+  experimental: { serverComponentsExternalPackages: ["imapflow", "mailparser", "sharp"] },
   images: {
     unoptimized: true,
     remotePatterns: [

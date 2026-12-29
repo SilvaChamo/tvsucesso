@@ -1,0 +1,310 @@
+[
+ {
+  "nome": "Porta da Esperança",
+  "genero": "Entretenimento",
+  "texto": "",
+  "imagem": "",
+  "horario": "Por definir",
+  "id": "porta",
+  "pagina": "porta"
+ },
+ {
+  "nome": "Terapia de Amor",
+  "genero": "Entretenimento",
+  "texto": "",
+  "imagem": "",
+  "horario": "Por definir",
+  "id": "terapia",
+  "pagina": "terapia"
+ },
+ {
+  "nome": "Magia do Amor",
+  "genero": "Entretenimento",
+  "texto": "",
+  "imagem": "",
+  "horario": "Domingo, 17:30",
+  "id": "magia",
+  "pagina": "magia"
+ },
+ {
+  "nome": "Momento de Oração",
+  "genero": "Religioso",
+  "texto": "Espaço diário dedicado à espiritualidade, reflexão e fortalecimento da fé, com orações, leituras bíblicas e mensagens de paz e esperança",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2026/09/Screenshot-2026-12-15-at-12.51.44-1024x579.png",
+  "horario": "Todos os dias, 00:00 – 00:05",
+  "id": "momento-de-oracao"
+ },
+ {
+  "nome": "Filme de Motivação",
+  "genero": "Filme",
+  "texto": "Espaço reservado à exibição de filmes de motivação, histórias bíblicas e produções inspiradoras para fortalecer a fé e elevar o astral de toda a família",
+  "imagem": "",
+  "horario": "Segunda, Terça, Quarta, Quinta e domingo, 00:05 – 02:05",
+  "id": "filme-de-motivacao"
+ },
+ {
+  "nome": "Direito a Opinião",
+  "genero": "Debate",
+  "texto": "Espaço de debate onde são analisados assuntos de interesse público trazidos à tona através do trabalho de investigação da equipa de jornalismo",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2026/09/Screenshot-2026-12-15-at-12.53.39-1024x579.png",
+  "horario": "Segunda, 21:30 – 23:00 · Terça, 02:05 – 03:15",
+  "id": "direito-a-opiniao"
+ },
+ {
+  "nome": "Documentário",
+  "genero": "Documentário",
+  "texto": "Espaço reservado à exibição de documentários e produções especiais sobre história, ciência, educação, tecnologia, natureza e atualidades",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/bb_medias/2024/04/336807564_896132041502054_8736725028678111564_n.jpeg",
+  "horario": "Segunda a sexta, 03:25 – 04:25 · Sábado, 03:35 – 04:35 · Domingo, 04:00 – 05:00",
+  "id": "documentario"
+ },
+ {
+  "nome": "Show Gospel",
+  "genero": "Música",
+  "texto": "Espaço reservado à exibição dos melhores videoclipes e concertos da música evangélica nacional e internacional",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/bb_medias/2024/04/336807564_896132041502054_8736725028678111564_n.jpeg",
+  "horario": "Segunda a quinta, 04:25 – 05:50 · Domingo, 02:05 – 04:00",
+  "id": "show-gospel"
+ },
+ {
+  "nome": "6 às 9",
+  "genero": "Notícias",
+  "texto": "Jornal matinal que traz uma variedade de temas de interesse público, com interação direta dos telespectadores por telefone e WhatsApp, além de análises de especialistas",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2026/09/Screenshot-2026-12-15-at-12.50.34-1024x579.png",
+  "horario": "Todos os dias, 06:00 – 09:00",
+  "id": "6-as-9"
+ },
+ {
+  "nome": "Expresso da Manhã",
+  "genero": "Notícias",
+  "texto": "Programa matinal da TV Sucesso que combina informação, notícias em primeira mão e entretenimento para começar o dia bem informado sobre Moçambique e o mundo",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2026/09/Screenshot-2026-12-15-at-13.13.52-1024x579.png",
+  "horario": "Segunda a sexta, 09:00 – 11:00",
+  "id": "expresso-da-manha"
+ },
+ {
+  "nome": "Casos do Dia",
+  "genero": "Notícias",
+  "texto": "Programa jornalístico comprometido com a verdade, dedicado a acompanhar e analisar os casos mais marcantes e polémicos do dia a dia do povo moçambicano",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2024/04/428496033_343500558710986_8689557568465378308_n-1024x576.jpeg",
+  "horario": "Segunda a sábado, 11:00 – 13:00",
+  "id": "casos-do-dia"
+ },
+ {
+  "nome": "Jornal das 13",
+  "genero": "Notícias",
+  "texto": "Telejornal do meio-dia, investigativo e imparcial, dedicado a reportar a realidade das comunidades e os principais acontecimentos do dia",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2024/04/434023431_371403792587329_8618063818984040898_n-1024x1024.jpeg",
+  "horario": "Todos os dias, 13:00 – 13:30",
+  "id": "jornal-das-13"
+ },
+ {
+  "nome": "Sangue Oculto",
+  "genero": "Novela",
+  "texto": "Novela envolvente sobre irmãs gémeas separadas à nascença que se reencontram 30 anos depois, desencadeando segredos escondidos que mudam o destino das suas famílias",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2026/12/images-8.jpeg",
+  "horario": "Segunda a sexta, 13:30 – 14:30",
+  "id": "sangue-oculto"
+ },
+ {
+  "nome": "A Nossa Hora",
+  "genero": "Magazine",
+  "texto": "Programa diário de intervenção social que aborda temas tradicionais, motivacionais, espirituais e conjugais através de debates em estúdio que visam transformar vidas",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2026/09/images-9.jpeg",
+  "horario": "Segunda a sexta, 14:30 – 16:00",
+  "id": "a-nossa-hora"
+ },
+ {
+  "nome": "Batidas",
+  "genero": "Música",
+  "texto": "Programa musical líder de audiência direcionado aos jovens, dedicado à promoção da música moçambicana com videoclipes, entrevistas em estúdio, showbiz e resgate de grandes estrelas",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2024/04/431173008_354289124298796_2411409879668914831_n-1024x576.jpeg",
+  "horario": "Segunda a sexta, 16:00 – 18:00",
+  "id": "batidas",
+  "pagina": "batidas"
+ },
+ {
+  "nome": "Cidadão Repórter",
+  "genero": "Notícias",
+  "texto": "Espaço jornalístico participativo que dá voz às comunidades, reportando denúncias, preocupações e assuntos do quotidiano em todo o país",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2026/09/Screenshot-2026-12-15-at-12.55.33-1024x579.png",
+  "horario": "Segunda a sexta, 18:00 – 19:00",
+  "id": "cidadao-reporter"
+ },
+ {
+  "nome": "O Segredo da Ferinha",
+  "genero": "Novela",
+  "texto": "Feriha Yılmaz, jovem humilde de Istambul, entra numa universidade de elite e esconde as suas origens ao apaixonar-se por Emir, enfrentando dilemas entre o amor, a ambição e a verdade",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2026/12/cddc637e79037575dafe839f050df57d40999f83f52d1210d165093d9c3148ed-1024x768.jpg",
+  "horario": "Segunda a sexta, 19:00 – 19:50",
+  "id": "o-segredo-da-ferinha"
+ },
+ {
+  "nome": "Jornal Principal",
+  "genero": "Notícias",
+  "texto": "O principal bloco informativo da TV Sucesso: jornalismo investigativo, imparcial e comprometido com o povo, reportando a realidade de todo o país",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2024/04/428469724_344402655287443_3405210971096295727_n-1024x576.jpeg",
+  "horario": "Segunda a sexta, 19:50 – 20:40 · sábado e domingo, 19:50 – 20:50",
+  "id": "jornal-principal"
+ },
+ {
+  "nome": "Força de Mulher",
+  "genero": "Novela",
+  "texto": "A emocionante história de Bahar, uma jovem mãe viúva que luta com coragem e fé para criar os dois filhos, enfrentando dificuldades, segredos familiares e grandes reviravoltas",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2026/09/Forca-de-Mulher-virada_9ae94751d74584f4893cb00daa8740797208fac4.jpeg",
+  "horario": "Segunda a sexta, 20:40 – 21:30",
+  "id": "forca-de-mulher"
+ },
+ {
+  "nome": "Visão Política",
+  "genero": "Debate",
+  "texto": "Programa de debate que analisa a atualidade política e os temas que inquietam a sociedade, com a participação de comentadores e representantes públicos",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2026/09/Screenshot-2026-12-15-at-13.19.38-1024x570.png",
+  "horario": "Terça, 21:30 – 23:00 · Quarta, 02:05 – 03:15",
+  "id": "visao-politica"
+ },
+ {
+  "nome": "Último Jornal",
+  "genero": "Notícias",
+  "texto": "Bloco informativo de encerramento do dia com um resumo claro e credível das principais notícias locais, nacionais e internacionais",
+  "imagem": "",
+  "horario": "Segunda, Quarta, Quinta, Sexta, sábado e domingo, 23:00 – 00:00 · Terça, 23:00 – 23:30",
+  "id": "ultimo-jornal"
+ },
+ {
+  "nome": "Quarto Poder",
+  "genero": "Notícias",
+  "texto": "Programa de grande reportagem que narra histórias reais e marcantes com rigor jornalístico, cruzamento de fontes e apuramento dos factos",
+  "imagem": "",
+  "horario": "Quarta, 21:30 – 23:00 · Quinta, 02:05 – 03:15",
+  "id": "quarto-poder"
+ },
+ {
+  "nome": "De Frente com o Povo",
+  "genero": "Debate",
+  "texto": "Espaço de prestação de contas onde servidores públicos e decisores esclarecem matérias que preocupam a sociedade moçambicana",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2026/09/Screenshot-2026-12-15-at-13.14.57-1024x579.png",
+  "horario": "Quinta, 21:30 – 23:00 · Sexta, 02:05 – 03:15",
+  "id": "de-frente-com-o-povo"
+ },
+ {
+  "nome": "Videos Gospel",
+  "genero": "Música",
+  "texto": "Espaço dedicado à exibição dos melhores videoclipes evangélicos nacionais e internacionais",
+  "imagem": "",
+  "horario": "Segunda, 02:05 – 03:15 · Sexta, 04:25 – 05:50 · Sábado, 04:35 – 05:00",
+  "id": "videos-gospel"
+ },
+ {
+  "nome": "Revista Nacional",
+  "genero": "Debate",
+  "texto": "Espaço semanal de análise e comentários sobre os temas mais relevantes da atualidade nacional",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2026/09/Screenshot-2026-12-15-at-13.12.00-1024x579.png",
+  "horario": "Sexta, 21:30 – 23:00 · Sábado, 02:05 – 03:35",
+  "id": "revista-nacional"
+ },
+ {
+  "nome": "Super Tela",
+  "genero": "Filme",
+  "texto": "Sessão de cinema reservada à exibição de grandes filmes internacionais de ação, drama, romance e comédia para toda a família",
+  "imagem": "",
+  "horario": "Sábado, 00:05 – 02:05 · Sábado, 18:00 – 19:50 · Sábado, 21:50 – 23:00",
+  "id": "super-tela"
+ },
+ {
+  "nome": "Mundo Infantil",
+  "genero": "Infantil",
+  "texto": "Programa televisivo educativo e de entretenimento dedicado às crianças, abordando os seus direitos, deveres e temas sociais com a participação de pais e educadores",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2024/04/431170970_349968201397555_5245899324480086856_n-1024x576.jpeg",
+  "horario": "Sábado, 09:00 – 11:00",
+  "id": "mundo-infantil"
+ },
+ {
+  "nome": "Humor - Just Laughs Gags",
+  "genero": "Entretenimento",
+  "texto": "Programa de comédia e apanhados criado para animar e arrancar verdadeiras gargalhadas aos telespectadores de todas as idades",
+  "imagem": "",
+  "horario": "Sábado, 13:30 – 14:30",
+  "id": "humor-just-laughs-gags"
+ },
+ {
+  "nome": "Sucesso Sport",
+  "genero": "Desporto",
+  "texto": "Programa desportivo com cobertura abrangente da atualidade desportiva nacional, análises detalhadas, resultados e entrevistas exclusivas com atletas e treinadores",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2026/09/Screenshot-2026-12-15-at-13.10.45-1024x579.png",
+  "horario": "Sábado, 14:30 – 16:00",
+  "id": "sucesso-sport"
+ },
+ {
+  "nome": "Sensacional",
+  "genero": "Entretenimento",
+  "texto": "Programa jovem e irreverente que junta artistas, influenciadores e personalidades em estúdio para debater sem tabus os assuntos e polémicas do momento",
+  "imagem": "",
+  "horario": "Sábado, 16:00 – 18:00",
+  "id": "sensacional"
+ },
+ {
+  "nome": "Roadblock",
+  "genero": "Notícias",
+  "texto": "Programa informativo focado na segurança e sinistralidade rodoviária, apresentando reportagens, flagrantes e sensibilização nas estradas",
+  "imagem": "",
+  "horario": "Sábado, 20:50 – 21:50",
+  "id": "roadblock"
+ },
+ {
+  "nome": "Momento Musical",
+  "genero": "Música",
+  "texto": "Programa dedicado à divulgação e valorização da música, apresentando uma seleção diversificada de canções nacionais e internacionais de vários estilos e épocas",
+  "imagem": "",
+  "horario": "Domingo, 05:00 – 06:00",
+  "id": "momento-musical"
+ },
+ {
+  "nome": "Raios de Luz",
+  "genero": "Música",
+  "texto": "Programa musical gospel que combina os melhores videoclipes evangélicos com testemunhos reais de fé e comunhão com Deus",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2026/09/Screenshot-2026-12-15-at-13.05.12-1024x579.png",
+  "horario": "Domingo, 09:00 – 11:00",
+  "id": "raios-de-luz"
+ },
+ {
+  "nome": "Destaques da Semana em Línguas Locais",
+  "genero": "Notícias",
+  "texto": "Serviço informativo semanal apresentado em línguas locais, levando o resumo dos principais acontecimentos do país a todas as comunidades",
+  "imagem": "",
+  "horario": "Domingo, 11:00 – 12:00",
+  "id": "destaques-da-semana-em-linguas-locais"
+ },
+ {
+  "nome": "Panorama Internacional",
+  "genero": "Notícias",
+  "texto": "Serviço noticioso dedicado aos principais acontecimentos da política, economia e sociedade internacional que marcaram a semana",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2026/09/Screenshot-2026-12-15-at-13.03.13-1024x579.png",
+  "horario": "Domingo, 12:00 – 13:00",
+  "id": "panorama-internacional"
+ },
+ {
+  "nome": "Red Carpet",
+  "genero": "Entretenimento",
+  "texto": "Programa de entretenimento, cultura pop e showbiz que acompanha os grandes eventos, estrelas, moda e novidades do mundo artístico",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2026/09/Screenshot-2026-12-15-at-13.01.34-1024x579.png",
+  "horario": "Domingo, 13:30 – 15:00",
+  "id": "red-carpet"
+ },
+ {
+  "nome": "Remember The Time",
+  "genero": "Música",
+  "texto": "Programa musical de entretenimento que traz à memória grandes clássicos e êxitos que marcaram gerações em Moçambique e no mundo",
+  "imagem": "",
+  "horario": "Domingo, 15:00 – 16:30",
+  "id": "remember-the-time"
+ },
+ {
+  "nome": "Moçambique em Concerto",
+  "genero": "Entretenimento",
+  "texto": "Programa familiar apresentado por Gabriel Júnior, reunindo solidariedade, concursos, artistas nacionais em estúdio, cultura e responsabilidade social",
+  "imagem": "https://tvsucesso.co.mz/wp-content/uploads/2026/09/Web-Mocambique-em-Concerto-1024x576.webp",
+  "horario": "Domingo, 16:30 – 19:30",
+  "id": "mocambique-em-concerto"
+ }
+]

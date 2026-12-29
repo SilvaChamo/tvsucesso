@@ -1,0 +1,32 @@
+/* Indicador de espera e margens das páginas do Arquivo (copiados do painel único) */
+.ec-spinner { position: relative; color: #1c2e5c; flex-shrink: 0; }
+.ec-spinner > span { position: absolute; border-radius: 9999px; }
+.ec-spinner-outer {
+  inset: 0;
+  border: max(2px, 0.09em) solid rgba(28, 46, 92, 0.2);
+  border-color: color-mix(in srgb, currentColor 20%, transparent);
+  border-top-color: currentColor;
+  border-right-color: currentColor;
+  box-sizing: border-box;
+  animation: ec-spin 0.9s cubic-bezier(0.55, 0.1, 0.45, 0.9) infinite;
+}
+.ec-spinner-dot {
+  inset: 42%;
+  background: currentColor;
+  animation: ec-pulse 0.9s ease-in-out infinite;
+}
+@keyframes ec-spin { to { transform: rotate(360deg); } }
+@keyframes ec-pulse { 0%, 100% { transform: scale(0.5); opacity: 0.4; } 50% { transform: scale(1.15); opacity: 1; } }
+/* O ponto pulsa sempre enquanto processa (também com "reduzir movimento": é o sinal de que a página não bloqueou). */
+@media (prefers-reduced-motion: reduce) {
+  .ec-spinner-outer { animation-duration: 3s; }
+}
+
+
+.ec-page { padding: clamp(12px, 8.6px + 1.07vw, 18px); }
+@keyframes ec-spin { to { transform: rotate(360deg); } }
+@keyframes ec-pulse { 50% { transform: scale(0.6); opacity: 0.5; } }
+
+/* Cantos já definidos no painel: cartões 8px, botões e campos 6px */
+.ec-admin.arquivo [class*="rounded"]:not([class*="rounded-full"]) { border-radius: 8px !important; }
+.ec-admin.arquivo :is(button, select, input:not([type="checkbox"]):not([type="radio"]), a[class*="rounded"]):not([class*="rounded-full"]):not([aria-pressed]) { border-radius: 6px !important; }
