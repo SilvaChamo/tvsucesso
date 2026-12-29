@@ -448,3 +448,7 @@ body:has(#mq-producao.on) .mq-dashwrap{overflow:hidden}
 .tvsg-fb-gallery #mq-producao.usub .d-usub span{display:none}}
 /* Em ecrãs baixos o menu passa por baixo do avatar */
 @media(min-width:901px){.tvsg-fb-gallery #mq-producao .d-me{z-index:3}.tvsg-fb-gallery #mq-producao.sub:not(.min) .mq-side{height:100%;clip-path:inset(calc(109.1*var(--u)) -100vw calc(max(calc(134*var(--u)),calc(88*var(--u) + 62px)) + 2px) -100vw)}.tvsg-fb-gallery #mq-producao.min.sub .mq-side{height:100%;clip-path:inset(calc(109.1*var(--u)) -100vw calc(94*var(--u) + 2px) -100vw)}}
+
+/* Separadores parados: o negrito do escolhido faz-se sem alargar o botão */
+.tvsg-fb-gallery #mq-producao .d-abas button{transition:background-color .2s,color .2s!important}
+.tvsg-fb-gallery #mq-producao .d-abas button[aria-selected=true]{font-weight:500!important;-webkit-text-stroke:.35px currentColor}
