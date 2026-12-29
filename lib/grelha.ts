@@ -38,3 +38,27 @@ export function emissaoAgora(programas: Programa[], agora: Date) {
     seguir: seguir && { nome: seguir.nome, hora: seguir.hora, quando: seguir.dia == hoje ? "hoje" : seguir.dia == (hoje + 1) % 7 ? "amanhã" : DIAS[seguir.dia] },
   };
 }
+
+/** A emissão a decorrer (ou a próxima) de um programa: `ordem` põe o que está no ar primeiro e depois o que vem */
+export function proximaEmissao(horario: string | undefined, agora: Date) {
+  const hoje = (agora.getDay() + 6) % 7,
+    m = hoje * 1440 + agora.getHours() * 60 + agora.getMinutes();
+  let r: { ordem: number; noAr: boolean; dia: number; horas: string; minutos: number; data: Date } | undefined;
+  for (const parte of String(horario ?? "").split("·")) {
+    const x = parte.match(/^(.*?)(\d{1,2})[:h](\d{2})\s*[–-]\s*(\d{1,2})[:h](\d{2})/i);
+    if (!x) continue;
+    const ini = +x[2] * 60 + +x[3],
+      fim = +x[4] * 60 + +x[5],
+      minutos = (fim - ini + 1440) % 1440;
+    for (const d of dias(x[1])) {
+      const passou = (m - d * 1440 - ini + SEMANA) % SEMANA,
+        noAr = passou < minutos,
+        ordem = noAr ? passou - SEMANA : SEMANA - passou;
+      if (!r || ordem < r.ordem) {
+        const data = new Date(agora.getTime() + (noAr ? -passou : SEMANA - passou) * 60000);
+        r = { ordem, noAr, dia: d, horas: hhmm(ini) + " – " + hhmm(fim), minutos, data };
+      }
+    }
+  }
+  return r && { ...r, quando: r.noAr || r.dia == hoje ? "" : r.dia == (hoje + 1) % 7 ? "Amanhã" : DIAS[r.dia][0].toUpperCase() + DIAS[r.dia].slice(1) };
+}

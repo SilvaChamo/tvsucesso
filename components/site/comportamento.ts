@@ -1,5 +1,5 @@
 // Comportamento da página principal e do painel da produção (antes dentro do HTML). Corre uma vez, depois de a marcação existir
-import { emissaoAgora } from "@/lib/grelha";
+import { emissaoAgora, proximaEmissao } from "@/lib/grelha";
 declare const FB: any;
 declare global {
   interface Window {
@@ -992,70 +992,71 @@ export default function arrancar() {
       const actual = localStorage.getItem("mqVistaProgramas") == "lista" ? "lista" : "grelha";
       caixa.querySelectorAll<HTMLElement>("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista == actual)));
     }
-    // «Segunda a sexta, 09:00 – 11:00 · Sábado, …» → dias abreviados e hora de cada emissão
-    function horarios(texto: string) {
-      return String(texto || "")
-        .split("·")
-        .map((parte) => {
-          const m = parte.trim().match(/^(.*?),?\s*(\d{1,2}[:hH]\d{2}.*)?$/);
-          const dias = (m?.[1] ?? parte).replace(/(segunda|terça|quarta|quinta|sexta|sábado|domingo)(-feira)?s?/gi, (_, d) => d.charAt(0).toUpperCase() + d.slice(1, 3).toLowerCase());
-          return { dias, hora: m?.[2] ?? "" };
-        });
-    }
     // 12 programas por página; uma procura nova volta à primeira
     let pagina = 1,
       procurado = "";
-    // Cabeçalho do cartão numa só linha: o título encolhe até caber
-    const ajusta = new ResizeObserver((entradas) =>
-      entradas.forEach(({ target }) => {
-        const b = target.querySelector("b")!;
-        const c = target.querySelector("small");
-        b.style.fontSize = "";
-        c?.style.removeProperty("font-size");
-        let f = parseFloat(getComputedStyle(b).fontSize),
-          fc = c ? parseFloat(getComputedStyle(c).fontSize) : 0;
-        // primeiro encolhe o título, e um pouco a categoria, até caber sem cortar
-        while (b.scrollWidth > b.clientWidth && (f > 8.5 || fc > 7.5)) {
-          if (f > 8.5) b.style.fontSize = (f -= 0.5) + "px";
-          if (fc > 7.5) c!.style.setProperty("font-size", (fc -= 0.5) + "px", "important");
-        }
-      }),
-    );
+    // Ao clicar no cartão: os detalhes do programa, como no site principal
+    function detalhe(r: any, e: ReturnType<typeof proximaEmissao>) {
+      const f = el("form");
+      const capa = el("div", null, "d-sp-capa");
+      if (r.imagem) {
+        const i = el("img");
+        i.src = r.imagem;
+        i.alt = "";
+        capa.append(i);
+      }
+      capa.append(el("h3", r.nome));
+      const etiquetas = el("div", null, "d-sp-chips");
+      const data = e && e.data.toLocaleDateString("pt-PT", { weekday: "long", day: "2-digit", month: "2-digit" }).replace("-feira", "");
+      for (const t of e ? [data, e.horas, e.minutos + " min", r.genero] : [r.horario, r.genero]) if (t) etiquetas.append(el("span", t));
+      f.append(capa, etiquetas);
+      if (r.texto) f.append(el("p", r.texto));
+      const a = el("a", "Assistir agora ›", "d-sp-ver");
+      a.href = "https://tvsucesso.co.mz/assistir-ao-vivo/";
+      a.target = "_blank";
+      a.rel = "noopener";
+      f.append(a);
+      janela(r.nome, f).classList.add("d-sp");
+    }
     function grelha(g: HTMLElement, procura: string) {
       g.classList.add("grelha");
       if (procura != procurado) {
         procurado = procura;
         pagina = 1;
       }
-      const achados = programas.filter((r) => `${r.nome} ${r.genero} ${r.horario}`.toLocaleLowerCase("pt").includes(procura)),
+      const agora = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Maputo" }));
+      const achados = programas
+          .filter((r) => `${r.nome} ${r.genero} ${r.horario}`.toLocaleLowerCase("pt").includes(procura))
+          .map((r) => ({ r, e: proximaEmissao(r.horario, agora) }))
+          .sort((a, b) => (a.e?.ordem ?? Infinity) - (b.e?.ordem ?? Infinity)),
         paginas = Math.max(1, Math.ceil(achados.length / 12));
       pagina = Math.min(pagina, paginas);
       const cartoes = achados
         .slice((pagina - 1) * 12, pagina * 12)
-        .map((r) => {
-          const cartao = el("div", null, "d-novo d-prog d-pcard"),
-            topo = el("div");
-          topo.append(el("b", r.nome));
-          topo.title = r.nome;
-          ajusta.observe(topo);
-          const corpo = corpoProg(r, () => {});
-          // Na grelha, o género vai para o cabeçalho e o horário para o fundo da imagem
-          const genero = corpo.querySelector("small");
-          if (genero) topo.append(genero);
-          corpo.querySelector("p")?.remove();
-          const foto = el("div", null, "d-capa"),
-            quando = el("div", null, "d-quando");
-          // Sem imagem, o espaço dela fica na mesma, para o texto começar à mesma altura
-          foto.append(corpo.querySelector("img") || el("i"), quando);
-          // Os dias numa só linha dentro da imagem; as horas, pela mesma ordem, por cima da descrição
-          const lista = horarios(r.horario),
-            horas = el("div", null, "d-horas");
-          quando.append(el("p", lista.map((h) => h.dias).join(" · ")));
-          for (const { hora } of lista) if (hora) horas.append(el("span", hora));
-          corpo.prepend(foto);
-          corpo.append(horas);
-          // As acções passam para os três pontinhos, na linha da categoria
-          corpo.querySelector(".d-acs")?.remove();
+        .map(({ r, e }) => {
+          // Cartão como no site principal: imagem inteira, hora no canto, género e nome em baixo
+          const cartao = el("div", null, "d-sc" + (e?.noAr ? " no-ar" : ""));
+          cartao.tabIndex = 0;
+          cartao.setAttribute("role", "button");
+          cartao.title = r.nome;
+          cartao.onclick = () => detalhe(r, e);
+          cartao.onkeydown = (k: KeyboardEvent) => {
+            if (k.target == cartao && (k.key == "Enter" || k.key == " ")) {
+              k.preventDefault();
+              detalhe(r, e);
+            }
+          };
+          if (r.imagem) {
+            const i = el("img");
+            i.src = r.imagem;
+            i.alt = "";
+            i.loading = "lazy";
+            cartao.append(i);
+          } else cartao.append(el("i", r.nome.slice(0, 2).toUpperCase()));
+          if (e?.noAr) cartao.append(el("em", "• No ar agora"));
+          cartao.append(el("time", e ? (e.quando ? e.quando + " · " : "") + e.horas : r.horario));
+          const base = el("div");
+          base.append(el("small", r.genero), el("b", r.nome));
           const mais = el("button", "⋮", "mq-dots d-mais");
           mais.type = "button";
           mais.setAttribute("aria-label", "Acções de " + r.nome);
@@ -1093,8 +1094,7 @@ export default function arrancar() {
             m.style.left = Math.max(8, r2.right - m.offsetWidth) + "px";
             m.style.top = r2.bottom + 6 + "px";
           };
-          topo.append(mais);
-          cartao.append(topo, corpo);
+          cartao.append(base, mais);
           return cartao;
         });
       // Total e paginação, como na Galeria: «‹ 1 de 3 ›»
