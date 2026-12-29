@@ -13,7 +13,7 @@ const supabaseAdmin = createClient(
 const BUCKET = bucket();
 const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' };
 const MAX_BYTES = 4 * 1024 * 1024; // limite do pedido
-const NAME = /^(?:(?:arquivo\/[a-z0-9-]+|partilhado\/imagens|news|wp\/\d{4}\/\d{2})\/)?[A-Za-z0-9][\w.\-]*\.(?:jpe?g|png|webp|gif)$/i;
+const NAME = /^(?:(?:galeria(?:\/albuns\/[\w-]+)?|arquivo\/[a-z0-9-]+|partilhado\/imagens|news|wp\/\d{4}\/\d{2})\/)?[A-Za-z0-9][\w.\-]*\.(?:jpe?g|png|webp|gif)$/i;
 
 /**
  * Grava a imagem editada na biblioteca (galeria, arquivo ou fotos partilhadas), no próprio servidor.
