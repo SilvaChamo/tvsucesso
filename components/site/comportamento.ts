@@ -2369,14 +2369,39 @@ export default function arrancar() {
       veu.style.cssText = "position:fixed;display:none;z-index:2147483000;pointer-events:none;border-radius:8px";
       document.body.append(veu);
       let aberto = false;
-      setInterval(() => {
+      const ajustar = () => {
         const f = document.querySelector("iframe.d-real:not([hidden])"),
           d = f && (f as any).offsetParent && (f as any).contentDocument,
           p = d && d.querySelector("dialog[open],.fixed.inset-0"),
           /* os detalhes do anexo ocupam a janela toda, como no painel comum: nada a escurecer */
           cheio = !!(d && d.querySelector(".ecra-inteiro"));
-        document.querySelectorAll("iframe.d-real").forEach((x) => x.classList.toggle("ecra", cheio && x === f));
+        /* Sem isto o popup aparecia primeiro no tamanho da secção e só depois ocupava a janela */
+        const doc = d as (Document & { mqObservado?: boolean }) | null;
+        if (doc?.body && !doc.mqObservado) {
+          doc.mqObservado = true;
+          new MutationObserver(ajustar).observe(doc.body, { childList: true, subtree: true });
+        }
+        const dc = document.querySelector("#mq-producao .d-content"),
+          rola = dc?.scrollTop ?? 0;
+        let volta: HTMLElement | null = null;
+        document.querySelectorAll<HTMLElement>("iframe.d-real").forEach((x) => {
+          const era = x.classList.contains("ecra"),
+            fica = cheio && x === f;
+          if (fica && !era) {
+            x.dataset.rola = String(rola);
+            x.dataset.altura = x.style.height;
+            x.style.removeProperty("height");
+          }
+          if (era && !fica) volta = x;
+          x.classList.toggle("ecra", fica);
+        });
         document.getElementById("mq-producao")?.classList.toggle("ecra", cheio);
+        /* Ao fechar, volta-se ao sítio onde se estava, sem saltar para o topo */
+        if (volta) {
+          const v = volta as HTMLElement;
+          if (v.dataset.altura) v.style.setProperty("height", v.dataset.altura, "important");
+          if (dc) dc.scrollTop = Number(v.dataset.rola || 0);
+        }
         aberto = !!p && !cheio;
         if (!aberto) {
           veu.style.display = "none";
@@ -2393,7 +2418,8 @@ export default function arrancar() {
           height: r.height + "px",
           boxShadow: "0 0 0 200vmax " + cor,
         });
-      }, 120);
+      };
+      setInterval(ajustar, 120);
       ["pointerdown", "click", "keydown"].forEach((t) =>
         addEventListener(
           t,
