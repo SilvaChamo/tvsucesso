@@ -1,5 +1,9 @@
 import MediaGaleria from '@/components/gestao/arquivo/MediaGaleria';
 
 export default function Galeria() {
-  return <MediaGaleria />;
+  return (
+    <div className="galeria-baixa">
+      <MediaGaleria />
+    </div>
+  );
 }

@@ -28,7 +28,7 @@ async function walk(prefix = '', skipSpecial = true): Promise<StorageItem[]> {
       if (item.name.startsWith('.') || item.name === '_pasta.json') continue; // marcadores internos
       if (item.id === null) {
         // A galeria geral não mistura o arquivo de fotos nem as fotos partilhadas (têm a sua própria biblioteca).
-        if (skipSpecial && prefix === '' && ['_lixo', '_arquivo', '_originais', 'arquivo', 'partilhado'].includes(item.name)) continue;
+        if (skipSpecial && prefix === '' && ['_lixo', '_arquivo', '_originais', 'arquivo', 'partilhado', 'avatares'].includes(item.name)) continue;
         out.push(...(await walk(`${prefix}${item.name}/`, skipSpecial)));
       }
       else out.push({ ...item, name: `${prefix}${item.name}` });

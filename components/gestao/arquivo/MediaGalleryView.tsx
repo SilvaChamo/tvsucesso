@@ -35,6 +35,13 @@ import AdminSelect from '@/components/gestao/noticias/AdminSelect';
 const supabase = createBrowserSupabase();
 const BUCKET_NAME = 'tvsucesso-media';
 
+/** Nome de ficheiro para a cópia de uma foto do site antigo: sem acentos nem espaços, e único. */
+const nomeDeCopia = (url: string) => {
+  const leaf = new URL(url).pathname.split('/').pop()!.replace(/\.[^.]+$/, '');
+  const limpo = leaf.normalize('NFD').replace(/[\u0300-\u036f]|%[0-9A-F]{2}/gi, '').replace(/[^\w-]+/g, '-').replace(/^[-_]+|[-_]+$/g, '');
+  return `${limpo || 'foto'}-${Date.now().toString(36)}`;
+};
+
 interface StorageFile {
   name: string;
   id?: string | null;
@@ -146,6 +153,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
   const [editFormat, setEditFormat] = useState<'original' | 'webp' | 'jpeg'>('original');
   const [processingImage, setProcessingImage] = useState(false);
   const [cropOpen, setCropOpen] = useState(false);
+  const [fullPhoto, setFullPhoto] = useState(false);
   const [cropRect, setCropRect] = useState<CropRect | null>(null);
   const [cropPreview, setCropPreview] = useState<string | null>(null);
   const [editLight, setEditLight] = useState(0);
@@ -406,6 +414,8 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
   const openDetails = async (file: StorageFile) => {
     setSelectedFile(file);
     setIsEditingImage(false); // Reset edit mode
+    setCropOpen(false);
+    setFullPhoto(false);
     clearCrop();
     // Carregar metadados do DB
     const { data } = await supabase.from('media_details').select('*').eq('file_name', file.name).single();
@@ -432,7 +442,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
       const timer = setTimeout(async () => {
         const img = new Image();
         img.crossOrigin = "anonymous";
-        img.src = `${editSource.split('?')[0]}?edit=${Date.now()}`;
+        img.src = `${editSource}${editSource.includes('?') ? '&' : '?'}edit=${Date.now()}`;
         await new Promise(r => { img.onload = r; img.onerror = r; });
         if (!img.width) return;
 
@@ -447,7 +457,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
           }, editLight);
         }
 
-        const mimeType = editFormat === 'webp' ? 'image/webp' : editFormat === 'jpeg' ? 'image/jpeg' : selectedFile.metadata?.mimetype;
+        const mimeType = editFormat === 'webp' ? 'image/webp' : editFormat === 'jpeg' ? 'image/jpeg' : selectedFile.metadata?.mimetype || 'image/jpeg';
         canvas.toBlob((blob) => {
           if (blob) setEstimatedSize(blob.size);
         }, mimeType, 0.85);
@@ -469,7 +479,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
         const timer = setTimeout(() => reject(new Error('A imagem demorou demasiado a carregar.')), 20000);
         img.onload = () => { clearTimeout(timer); resolve(); };
         img.onerror = () => { clearTimeout(timer); reject(new Error('Não foi possível carregar a imagem para edição.')); };
-        img.src = `${editSource.split('?')[0]}?edit=${Date.now()}`; // sem isto o navegador reutiliza a cópia da grelha (sem CORS) e a edição falha
+        img.src = `${editSource}${editSource.includes('?') ? '&' : '?'}edit=${Date.now()}`; // sem isto o navegador reutiliza a cópia da grelha (sem CORS) e a edição falha
       });
 
       const canvas = document.createElement('canvas');
@@ -490,13 +500,14 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
 
       const original = selectedFile.metadata?.mimetype || (/\.png$/i.test(selectedFile.name) ? 'image/png' : /\.webp$/i.test(selectedFile.name) ? 'image/webp' : 'image/jpeg');
       const mimeType = editFormat === 'webp' ? 'image/webp' : editFormat === 'jpeg' ? 'image/jpeg' : original;
-      const extension = editFormat === 'webp' ? '.webp' : editFormat === 'jpeg' ? '.jpg' : '.' + selectedFile.name.split('.').pop();
-
       const blob: Blob = await new Promise((resolve, reject) => {
         canvas.toBlob((b) => (b ? resolve(b) : reject(new Error('Não foi possível processar a imagem.'))), mimeType, 0.85); // 0.85 qualidade optimizada
       });
 
-      const newFileName = selectedFile.name.replace(/\.[^/.]+$/, '') + extension;
+      // Foto do site antigo: não há o que substituir, guarda-se uma cópia nova na galeria
+      const antiga = /^https?:/.test(selectedFile.name);
+      const extension = antiga ? ({ 'image/png': '.png', 'image/webp': '.webp' }[blob.type] ?? '.jpg') : editFormat === 'webp' ? '.webp' : editFormat === 'jpeg' ? '.jpg' : '.' + selectedFile.name.split('.').pop();
+      const newFileName = (antiga ? `galeria/${nomeDeCopia(selectedFile.name)}` : selectedFile.name.replace(/\.[^/.]+$/, '')) + extension;
 
       // Grava pelo servidor (a gravação a partir do navegador falha sem aviso).
       const form = new FormData();
@@ -506,7 +517,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
       const body = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(body.error || 'Não foi possível guardar a imagem.');
 
-      aviso('Imagem processada e guardada com sucesso!');
+      aviso(antiga ? 'Cópia nova guardada na galeria' : 'Imagem processada e guardada com sucesso!');
       setIsEditingImage(false);
       clearCrop();
       loadImages();
@@ -963,13 +974,22 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
 
         {/* Modal WP Style */}
         {selectedFile && (
-          <div className="popup-escuro cheio fixed inset-0 z-[100] flex flex-col">
-            <div className="flex items-center justify-between px-4 h-12 border-b bg-[#f6f7f7]">
+          <div className="ecra-inteiro fixed inset-0 bg-white z-[100] flex flex-col">
+            <div className="popup-escuro cheio flex items-center justify-between px-4 h-12 border-b bg-[#f6f7f7]">
               <h2 className="text-lg font-bold truncate">Detalhes do anexo</h2>
               <button onClick={() => setSelectedFile(null)} className="p-2 hover:bg-[#ccd0d4]"><X className="w-6 h-6" /></button>
             </div>
             
-            <div className="flex-1 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden bg-[#f0f0f1]">
+            {fullPhoto && (
+              <div className="fixed inset-0 z-[401] flex items-center justify-center bg-[#0e0e0e] p-4 pt-14 md:absolute">
+                <div className="relative">
+                  <button type="button" onClick={() => setFullPhoto(false)} aria-label="Fechar" title="Fechar" className="absolute bottom-full right-0 mb-2 flex h-9 w-9 items-center justify-center text-white hover:bg-white/10"><X className="h-6 w-6" /></button>
+                  <img src={getPublicUrl(selectedFile.name)} alt={metadata.alt_text || ''} className="block max-h-[calc(100vh-6rem)] max-w-full" />
+                </div>
+              </div>
+            )}
+
+            <div className="relative flex-1 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden bg-[#f0f0f1]">
               {/* Image Preview Area */}
               <div className="shrink-0 md:flex-1 md:shrink p-4 flex flex-col items-center [justify-content:safe_center] md:overflow-auto bg-checkerboard">
                 {!isEditingImage ? (
@@ -987,7 +1007,8 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                           img.onload = () => {
                             clearCrop();
                             setEditLight(0);
-                            originalOf(img.src).then((source) => {
+                            // As fotos do site antigo vêm pelo servidor, para o navegador as poder editar
+                            originalOf(/^https?:/.test(selectedFile.name) ? `/api/admin/media/replace?url=${encodeURIComponent(selectedFile.name)}` : img.src).then((source) => {
                               const original = new Image();
                               original.src = source;
                               original.onload = () => {
@@ -1003,25 +1024,26 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                       >
                         Editar imagem
                       </button>
-                      <button onClick={() => window.open(getPublicUrl(selectedFile.name), '_blank')} className="px-4 py-1.5 border border-[color:var(--cor-principal)] text-[color:var(--cor-escura)] bg-white text-sm rounded-[3px] hover:bg-[#f6f7f7]">
+                      <button onClick={() => (selectedFile.metadata?.mimetype?.startsWith('image/') ? setFullPhoto(true) : window.open(getPublicUrl(selectedFile.name), '_blank'))} className="px-4 py-1.5 border border-[color:var(--cor-principal)] text-[color:var(--cor-escura)] bg-white text-sm rounded-[3px] hover:bg-[#f6f7f7]">
                         Ver ficheiro completo
                       </button>
                     </div>
                   </>
                 ) : (
                   /* Interface de Edição de Imagem */
-                  <div className="w-full max-w-4xl bg-white border border-[#ccd0d4] shadow-lg p-6">
+                  <div className="w-full max-w-[1280px] bg-white border border-[#ccd0d4] shadow-lg p-4 md:p-6">
                     <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
                       <h3 className="text-xl font-bold">Ferramentas de Edição</h3>
                       <button onClick={() => { setIsEditingImage(false); clearCrop(); }} className="text-sm text-[color:var(--cor-principal)] hover:underline">Voltar aos detalhes</button>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    {/* A foto fica com o espaço; as ferramentas numa coluna estreita */}
+                    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_clamp(244px,22vw,272px)]">
                       <div className="flex flex-col items-center justify-center bg-[#f0f0f1] border p-4">
  <img 
                           src={cropPreview || editSource} 
                           style={{ filter: `brightness(${1 + editLight / 100})` }}
-                          className="max-w-full max-h-[40vh] object-contain"
+                          className="max-w-full max-h-[60vh] object-contain"
                           alt="Preview" 
                         />
                       </div>
@@ -1045,15 +1067,15 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
 
                         <div className="space-y-3">
                           <h4 className="font-bold text-sm border-b pb-1">Clarear e escurecer</h4>
-                          <label className="flex items-center gap-2 text-xs text-gray-600">
+                          <label className="flex items-center gap-2 text-xs text-gray-600 flex-wrap">
                             <Moon className="h-4 w-4" aria-hidden />
-                            Escurecer
-                            <input type="range" min={-60} max={60} step={5} value={editLight} onChange={(e) => setEditLight(Number(e.target.value))} aria-label="Escurecer ou clarear" className="flex-1 accent-[var(--cor-principal)]" />
+                            <span className="mr-auto">Escurecer</span>
+                            <input type="range" min={-60} max={60} step={5} value={editLight} onChange={(e) => setEditLight(Number(e.target.value))} aria-label="Escurecer ou clarear" className="barra-fina min-w-0 order-last basis-full" style={{ '--p': `${((editLight + 60) / 120) * 100}%` } as React.CSSProperties} />
                             Clarear
                             <Sun className="h-4 w-4" aria-hidden />
                             <span className="w-9 tabular-nums">{editLight > 0 ? `+${editLight}` : editLight}%</span>
                           </label>
-                          <p className="text-[11px] text-gray-600">Ao guardar, a foto é substituída</p>
+                          <p className="text-[11px] text-gray-600">{/^https?:/.test(selectedFile.name) ? 'Ao guardar, é criada uma cópia na galeria' : 'Ao guardar, a foto é substituída'}</p>
                         </div>
 
                         {/* Redimensionar */}
@@ -1095,32 +1117,32 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                         <div className="space-y-3">
                           <h4 className="font-bold text-sm border-b pb-1">Formato e Optimização</h4>
                           <div className="flex flex-col gap-2">
-                            <label className="flex items-center gap-2 text-sm cursor-pointer">
+                            <label className="flex items-center gap-2 text-xs cursor-pointer">
                               <input type="radio" checked={editFormat === 'original'} onChange={() => setEditFormat('original')} />
                               <span>Manter original ({selectedFile.metadata?.mimetype})</span>
                             </label>
-                            <label className="flex items-center gap-2 text-sm cursor-pointer">
+                            <label className="flex items-center gap-2 text-xs cursor-pointer">
                               <input type="radio" checked={editFormat === 'webp'} onChange={() => setEditFormat('webp')} />
                               <span className="font-medium text-green-700">Converter para WebP (Optimizado para Web)</span>
                             </label>
-                            <label className="flex items-center gap-2 text-sm cursor-pointer">
+                            <label className="flex items-center gap-2 text-xs cursor-pointer">
                               <input type="radio" checked={editFormat === 'jpeg'} onChange={() => setEditFormat('jpeg')} />
                               <span>Converter para JPEG</span>
                             </label>
                           </div>
                         </div>
 
-                        <div className="pt-6 border-t flex flex-wrap gap-3">
+                        <div className="pt-6 border-t flex flex-wrap gap-2">
                           <button 
                             onClick={applyImageEdits}
                             disabled={processingImage}
-                            className="px-6 py-2 bg-[var(--cor-principal)] text-white text-sm rounded-[3px] hover:bg-[var(--cor-escura)] disabled:opacity-50"
+                            className="px-4 py-2 bg-[var(--cor-principal)] text-white text-sm whitespace-nowrap rounded-[3px] hover:bg-[var(--cor-escura)] disabled:opacity-50"
                           >
                             {processingImage ? 'A processar...' : 'Guardar Alterações'}
                           </button>
                           <button 
                             onClick={() => { setIsEditingImage(false); clearCrop(); }}
-                            className="px-6 py-2 border border-[#ccd0d4] text-sm rounded-[3px] hover:bg-[#f6f7f7]"
+                            className="px-4 py-2 border border-[#ccd0d4] text-sm whitespace-nowrap rounded-[3px] hover:bg-[#f6f7f7]"
                           >
                             Cancelar
                           </button>
@@ -1131,10 +1153,11 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                 )}
               </div>
 
-              {cropOpen && <CropDialog src={editSource} onConfirm={applyCropChoice} onClose={() => setCropOpen(false)} />}
+              {/* No computador fica por cima da zona da foto, com a coluna dos detalhes à vista */}
+              {cropOpen && <CropDialog className="fixed inset-0 z-[400] md:absolute md:right-[300px]" src={editSource} onConfirm={applyCropChoice} onClose={() => setCropOpen(false)} />}
 
               {/* Detail Sidebar */}
-              <div className="shrink-0 md:shrink w-full md:w-[300px] bg-[#f6f7f7] border-l border-[#ccd0d4] overflow-y-auto p-4 space-y-4">
+              <div className="popup-escuro cheio rola shrink-0 md:shrink w-full md:w-[300px] bg-[#f6f7f7] border-l border-[#ccd0d4] overflow-y-auto p-4 space-y-4">
                 <div className="text-[12px] text-[#50575e] space-y-1 break-all">
                   <p><strong>Carregado em:</strong> {selectedFile.created_at ? new Date(selectedFile.created_at).toLocaleDateString('pt-PT') : '-'}</p>
                   <p><strong>Nome:</strong> {selectedFile.name.split('/').pop()}</p>

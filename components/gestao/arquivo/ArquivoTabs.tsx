@@ -1,6 +1,5 @@
 'use client';
 
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import AdminSelect from '@/components/gestao/noticias/AdminSelect';
@@ -10,14 +9,16 @@ import AdminSelect from '@/components/gestao/noticias/AdminSelect';
 export default function ArquivoTabs({ active, right, mobileAction, mobileBelow, onPartilhadasClick, onArquivoClick, slots }: { active: 'arquivo' | 'partilhadas'; right?: ReactNode; mobileAction?: ReactNode; mobileBelow?: ReactNode; onPartilhadasClick?: () => void; onArquivoClick?: () => void; slots?: boolean }) {
   const router = useRouter();
   const withSlots = slots ?? active === 'partilhadas'; // caixa de selecção antes e contador depois dos separadores
-  // A linha verde do separador activo fica só por baixo das letras (com uma pequena folga nos lados).
-  const tab = (on: boolean, first = false) =>
-    `relative ${first ? 'pl-0 pr-3' : 'px-3'} py-2 text-sm ${on ? 'text-[color:var(--cor-escura)]' : 'text-[#50575e] hover:text-[color:var(--cor-escura)]'}`;
-  const line = (first = false) => <span aria-hidden="true" className={`absolute -bottom-px h-[2px] bg-[var(--cor-principal)] ${first ? 'left-0 right-[10px]' : 'inset-x-[10px]'}`} />;
+  // Separadores em forma de pasta, iguais aos das Redes sociais (no computador)
+  const tab = (on: boolean) =>
+    `aba-tab self-end !no-underline flex items-center justify-center whitespace-nowrap rounded-t-md border px-5 text-sm max-md:hidden ${on ? 'border-[#ccd0d4] border-b-transparent font-semibold text-[color:var(--cor-escura)]' : 'border-transparent border-b-[#ccd0d4] text-[#50575e]'}`;
+  // A margem da página (.ec-page), para a faixa branca ir de lado a lado
+  const borda = 'md:border-b md:border-[#ccd0d4]';
   return (
-    <div className="mb-[18px] flex flex-wrap items-end justify-between gap-2 border-b border-[#ccd0d4]">
+    <div role="tablist" className="mb-[18px] flex flex-wrap items-end justify-between gap-2 border-b border-[#ccd0d4] md:-mx-[clamp(12px,8.6px+1.07vw,18px)] md:-mt-[clamp(12px,8.6px+1.07vw,18px)] md:flex-nowrap md:items-stretch md:gap-0 md:border-b-0 md:bg-white md:pt-[clamp(12px,8.6px+1.07vw,18px)]">
+      <span aria-hidden="true" className={`w-[clamp(12px,8.6px+1.07vw,18px)] shrink-0 max-md:hidden ${borda}`} />
       <div className={`flex items-end ${mobileAction ? 'max-md:w-full max-md:items-center max-md:gap-2' : ''}`}>
-        {withSlots && <div id="ec-bulk-check" className="mr-3 flex items-center self-center empty:hidden" />}
+        {withSlots && <div id="ec-bulk-check" className={`flex items-center self-stretch pr-3 empty:hidden ${borda}`} />}
         {/* Telemóvel: os separadores passam a um selector */}
         <AdminSelect
           value={active}
@@ -31,13 +32,13 @@ export default function ArquivoTabs({ active, right, mobileAction, mobileBelow, 
           <option value="arquivo">Arquivo</option>
           <option value="partilhadas">Arquivos partilhados</option>
         </AdminSelect>
-        <Link href="/gestao/arquivo" onClick={(e) => { if (onArquivoClick) { e.preventDefault(); onArquivoClick(); } }} className={`${tab(active === 'arquivo', true)} max-md:hidden`}>Arquivo{active === 'arquivo' && line(true)}</Link>
-        <Link href="/gestao/arquivo/partilhado" onClick={(e) => { if (onPartilhadasClick) { e.preventDefault(); onPartilhadasClick(); } }} className={`${tab(active === 'partilhadas')} max-md:hidden`}>Arquivos partilhados{active === 'partilhadas' && line()}</Link>
+        <button type="button" role="tab" aria-selected={active === 'arquivo'} onClick={() => { if (onArquivoClick) onArquivoClick(); else router.push('/gestao/arquivo'); }} className={tab(active === 'arquivo')}>Arquivo</button>
+        <button type="button" role="tab" aria-selected={active === 'partilhadas'} onClick={() => { if (onPartilhadasClick) onPartilhadasClick(); else router.push('/gestao/arquivo/partilhado'); }} className={tab(active === 'partilhadas')}>Arquivos partilhados</button>
         {mobileAction && <div className="shrink-0 md:hidden">{mobileAction}</div>}
-        {withSlots && <div id="ec-bulk-slot" className="ml-3 flex items-center gap-3 self-center" />}
+        {withSlots && <div id="ec-bulk-slot" className={`flex items-center gap-3 self-stretch pl-3 empty:hidden ${borda}`} />}
       </div>
       {mobileBelow && <div className="w-full pb-3 md:hidden">{mobileBelow}</div>}
-      {right && <div className={`pb-1.5 ${mobileAction || mobileBelow ? 'max-md:hidden' : ''}`}>{right}</div>}
+      <div className={`flex min-w-0 items-end justify-end pb-1.5 md:flex-1 md:pl-2 md:pr-[clamp(12px,8.6px+1.07vw,18px)] ${borda} ${mobileAction || mobileBelow || !right ? 'max-md:hidden' : ''}`}>{right}</div>
     </div>
   );
 }

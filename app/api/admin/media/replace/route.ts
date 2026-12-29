@@ -15,6 +15,23 @@ const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png',
 const MAX_BYTES = 4 * 1024 * 1024; // limite do pedido
 const NAME = /^(?:(?:galeria(?:\/albuns\/[\w-]+)?|arquivo\/[a-z0-9-]+|partilhado\/imagens|news|wp\/\d{4}\/\d{2})\/)?[A-Za-z0-9][\w.\-]*\.(?:jpe?g|png|webp|gif)$/i;
 
+/** Endereço das fotos das notícias que ficaram no site antigo; só daqui se vai buscar. */
+const SITE_ANTIGO = 'https://tvsucesso.co.mz/wp-content/uploads/';
+
+/** Traz uma foto do site antigo pelo servidor: esse site não deixa o navegador editá-la. */
+export async function GET(req: NextRequest) {
+  const guard = await requireAuth('usar_media', 'gerir_biblioteca', 'upload_imagens', 'publicar_artigos');
+  if ('error' in guard) return guard.error;
+  const url = URL.canParse(req.nextUrl.searchParams.get('url') ?? '') ? new URL(req.nextUrl.searchParams.get('url')!).href : '';
+  if (!url.startsWith(SITE_ANTIGO)) return NextResponse.json({ error: 'Endereço inválido.' }, { status: 400 });
+  const res = await fetch(url, { redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(15000) }).catch(() => null);
+  const type = res?.headers.get('content-type')?.split(';')[0] ?? '';
+  if (!res?.ok || !TYPES[type] || Number(res.headers.get('content-length') ?? 0) > 15 * 1024 * 1024) {
+    return NextResponse.json({ error: 'Não foi possível obter a foto do site antigo.' }, { status: 502 });
+  }
+  return new NextResponse(res.body, { headers: { 'content-type': type, 'cache-control': 'private, max-age=300' } });
+}
+
 /**
  * Grava a imagem editada na biblioteca (galeria, arquivo ou fotos partilhadas), no próprio servidor.
  * Substitui o ficheiro com o mesmo nome ou cria um novo (`name` = caminho de destino).
@@ -30,7 +47,7 @@ export async function POST(req: NextRequest) {
 
   const file = form?.get('file') as File | null;
   if (!form || !file) return NextResponse.json({ error: 'Nenhuma imagem enviada.' }, { status: 400 });
-  // Só os sítios da biblioteca: raiz da galeria, fotos das notícias, pastas do arquivo e fotos partilhadas.
+  // Só os sítios da biblioteca: raiz e pasta da galeria, fotos das notícias, pastas do arquivo e fotos partilhadas.
   if (!NAME.test(name) || name.includes('..')) return NextResponse.json({ error: 'Nome inválido.' }, { status: 400 });
   if (!TYPES[file.type]) return NextResponse.json({ error: 'Só são aceites imagens JPG, PNG, WEBP ou GIF.' }, { status: 400 });
   if (file.size > MAX_BYTES) return NextResponse.json({ error: 'A imagem editada excede 4 MB. Reduza as dimensões.' }, { status: 400 });
