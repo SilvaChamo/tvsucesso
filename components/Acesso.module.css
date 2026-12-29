@@ -31,7 +31,7 @@
 .aviso { margin-bottom: 10px; font-size: 12px; color: #b91c1c; }
 .fim { margin-top: 20px; font-size: clamp(12px, 11px + 0.25vw, 13px); color: #4b5563; }
 
-.logo { flex: none; width: clamp(64px, 9.4cqw, 86px); aspect-ratio: 1; border: 2px solid #e8b33f; border-radius: 50%; object-fit: cover; }
+.logo { flex: none; width: clamp(58px, 8.4cqw, 76px); aspect-ratio: 1; border: 2px solid #e8b33f; border-radius: 50%; object-fit: cover; }
 .feito { margin-bottom: 10px; font-size: 12px; color: #15803d; }
 /* Entrada do formulário: os campos abrem e sobem, um a seguir ao outro */
 .form > * { --espera: 0s; animation: surgir 0.55s ease-out both; animation-delay: var(--espera); }
