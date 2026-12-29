@@ -24,8 +24,10 @@ create table if not exists noticias (
   categorias text[] not null default '{}',
   destaque boolean not null default true,
   legenda text not null default '',
-  recorte jsonb
+  recorte jsonb,
+  autor text
 );
+alter table noticias add column if not exists autor text;
 create table if not exists definicoes (chave text primary key, valor jsonb, updated_at timestamptz not null default now());
 create table if not exists media_details (
   id uuid primary key default gen_random_uuid(),

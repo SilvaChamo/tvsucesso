@@ -665,6 +665,7 @@ export default function arrancar() {
       galeria: { title: "Galeria", desc: "Fotos das notícias e do site", head: [], cells: () => [], rows: () => [] },
       arquivo: { title: "Arquivo", desc: "Arquivo de fotos e ficheiros do site", head: [], cells: () => [], rows: () => [] },
       noticias: { title: "Notícias", desc: "Notícias do site da TV Sucesso", head: [], cells: () => [], rows: () => [] },
+      opiniao: { title: "Opinião", desc: "Artigos de opinião do site da TV Sucesso", head: [], cells: () => [], rows: () => [] },
       programas: {
         title: "Programas e horários",
         desc: "Programas do canal",
@@ -1666,7 +1667,8 @@ export default function arrancar() {
       // sem programas carregados não se mostra nada, para não anunciar o que não se sabe
       (c as HTMLElement).hidden = !seguir;
       if (!seguir) return;
-      let p = c!.children[2] as HTMLElement;
+      // Pela classe: o terceiro filho pode ser o botão «Voltar a …»
+      let p = c!.querySelector(".d-prox-ar") as HTMLElement;
       if (!p) {
         p = el("small", null, "d-prox-ar") as HTMLElement;
         c!.append(p);
@@ -1709,6 +1711,20 @@ export default function arrancar() {
         passo();
       });
     }
+    /* Que separador de «Moçambique em Concerto» mostra cada secção */
+    function concerto() {
+      const de: Record<string, string> = { cartas: "cartas", pedidos: "pedidos", interesses: "interesses", candidaturas: "interesses", participantes: "interesses" },
+        aba = de[sec],
+        abas = s!.querySelector(".d-abas") as HTMLElement | null,
+        magia = s!.querySelector(".d-magia") as HTMLElement | null;
+      if (!abas || !magia) return;
+      abas.hidden = !aba;
+      magia.hidden = aba != "interesses";
+      abas.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.vai == aba)));
+      magia.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vai == sec)));
+      s!.querySelector(".d-concerto")!.classList.toggle("is-active", !!aba);
+      if (aba) s!.querySelectorAll(".d-title span").forEach((t) => (t.textContent = "Moçambique em Concerto"));
+    }
     function open(id?: any) {
       sec = (SECS as any)[id] ? id : "dashboard";
       const c = (SECS as any)[sec];
@@ -1733,6 +1749,7 @@ export default function arrancar() {
               ? "Candidaturas"
               : (s!.querySelector(".mq-side [data-sec=" + sec + "]") as any)?.title || c.title;
         (s!.querySelector(".mq-head") as any)!.style.display = sec == "dashboard" ? "none" : "";
+        concerto();
       }
       s!.querySelectorAll("[data-sec]").forEach((b) => {
         const on =
@@ -1838,6 +1855,7 @@ export default function arrancar() {
     const REAIS = {
         galeria: "/gestao/galeria",
         noticias: "/gestao/noticias",
+        opiniao: "/gestao/opiniao",
         redes: "/gestao/redes",
         arquivo: "/gestao/arquivo",
         perfil: "/gestao/perfil",
@@ -1867,7 +1885,8 @@ export default function arrancar() {
       s!.querySelectorAll(".d-real").forEach((x) => ((x as any).hidden = x !== f));
       s!.querySelectorAll(".d-voltar").forEach((b) => ((b as any).hidden = (b as any).dataset.sec !== sec));
       s!.classList.toggle("sub", sec === "noticias");
-      s!.classList.toggle("conta", ["perfil", "senha", "utilizadores"].includes(sec));
+      s!.classList.toggle("usub", sec === "utilizadores");
+      s!.classList.toggle("conta", ["perfil", "senha"].includes(sec));
       s!.classList.toggle("psub", ["programas", "interesses", "candidaturas", "pedidos", "cartas", "participantes"].includes(sec));
       if (f) {
         (f as any).dataset.vista = "1";
@@ -1889,6 +1908,11 @@ export default function arrancar() {
       {
         let ult = b;
         [
+          [
+            "opiniao",
+            "Opinião",
+            '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></g>',
+          ],
           [
             "redes",
             "Redes sociais",
@@ -2011,41 +2035,25 @@ export default function arrancar() {
       };
       redes.onchange = () => redes.querySelector("input").setCustomValidity("");
     }
-    {
+    /* Submenus de Notícias e de Utilizadores: o mesmo desenho; a página de dentro recebe o item em «data-sub» */
+    const submenu = (classe: string, destino: string, itens: string[][]) => {
       const nav = s!.querySelector(".mq-side"),
-        cx = el("div", null, "d-nsub");
-      [
-        ["todas", "Todas as notícias"],
-        ["nova", "Adicionar nova"],
-        ["categorias", "Categorias"],
-        ["etiquetas", "Etiquetas"],
-        ["email", "Notícias por e-mail"],
-        ["reparar", "Reparar imagens"],
-        ["sincronizar", "Sincronizar WordPress"],
-      ].forEach(([k, t], i) => {
+        cx = el("div", null, classe);
+      itens.forEach(([k, t, d], i) => {
         const b = el("button");
         b.type = "button";
         b.title = t;
         b.setAttribute("aria-label", t);
-        const ic = {
-          todas: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
-          nova: "M12 5v14M5 12h14",
-          categorias: "M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
-          etiquetas: "M3 3h8l10 10-8 8L3 11zM7.5 7.5h.01",
-          email: "M3 5h18v14H3zM3 7l9 6 9-6",
-          reparar: "M14 6a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-3-3z",
-          sincronizar: "M21 12a9 9 0 0 1-15 6L3 16M3 12a9 9 0 0 1 15-6l3 2M21 3v5h-5M3 21v-5h5",
-        }[k];
         b.innerHTML =
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
-          ic +
+          d +
           '"/></svg><span></span>';
         b.lastChild.textContent = t;
         b.onclick = (e?: any) => {
           e.stopPropagation();
-          open("noticias");
-          history.replaceState(null, "", "#producao/noticias");
-          const f = criar("noticias");
+          open(destino);
+          history.replaceState(null, "", "#producao/" + destino);
+          const f = criar(destino);
           (f as any)!.dataset.sub = k;
           (f as any)!.contentWindow?.dispatchEvent(new Event("mq-sub"));
           cx.querySelectorAll("button").forEach((x?: any) => x.classList.toggle("on", x === b));
@@ -2054,6 +2062,22 @@ export default function arrancar() {
         cx.append(b);
       });
       nav!.append(cx);
+    };
+    submenu("d-nsub", "noticias", [
+      ["todas", "Todas as notícias", "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"],
+      ["nova", "Adicionar nova", "M12 5v14M5 12h14"],
+      ["categorias", "Categorias", "M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"],
+      ["etiquetas", "Etiquetas", "M3 3h8l10 10-8 8L3 11zM7.5 7.5h.01"],
+      ["email", "Notícias por e-mail", "M3 5h18v14H3zM3 7l9 6 9-6"],
+      ["reparar", "Reparar imagens", "M14 6a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-3-3z"],
+      ["sincronizar", "Sincronizar WordPress", "M21 12a9 9 0 0 1-15 6L3 16M3 12a9 9 0 0 1 15-6l3 2M21 3v5h-5M3 21v-5h5"],
+    ]);
+    submenu("d-usub", "utilizadores", [
+      ["todos", "Todos os utilizadores", "M9 11a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.5a4 4 0 0 1 0 7M18 14.5a6 6 0 0 1 4 5.5v1"],
+      ["novo", "Adicionar utilizador", "M10 11a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM3 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 4 1.5M19 14v6M16 17h6"],
+      ["perfil", "O seu perfil", "M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"],
+    ]);
+    {
     }
     {
       const nav = s!.querySelector(".mq-side"),
@@ -2063,13 +2087,48 @@ export default function arrancar() {
         if (b) cx.append(b);
       });
       nav!.append(cx);
+      // Lista de programas: cada um tem a sua página, com um separador por subprograma
+      const novo = (pai: Element, texto: string, sec: string, papel?: string) => {
+        const b = el("button", null) as HTMLButtonElement;
+        b.type = "button";
+        b.title = texto;
+        b.textContent = texto;
+        if (papel) b.setAttribute("role", papel);
+        b.dataset.vai = sec;
+        b.onclick = (e) => {
+          e.stopPropagation();
+          open(sec);
+          history.replaceState(null, "", "#producao/" + sec);
+        };
+        pai.append(b);
+        return b;
+      };
+      const prog = novo(cx!, "Moçambique em Concerto", "cartas");
+      prog.className = "d-concerto";
+      prog.innerHTML =
+        '<svg class="d-ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></g></svg><span>M. em concerto</span>';
+      const abas = el("div", null, "d-abas");
+      abas.setAttribute("role", "tablist");
+      novo(abas, "Porta da Esperança", "cartas", "tab");
+      novo(abas, "Terapia de Amor", "pedidos", "tab");
+      novo(abas, "Magia do Amor", "interesses", "tab");
+      abas.hidden = true;
+      s!.querySelector(".mq-main")!.prepend(abas as any);
+      const magia = el("div", null, "d-magia");
+      novo(magia, "Candidatos", "interesses");
+      novo(magia, "Candidaturas", "candidaturas");
+      novo(magia, "Participantes", "participantes");
+      magia.hidden = true;
+      s!.querySelector(".tvsg-fb-filter-bar .tvsg-fb-search-box")!.after(magia as any);
+      concerto();
     }
     s!.addEventListener("click", (e) => {
       const b = (e.target as any)!.closest("[data-sec]");
       if (!b) return;
       // Carregar outra vez no menu pai recolhe o submenu; a vez seguinte abre-o
-      const pai = b.matches(".mq-side>button") ? (({ noticias: "sub", programas: "psub" }) as any)[b.dataset.sec] : null,
-        recolher = pai && sec == b.dataset.sec && s!.classList.contains(pai);
+      const pai = b.matches(".mq-side>button") ? (({ noticias: "sub", programas: "psub", utilizadores: "usub" }) as any)[b.dataset.sec] : null,
+        // Só um clique de verdade recolhe: ao recarregar, o menu é «clicado» por código
+        recolher = e.isTrusted && pai && sec == b.dataset.sec && s!.classList.contains(pai);
       open(b.dataset.sec);
       history.replaceState(null, "", "#producao/" + sec);
       if (recolher) s!.classList.remove(pai);
@@ -2230,8 +2289,33 @@ export default function arrancar() {
 
   {
     (() => {
-      const marca = (ok?: any) => {
+      // Avatar da conta: a foto guardada ou a do email (Gravatar); sem nenhuma, ficam as iniciais
+      let comAvatar = false;
+      const avatar = () => {
+          if (comAvatar) return;
+          comAvatar = true;
+          void fetch("/api/perfil", { cache: "no-store" })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((c) => {
+              [c?.foto, c?.gravatar].filter(Boolean).reduceRight(
+                (senao: () => void, src: string) => () => {
+                  const img = new Image();
+                  img.onload = () => {
+                    const i = document.querySelector("#mq-producao .d-me i") as HTMLElement;
+                    i.textContent = "";
+                    i.style.background = `url("${src}") center / cover`;
+                  };
+                  img.onerror = senao;
+                  img.src = src;
+                },
+                () => {},
+              )();
+            })
+            .catch(() => {});
+        },
+        marca = (ok?: any) => {
           if (ok) {
+            avatar();
             localStorage.setItem("mqSessao", "1");
             document.documentElement.classList.add("sessao");
           } else localStorage.removeItem("mqSessao");
@@ -2288,8 +2372,12 @@ export default function arrancar() {
       setInterval(() => {
         const f = document.querySelector("iframe.d-real:not([hidden])"),
           d = f && (f as any).offsetParent && (f as any).contentDocument,
-          p = d && d.querySelector("dialog[open],.fixed.inset-0");
-        aberto = !!p;
+          p = d && d.querySelector("dialog[open],.fixed.inset-0"),
+          /* os detalhes do anexo ocupam a janela toda, como no painel comum: nada a escurecer */
+          cheio = !!(d && d.querySelector(".ecra-inteiro"));
+        document.querySelectorAll("iframe.d-real").forEach((x) => x.classList.toggle("ecra", cheio && x === f));
+        document.getElementById("mq-producao")?.classList.toggle("ecra", cheio);
+        aberto = !!p && !cheio;
         if (!aberto) {
           veu.style.display = "none";
           return;
@@ -2329,7 +2417,6 @@ export default function arrancar() {
       for (const [k, t, d] of [
         ["perfil", "Dados da conta", "M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0"],
         ["senha", "Mudar senha", "M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3"],
-        ["utilizadores", "Utilizadores", "M9 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM2 21a7 7 0 0 1 14 0M16 5a4 4 0 0 1 0 7M18 15a7 7 0 0 1 4 6"],
       ]) {
         const b = base.cloneNode(true);
         (b as any).dataset.sec = k;
@@ -2340,8 +2427,16 @@ export default function arrancar() {
         (b as any).classList.remove("is-active");
         nav!.append(b);
       }
-      /* Recarregar numa secção da conta: marcar o botão dela */ const h = location.hash.split("/")[1];
-      (nav!.querySelector(':scope>button.d-cc[data-sec="' + h + '"]') as any)?.click();
+      /* Utilizadores é um menu do painel, a seguir a Programas */
+      const u = base.cloneNode(true) as HTMLElement;
+      u.dataset.sec = "utilizadores";
+      u.title = "Utilizadores";
+      u.className = "";
+      u.querySelector("span")!.textContent = "Utilizadores";
+      u.querySelector(".d-ic g")!.innerHTML = '<path d="M9 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM2 21a7 7 0 0 1 14 0M16 5a4 4 0 0 1 0 7M18 15a7 7 0 0 1 4 6"/>';
+      nav!.querySelector(":scope>button[data-sec=programas]")!.after(u);
+      /* Recarregar numa secção com botão próprio daqui: marcar o botão dela */ const h = location.hash.split("/")[1];
+      (nav!.querySelector(':scope>button:is(.d-cc,[data-sec=utilizadores])[data-sec="' + h + '"]') as any)?.click();
     })();
   }
 
@@ -2356,6 +2451,10 @@ export default function arrancar() {
           m = d && d.querySelector("main");
         if (!m) return;
         if (innerWidth < 901) {
+          (f as any).style.removeProperty("height");
+          return;
+        }
+        if (d.querySelector(".ecra-inteiro")) {
           (f as any).style.removeProperty("height");
           return;
         }

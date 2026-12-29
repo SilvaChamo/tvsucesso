@@ -949,3 +949,99 @@ dialog.popup-escuro button[value="ok"] { background: #e5a93c; border-color: #e5a
 .ec-admin.ec-admin .capa-cartao.capa-cartao, .ec-admin.ec-admin .capa-cartao.capa-cartao > img { border-radius: 8px 8px 0 0 !important; }
 /* O separador activo leva o cinzento da página */
 .ec-admin.ec-admin.ec-admin button.aba-tab.aba-tab.aba-tab.aba-tab[aria-selected="true"] { background-color: #f0f1f3 !important; border-color: #ccd0d4 #ccd0d4 transparent !important; }
+.popup-escuro.cheio.rola { overflow-y: auto; }
+/* «Copiar URL» e «Arquivar» são ligações de texto: douradas, sem a faixa do botão principal */
+.popup-escuro.cheio.rola button[class*="cor-principal"]:not([class*="bg-[var"]) { background: transparent !important; color: #e5a93c !important; }
+
+/* Galeria: botões e campos um pouco mais baixos (32px em vez de 36) */
+.ec-admin.ec-admin.ec-admin .galeria-baixa :is(.h-8, .h-9):not(.ecra-inteiro *) { height: clamp(30px, 29.1px + .28vw, 32px) !important; min-height: 0 !important; }
+.ec-admin.ec-admin.ec-admin .galeria-baixa .w-9.h-9:not(.ecra-inteiro *) { width: clamp(30px, 29.1px + .28vw, 32px) !important; min-width: 0 !important; }
+
+/* Barra de clarear e escurecer: linha fina, com a parte percorrida a cheio */
+.ec-admin input.barra-fina { appearance: none; height: 14px; margin: 0; padding: 0; border: 0; cursor: pointer; background: linear-gradient(to right, var(--cor-principal) var(--p), #ccd0d4 var(--p)) center / 100% 3px no-repeat; }
+.ec-admin input.barra-fina::-webkit-slider-thumb { appearance: none; width: 12px; height: 12px; border-radius: 50%; background: var(--cor-principal); }
+.ec-admin input.barra-fina::-moz-range-thumb { width: 12px; height: 12px; border: 0; border-radius: 50%; background: var(--cor-principal); }
+
+/* Utilizadores e «O seu perfil», como no painel único; as letras acompanham o ecrã */
+.contas { --t: clamp(12px, 11.55px + .14vw, 13px); font-size: var(--t); color: #2c3338; }
+.contas header { margin-bottom: 20px; }
+.contas h1 { font-size: clamp(18px, 1.2vw + 13px, 24px); font-weight: 400; color: #1d2327; }
+.contas header p, .contas small, .contas .estado { margin-top: 4px; color: #50575e; }
+.contas small { display: block; font-size: clamp(11px, 10.55px + .14vw, 12px); }
+.contas .estado { margin-top: 12px; }
+.contas h2 { margin: 28px 0 4px; padding-bottom: 8px; border-bottom: 1px solid #ccd0d4; font-size: 14px; font-weight: 600; color: #1d2327; }
+.contas section > h2 { margin-bottom: 16px; }
+.contas section > h2:first-child { margin-top: 0; }
+.contas h3 { font-size: 16px; font-weight: 600; color: #1d2327; overflow-wrap: anywhere; }
+.contas .linha { display: grid; gap: 6px; padding: 12px; border-bottom: 1px solid #e2e4e7; }
+.contas .rot { font-weight: 600; color: #1d2327; }
+.contas .linha > div > :is(input, textarea, .senha, button[aria-haspopup]), .contas .linha > div > div:not(.foto) { max-width: 300px; }
+.contas .linha > div > textarea { max-width: 500px; }
+.contas :is(input:not([type="checkbox"], [type="file"]), textarea, button[aria-haspopup]) { width: 100%; height: 36px; padding: 0 10px; border: 1px solid #ccd0d4; background-color: #fff; font-size: var(--t); color: #1d2327; outline: none; }
+.contas textarea { height: auto; padding-block: 8px; resize: none; }
+.contas input:disabled { background-color: #f0f0f1; }
+.contas :is(input, textarea):focus { border-color: #1c2e5c; }
+.contas .lido { display: flex; min-height: 36px; align-items: center; color: #50575e; }
+.contas .senha { position: relative; display: block; }
+.contas .senha input { padding-right: 40px; }
+.contas .senha button { position: absolute; top: 0; right: 0; display: flex; width: 36px; height: 36px; align-items: center; justify-content: center; color: #646970; }
+.contas .bt { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; gap: 6px; padding: 0 14px; border: 1px solid #ccd0d4; background: #fff; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.contas .bt.cheio { border-color: #1c2e5c; background: #1c2e5c; color: #fff; }
+.contas .bt.contorno { border-color: #1c2e5c; color: #1c2e5c; }
+.contas .bt.perigo { color: #d63638; }
+.contas .bt.simples { border: 0; background: none; color: #50575e; }
+.contas .bt:disabled { opacity: .6; }
+.contas .botoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.contas .foto { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.contas .foto .botoes { margin-top: 8px; }
+.contas .av { display: inline-flex; width: 40px; height: 40px; flex-shrink: 0; align-items: center; justify-content: center; border-radius: 9999px; object-fit: cover; background: #1c2e5c; font-size: var(--t); font-weight: 700; color: #fff; }
+.contas .av-g { width: clamp(72px, 61px + 3.4vw, 96px); height: clamp(72px, 61px + 3.4vw, 96px); font-size: clamp(20px, 16px + 1.1vw, 28px); }
+.contas .sobre { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; border-radius: 9999px !important; background: rgba(0, 0, 0, .4); color: #fff; opacity: 0; }
+.contas .sobre:hover, .contas .sobre:focus-visible { opacity: 1; }
+.contas .caixa { border: 1px solid #ccd0d4; border-radius: 8px; background: #fff; }
+.contas .caixa .topo { padding: clamp(14px, 10px + 1.2vw, 24px); border-bottom: 1px solid #ccd0d4; }
+.contas section { padding: clamp(14px, 10px + 1.2vw, 24px); }
+.contas .duas, .contas .tres { display: grid; gap: 16px 24px; }
+.contas .duas > div { display: grid; align-content: start; gap: 16px; }
+.contas .campo { display: grid; align-content: start; gap: 4px; min-width: 0; }
+.contas .rodape { border-top: 1px solid #ccd0d4; padding: 16px clamp(14px, 10px + 1.2vw, 24px); }
+.contas .etiqueta { display: inline-block; margin-top: 4px; padding: 2px 8px; border: 1px solid #ccd0d4; border-radius: 6px; background: #f6f7f7; font-size: clamp(10px, 9.55px + .14vw, 11px); font-weight: 600; color: #50575e; }
+.contas .erro, .contas .certo { margin-bottom: 16px; padding: 8px 14px; border: 1px solid #f0c0c0; border-radius: 6px; background: #fdf0f0; color: #b32d2e; }
+.contas .certo { border-color: #a7d8b0; background: #edf8ef; color: #1e6b2f; }
+.contas .valor { overflow-wrap: anywhere; color: #50575e; }
+.contas a, .contas .lig { color: #1c2e5c; }
+.contas a:hover, .contas .lig:hover { text-decoration: underline; }
+.contas .barra { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 18px; }
+/* Barra como a das notícias: 12px, sem negrito */
+.contas .barra :is(.bt, input) { font-size: 12px; font-weight: 400; }
+.contas .barra > .bt { color: #1c2e5c; }
+.contas .barra > .bt:hover { background: #f6f7f7; }
+@media (min-width: 1500px) { .contas .bt, .contas .barra :is(.bt, input) { font-size: 14px; } }
+.contas .barra > .lotes { width: clamp(132px, 108px + 3.5vw, 157px); }
+.contas .barra > .papeis { width: clamp(150px, 100px + 8vw, 212px); }
+.contas .barra .fim { display: flex; flex: 1 1 260px; justify-content: flex-end; gap: 8px; min-width: 0; }
+.contas .barra .fim input { flex: 0 1 265px; min-width: 0; }
+.contas .quem { display: flex; align-items: center; gap: 12px; }
+.contas .quem .nome { text-align: left; font-weight: 700; color: #1c2e5c; }
+.contas .quem .nome:hover { color: #159bdb; }
+@media (min-width: 768px) {
+  .contas .linha { grid-template-columns: 12rem minmax(0, 1fr); gap: 12px; }
+  .contas .duas { grid-template-columns: 1fr 1fr; }
+  .contas .tres { grid-template-columns: 1fr 1fr 1fr; }
+}
+/* Listas que abrem: o modelo escuro dos popups do projecto */
+.ec-admin.contas [role="listbox"] { border-color: rgba(148, 163, 184, .35) !important; border-top: 2px solid #e5a93c !important; background: #0f1729 !important; }
+.ec-admin.contas [role="listbox"] button { color: #e2e8f0 !important; font-size: var(--t); }
+.ec-admin.contas [role="listbox"] button:hover { background: #172036 !important; }
+.ec-admin.contas [role="listbox"] [aria-selected="true"] button { color: #e5a93c !important; }
+/* Numa só linha sempre que cabe: a pesquisa e os selectores encolhem */
+@media (min-width: 700px) {
+  .contas .barra { flex-wrap: nowrap; }
+  .contas .barra > :is(.lotes, .papeis) { flex: 0 1 auto; min-width: 0; }
+  .contas .barra > .bt, .contas .barra .fim .bt { flex-shrink: 0; }
+  .contas .barra .fim { flex-basis: 0; }
+}
+@media (max-width: 480px) {
+  .contas .barra > :is(.lotes, .papeis) { flex: 1 0 calc(100% - 96px); min-width: 0; }
+  .contas .barra > .bt { width: 84px; }
+}

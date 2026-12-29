@@ -6,7 +6,7 @@ import Entrada from "@/components/gestao/Entrada";
 import RedesSociais from "@/components/gestao/noticias/RedesSociais";
 
 /** As páginas copiadas da ESJ, abertas dentro da área branca do painel */
-export default function Embutido({ pagina }: { pagina: "noticias" | "redes" }) {
+export default function Embutido({ pagina }: { pagina: "noticias" | "opiniao" | "redes" }) {
   const [aviso, setAviso] = useState("");
   const avisar = (m: string) => {
     setAviso(m);
@@ -23,7 +23,7 @@ export default function Embutido({ pagina }: { pagina: "noticias" | "redes" }) {
         {pagina === "redes" ? (
           <RedesSociais />
         ) : (
-          <NoticiasPainel onAction={avisar} onIrNewsletter={() => avisar("Os horários de envio criam-se na secção Newsletter, que não faz parte deste painel")} />
+          <NoticiasPainel opiniao={pagina === "opiniao"} onAction={avisar} onIrNewsletter={() => avisar("Os horários de envio criam-se na secção Newsletter, que não faz parte deste painel")} />
         )}
       </Entrada>
     </main>

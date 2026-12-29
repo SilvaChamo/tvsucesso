@@ -33,14 +33,12 @@ const estadoDe = (n: NoticiaGestao): EstadoNoticia => n.estado ?? "publicado";
 const temFoto = (n: NoticiaGestao) => !!n.image && n.image !== "/studentes.jpg";
 
 // Medidas do painel dos jornais
-const botaoTopo = "flex h-9 items-center justify-center gap-1.5 whitespace-nowrap px-4 text-sm font-normal md:h-9 md:px-2.5 md:text-[12px] min-[1500px]:h-9 min-[1500px]:px-4 min-[1500px]:text-sm";
+import { botaoTopo, cabeca, celula, coluna, linhaLista, rodapeLista, tabela } from "@/components/gestao/lista";
 const icone = "inline-flex h-9 w-9 shrink-0 items-center justify-center border md:h-9 md:w-9 min-[1500px]:h-9 min-[1500px]:w-9";
 const botaoColuna = "!h-6 !min-h-0 whitespace-nowrap border px-3 text-[12px] font-semibold";
 const campo = "w-full h-9 px-2 border border-[#ccd0d4] bg-white text-[12px] min-[1500px]:text-sm";
 const etiqueta = "block text-[11px] min-[1500px]:text-[12px] font-bold mb-1";
 // Os títulos das colunas são sempre maiores do que o texto das linhas
-const coluna = "p-3 px-2 min-[1500px]:px-3 text-[13px] min-[1500px]:text-[15px]";
-const celula = "p-3 px-2 min-[1500px]:px-3 align-top text-[#50575e]";
 
 /** Verificações simples do que ajuda uma notícia a ser encontrada. */
 function verificacoes(n: NoticiaGestao) {
@@ -52,7 +50,9 @@ function verificacoes(n: NoticiaGestao) {
   ];
 }
 
-export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction: (m: string) => void; onIrNewsletter: () => void }) {
+export default function NoticiasPainel({ onAction, onIrNewsletter, opiniao = false }: { onAction: (m: string) => void; onIrNewsletter: () => void; opiniao?: boolean }) {
+  // O menu «Opinião» é esta lista, só com os artigos dessa categoria
+  const seccao = opiniao ? "Opinião" : "Notícias";
   const [itens, setItens] = useState<NoticiaGestao[] | null>(null);
   const [erro, setErro] = useState("");
   /** `undefined` = lista; `null` = notícia nova. */
@@ -103,7 +103,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction
       .catch(() => {});
   useEffect(lerCategorias, []);
 
-  useVoltar(aEditar === undefined && vista !== "activas" ? "Notícias" : null, () => setVista("activas"));
+  useVoltar(aEditar === undefined && vista !== "activas" ? seccao : null, () => setVista("activas"));
   // Submenu «Notícias» do painel
   useEffect(() => {
     const ir = () => {
@@ -135,6 +135,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction
   const filtradas = todas.filter((n) => {
     const estado = estadoDe(n);
     if (vista === "activas" ? estado === "arquivado" || estado === "lixo" : estado !== vista) return false;
+    if (opiniao && !n.categorias?.includes("Opinião")) return false;
     if (pesquisa && !n.title.toLowerCase().includes(pesquisa.trim().toLowerCase())) return false;
     return !categoria || Boolean(n.categorias?.includes(categoria));
   });
@@ -302,6 +303,8 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction
         <NoticiaForm
           key={aEditar?.slug ?? "nova"}
           noticia={aEditar}
+          seccao={seccao}
+          categoriasIniciais={opiniao ? ["Opinião"] : []}
           categoriasUsadas={categorias}
           onAction={onAction}
           onSair={() => {
@@ -319,9 +322,9 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction
 
       <div className="mb-[18px] flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col items-stretch gap-3 [&>button]:justify-center sm:flex-row sm:flex-wrap sm:items-center md:flex-nowrap md:gap-2 min-[1500px]:gap-4">
-          <button type="button" onClick={() => setAEditar(null)} className={`${botaoTopo} border border-[color:var(--cor-principal)] bg-white text-[color:var(--cor-principal)] hover:bg-[#f6f7f7]`}>
+          <button type="button" onClick={() => setAEditar(null)} className={`${botaoTopo} border border-[#ccd0d4] bg-white text-[color:var(--cor-principal)] hover:bg-[#f6f7f7]`}>
             <Plus className="h-4 w-4" />
-            Adicionar nova
+            {opiniao ? "Escrever artigo" : "Adicionar nova"}
           </button>
           {categoria && (
             <button type="button" title="Mostrar todas as categorias" onClick={() => setCategoria("")} className={`${botaoTopo} whitespace-nowrap border border-[#ccd0d4] bg-white text-[#1d2327]`}>
@@ -359,9 +362,9 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction
       </div>
 
       <div className="overflow-x-auto border border-[#ccd0d4] bg-white">
-        <table className="w-full border-collapse text-[12px] max-[819px]:text-[11px] max-[819px]:[&_th]:!text-[12px] max-[819px]:[&_tr>*:nth-child(2)]:!pr-1 max-[819px]:[&_tr>*:nth-child(n+3)]:!px-1 min-[1500px]:text-[13px] [&_tr>*]:!px-[15px] [&_tr>*:first-child]:!pl-2.5 [&_tr>*:first-child]:!pr-1 [&_tr>*:nth-child(2)]:!pl-1 [&_tr>*:not(:nth-child(2)):not([colspan])]:w-px [&_tr>*:nth-child(n+3)]:whitespace-nowrap [&_tr>*:nth-child(n+3)]:!pl-[7px] [&_tr>*:nth-child(n+3):not(:last-child)]:!pr-[8px]">
+        <table className={tabela}>
           <thead>
-            <tr className="border-b border-[#ccd0d4] bg-white text-left font-bold text-[#2c3338]">
+            <tr className={cabeca}>
               <th className="w-10 p-2 text-center text-[13px] min-[1500px]:text-[15px]">
                 <input
                   type="checkbox"
@@ -371,7 +374,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction
                 />
               </th>
               {marcadas.length > 0 ? (
-                <th colSpan={5} className={coluna}>
+                <th colSpan={opiniao ? 6 : 5} className={coluna}>
                   <div className="-my-0.5 flex h-6 items-center gap-2">
                     {(
                       [
@@ -398,6 +401,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction
               ) : (
                 <>
                   <th className={`${coluna} min-[1500px]:min-w-[300px]`}>Título</th>
+                  {opiniao && <th className={coluna}>Autor</th>}
                   <th className={`${coluna} max-md:hidden`}>Categorias</th>
                   <th className={coluna}>Data</th>
                   <th className={coluna}>Hits</th>
@@ -409,19 +413,19 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction
           <tbody>
             {itens === null ? (
               <tr>
-                <td colSpan={6} className="p-10">
+                <td colSpan={opiniao ? 7 : 6} className="p-10">
                   <CarregandoTexto texto="" />
                 </td>
               </tr>
             ) : erro ? (
               <tr>
-                <td colSpan={6} className="bg-red-50 p-10 text-center font-medium text-red-600">
+                <td colSpan={opiniao ? 7 : 6} className="bg-red-50 p-10 text-center font-medium text-red-600">
                   {erro}
                 </td>
               </tr>
             ) : visiveis.length === 0 ? (
               <tr>
-                <td colSpan={6} className="p-10 text-center text-gray-500">
+                <td colSpan={opiniao ? 7 : 6} className="p-10 text-center text-gray-500">
                   Nenhum artigo encontrado
                 </td>
               </tr>
@@ -449,7 +453,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction
                 ];
                 return (
                   <Fragment key={n.slug}>
-                    <tr className={`group border-b border-[#f0f0f1] hover:bg-[#f6f7f7] ${marcadas.includes(n.slug) ? "bg-[#eaf6fc]" : i % 2 ? "bg-[#f9f9f9]" : "bg-white"}`}>
+                    <tr className={linhaLista(marcadas.includes(n.slug), i)}>
                       <td className="p-2 pt-4 text-center align-top">
                         <input
                           type="checkbox"
@@ -501,6 +505,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction
                           </div>
                         </div>
                       </td>
+                      {opiniao && <td className={celula}>{n.autor || "—"}</td>}
                       <td className={`${celula} max-md:hidden`}>
                         {(n.categorias ?? []).length === 0
                           ? "Sem categoria"
@@ -547,7 +552,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction
                     </tr>
                     {rapida?.slug === n.slug && (
                       <tr className="border-b border-[#ccd0d4] bg-[#f6f7f7]">
-                        <td colSpan={6} className="p-6 max-md:p-3">
+                        <td colSpan={opiniao ? 7 : 6} className="p-6 max-md:p-3">
                           <h4 className="mb-4 text-[13px] font-bold uppercase text-[#1d2327] min-[1500px]:text-[14px]">Edição Rápida</h4>
                           <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
                             <div className="space-y-4">
@@ -650,7 +655,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, }: { onAction
         </table>
       </div>
 
-      <div className="mt-3 flex flex-wrap items-center justify-center gap-x-6 gap-y-3 whitespace-nowrap text-[13px] text-[#50575e]">
+      <div className={rodapeLista}>
         <div className="flex items-center gap-3 max-md:hidden">
           <label className="flex items-center gap-1.5">
             Por página:

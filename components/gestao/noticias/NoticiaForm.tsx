@@ -75,19 +75,24 @@ type Props = {
   noticia: NoticiaGestao | null;
   /** Categorias já usadas noutras notícias. */
   categoriasUsadas: string[];
+  /** Secção do painel de onde se veio, para o botão «Voltar». */
+  seccao?: string;
+  /** Categorias já escolhidas num artigo novo. */
+  categoriasIniciais?: string[];
   onSair: () => void;
   onAction: (mensagem: string) => void;
 };
 
-export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onAction }: Props) {
+export default function NoticiaForm({ noticia, categoriasUsadas, seccao = "Notícias", categoriasIniciais = [], onSair, onAction }: Props) {
   const [titulo, setTitulo] = useState(noticia?.title ?? "");
   const [conteudo, setConteudo] = useState(() => paraHtmlEditor((noticia?.body ?? []).join("\n")));
   const [resumo, setResumo] = useState(noticia?.excerpt ?? "");
   const [estado, setEstado] = useState<EstadoNoticia>(noticia?.estado && noticia.estado !== "lixo" ? noticia.estado : "publicado");
-  const [categorias, setCategorias] = useState<string[]>(noticia?.categorias ?? []);
+  const [categorias, setCategorias] = useState<string[]>(noticia?.categorias ?? categoriasIniciais);
   const [destaque, setDestaque] = useState(noticia?.destaque ?? true);
   const [foto, setFoto] = useState(noticia && noticia.image !== "/studentes.jpg" ? noticia.image : "");
   const [legenda, setLegenda] = useState(noticia?.legenda ?? "");
+  const [autor, setAutor] = useState(noticia?.autor ?? "");
   const [manterData, setManterData] = useState(!!noticia && (noticia.estado ?? "publicado") === "publicado");
   const [ocupado, setOcupado] = useState(false);
   const [escolher, setEscolher] = useState(false);
@@ -104,7 +109,7 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
   const aEnviar = useRef<Promise<string> | null>(null);
   const tituloRef = useRef<HTMLTextAreaElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
-  useVoltar("Notícias", onSair);
+  useVoltar(seccao, onSair);
   // Dentro do painel o título vai para o topo dele; aberto sozinho, fica aqui
   const [noTopo, setNoTopo] = useState(false);
   const tituloPagina = noticia ? "Editar artigo" : "Adicionar artigo";
@@ -302,6 +307,7 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
         legenda: imagem ? legenda.trim() : "",
         recorte: original && area ? { url: imagem, original, rect: area } : null,
         data: manterData ? noticia?.published_at : undefined,
+        autor: categorias.includes("Opinião") ? autor : undefined,
       });
       const redes = estado === "publicado" && redesMarcadas.length ? ` · ${await partilhar(slug)}` : "";
       onAction((estado === "publicado" ? "A notícia foi publicada em /noticias" : "A notícia foi guardada") + redes);
@@ -492,6 +498,14 @@ export default function NoticiaForm({ noticia, categoriasUsadas, onSair, onActio
               <p className="mt-1 text-right text-[12px] text-[#646970]">Sem limite de texto: nos cartões mostram-se 2 linhas</p>
             </div>
           </div>
+          {categorias.includes("Opinião") && (
+            <div className={`${cartao} overflow-hidden`}>
+              <h2 className="border-b border-[#ccd0d4] p-3 text-[14px] font-semibold text-[#1d2327]">Autor</h2>
+              <div className="p-4">
+                <input type="text" aria-label="Autor" maxLength={120} value={autor} onChange={(e) => setAutor(e.target.value)} placeholder="Nome de quem escreveu" className={`${campo} h-9 px-2 text-[14px]`} />
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="flex w-full flex-col gap-[18px] min-[640px]:sticky min-[640px]:w-[clamp(210px,26vw,262px)] min-[640px]:shrink-0 min-[640px]:self-start">{ordem.map((c) => cartoes[c])}</div>

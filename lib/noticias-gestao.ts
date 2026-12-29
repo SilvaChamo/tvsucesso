@@ -29,6 +29,7 @@ export type NoticiaGestao = {
   destaque: boolean | null;
   legenda: string | null;
   recorte: Recorte | null;
+  autor?: string | null;
 };
 
 const dataPorExtenso = (iso: string) =>
@@ -37,7 +38,7 @@ const dataPorExtenso = (iso: string) =>
 export async function listarNoticiasPainel(): Promise<NoticiaGestao[]> {
   const { data, error } = await createBrowserSupabase()
     .from("noticias")
-    .select("slug, title, excerpt, body, image, estado, views, published_at, categorias, destaque, legenda, recorte")
+    .select("slug, title, excerpt, body, image, estado, views, published_at, categorias, destaque, legenda, recorte, autor")
     .order("published_at", { ascending: false });
   if (error) throw error;
   return (data ?? []) as NoticiaGestao[];
@@ -59,6 +60,8 @@ export async function gravarNoticia(input: {
   recorte: Recorte | null;
   /** Data de publicação a manter; vazio = a de agora. */
   data?: string;
+  /** Quem escreveu, nos artigos de opinião; sem valor não se mexe no que já lá está. */
+  autor?: string;
 }) {
   const supabase = createBrowserSupabase();
   const publicadaEm = input.data || new Date().toISOString();
@@ -75,6 +78,7 @@ export async function gravarNoticia(input: {
     recorte: input.recorte,
     published_at: publicadaEm,
     date_label: dataPorExtenso(publicadaEm),
+    ...(input.autor === undefined ? {} : { autor: input.autor.trim() || null }),
   };
 
   if (input.slug) {
