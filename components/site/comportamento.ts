@@ -1,4 +1,5 @@
 // Comportamento da página principal e do painel da produção (antes dentro do HTML). Corre uma vez, depois de a marcação existir
+import { emissaoAgora } from "@/lib/grelha";
 declare const FB: any;
 declare global {
   interface Window {
@@ -852,6 +853,7 @@ export default function arrancar() {
       .then((j) => {
         if (j) {
           programas = j.programas;
+          if (s!.querySelector(".d-ar")) emissao();
           if (sec == "programas") draw();
         }
       })
@@ -1566,10 +1568,11 @@ export default function arrancar() {
       const x = (e: any): number => (e ? e.offsetLeft + x(e.offsetParent) : 0);
       // no computador o destaque acaba na borda do painel branco: se passar dela, a curva fica com um degrau
       const painel = s!.querySelector(".d-content"),
-        largura = painel && innerWidth > 900 ? x(painel) - x(b) : (b as any).offsetWidth + 2;
+        largura = painel && innerWidth > 900 ? x(painel) - x(b) + 2 : (b as any).offsetWidth + 2;
       Object.assign((i as any)!.style, {
         left: (b as any).offsetLeft + "px",
-        top: (b as any).offsetTop + "px",
+        // a posição exacta (offsetTop arredonda e deixava um degrau de 1px na linha do painel)
+        top: getComputedStyle(b).top == "auto" ? (b as any).offsetTop + "px" : getComputedStyle(b).top,
         width: largura + "px",
         height: (b as any).offsetHeight + "px",
       });
@@ -1583,27 +1586,22 @@ export default function arrancar() {
         c!.append(el("small"), el("b"));
         s!.querySelector(".d-me")!.after((c as any));
       }
-      const d = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Maputo" })),
-        m = d.getHours() * 60 + d.getMinutes(),
-        dom = d.getDay() == 0;
-      const prox =
-          m < 960
-            ? ["A seguir, hoje", "Batidas, 16:00"]
-            : dom && m < 1050
-              ? ["A seguir, hoje", "Concerto, 17:30"]
-              : ["A seguir, amanhã", "Batidas, 16:00"],
-        t = onAir("mec") ? ["No ar agora", "Concerto, até 19:30"] : onAir("batidas") ? ["No ar agora", "Batidas, até 18:00"] : prox;
-      c!.children[0].textContent = t[0];
-      c!.children[1].textContent = t[1];
-      // com um programa no ar, o próximo continua à vista
-      let p = c!.children[2];
+      const { no, seguir } = emissaoAgora(programas, new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Maputo" })));
+      // sem programas carregados não se mostra nada, para não anunciar o que não se sabe
+      (c as HTMLElement).hidden = !seguir;
+      if (!seguir) return;
+      let p = c!.children[2] as HTMLElement;
       if (!p) {
-        p = el("small", null, "d-prox-ar");
+        p = el("small", null, "d-prox-ar") as HTMLElement;
         c!.append(p);
       }
-      p.textContent = t == prox ? "" : prox.join(": ");
-      (p as any).hidden = t == prox;
-      c!.classList.toggle("on", t[0] == "No ar agora");
+      c!.children[0].textContent = no ? "No ar agora, até " + no.ate : `A seguir, ${seguir.quando} às ${seguir.hora}`;
+      c!.children[1].textContent = no ? no.nome : seguir.nome;
+      p.textContent = no ? `A seguir, ${seguir.hora}: ${seguir.nome}` : "";
+      p.hidden = !no;
+      // o nome comprido corta com reticências; inteiro ao passar o rato
+      (c as HTMLElement).title = (no ? no.nome + ". " : "") + `A seguir, ${seguir.quando} às ${seguir.hora}: ${seguir.nome}`;
+      c!.classList.toggle("on", !!no);
     }
     setInterval(() => {
       if (s!.querySelector(".d-ar")) emissao();

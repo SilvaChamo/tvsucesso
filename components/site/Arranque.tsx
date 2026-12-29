@@ -11,7 +11,15 @@ export default function Arranque() {
     if (!el || el.dataset.ok) return;
     el.dataset.ok = "1";
     arrancar();
-    document.getElementById("mq-espera")?.remove();
+    // os estilos do painel só descem para quem o abre (ou já tem sessão); a página espera por eles
+    const painel = () => location.hash.startsWith("#producao") || localStorage.getItem("mqSessao");
+    const mostrar = () => document.getElementById("mq-espera")?.remove();
+    const carregar = () => import("./estiloPainel");
+    if (painel()) carregar().finally(mostrar);
+    else {
+      mostrar();
+      addEventListener("hashchange", () => painel() && carregar());
+    }
   }, []);
   return <span ref={marca} className="marca-arranque" hidden />;
 }
