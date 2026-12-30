@@ -1,8 +1,14 @@
 import { NextResponse } from "next/server";
 import { pedirSuperAdmin } from "@/lib/gestao-api-auth";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import base from "@/lib/programas.json";
 
 export const dynamic = "force-dynamic";
+
+const edicoes = async () => {
+  const db = getSupabaseAdmin();
+  return (db && (await db.from("definicoes").select("valor").eq("chave", "videos-edicoes").maybeSingle()).data?.valor) || {};
+};
 
 const CANAL = "UCFsS7qMsi7OLtsORePv0axg"; // @TVSucessomoz
 // Programas que já não cabem nos 15 últimos do canal: procuram-se pelo nome
@@ -67,15 +73,18 @@ async function doPrograma(nome: string) {
 export async function GET(req: Request) {
   const nomes = new URL(req.url).searchParams.getAll("programa").filter((n) => base.some((p) => p.nome === n)).slice(0, 30);
   if (nomes.length) return NextResponse.json({ videos: (await Promise.all(nomes.map(doPrograma))).flat() });
-  if (!(await pedirSuperAdmin())) return NextResponse.json({ error: "Inicie a sessão" }, { status: 401 });
+  // «site»: a página pública mostra a mesma lista do painel, com o que lá se mudou, apagou ou acrescentou
+  const site = new URL(req.url).searchParams.has("site");
+  if (!site && !(await pedirSuperAdmin())) return NextResponse.json({ error: "Inicie a sessão" }, { status: 401 });
+  const juntar = async (dados: object) => NextResponse.json(site ? { ...dados, edicoes: await edicoes() } : dados);
   if (!guardado || Date.now() > guardado.ate) {
     const [novos, ...achados] = await Promise.all([recentes(), ...PROCURAR.map(procurar)]);
     const vistos = new Set<string>();
     const unicos = (l: Video[]) => l.filter((v) => v.titulo && !vistos.has(v.id) && !!vistos.add(v.id));
     const dados = { recentes: unicos(novos), arquivo: unicos(achados.flat()) };
     // Uma leitura falhada não fica guardada
-    if (!dados.recentes.length || !dados.arquivo.length) return NextResponse.json(dados);
+    if (!dados.recentes.length || !dados.arquivo.length) return juntar(dados);
     guardado = { ate: Date.now() + 3600_000, dados };
   }
-  return NextResponse.json(guardado.dados);
+  return juntar(guardado.dados);
 }

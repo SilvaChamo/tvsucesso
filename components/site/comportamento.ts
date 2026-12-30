@@ -453,7 +453,7 @@ export default function arrancar() {
     $("#mq-entretenimento .tvsg-fb-card").forEach((c) => {
       const sub = c.querySelector(".tvsg-fb-subtitle")?.textContent.trim(),
         nome = c.dataset.program == "batidas" ? "Batidas" : sub == "Moçambique em Concerto" ? "Magia do Amor" : sub,
-        fica = (!cat || catDe(nome) == cat) && (!prog || nome == prog || (prog == "Moçambique em Concerto" && c.dataset.program != "batidas"));
+        fica = !c.dataset.apagado && (!cat || (c.dataset.cat || catDe(nome)) == cat) && (!prog || nome == prog || (prog == "Moçambique em Concerto" && c.dataset.program != "batidas"));
       if (fica) delete c.dataset.fora;
       else c.dataset.fora = "1";
     });
@@ -490,8 +490,8 @@ export default function arrancar() {
     encher("cats", "Todas as categorias", categorias, cat);
     encher("progs", "Todos os programas", programas, prog);
     $(".mq-top .mq-pill").forEach((b) => b.classList.toggle("is-active", !cat && !prog));
-    // os vídeos do canal juntam-se aos da página; as três rubricas só têm os da página
-    const faltam = prog ? (doConcerto.slice(1).includes(prog) ? [] : [prog]) : cat ? daAba.filter((n) => catDe(n) == cat) : daAba;
+    // os vídeos são os mesmos do painel (canal e o que lá se mudou), mais os de cada programa
+    const faltam = prog ? [prog] : cat ? daAba.filter((n) => catDe(n) == cat) : daAba;
     const aviso = (texto: string) => {
       grelha.querySelector(".mq-nada")?.remove();
       const p = document.createElement("p");
@@ -500,35 +500,76 @@ export default function arrancar() {
       grelha.append(p);
     };
     paginar();
-    if (!faltam.length && !grelha.querySelector(".tvsg-fb-card:not([data-fora])")) aviso("Ainda não há vídeos");
-    if (!faltam.length || !document.querySelector("#mq-entretenimento.on")) return;
+    if (!document.querySelector("#mq-entretenimento.on")) return;
     if (!grelha.querySelector(".tvsg-fb-card:not([data-fora])")) aviso("A carregar os vídeos…");
-    fetch("/api/videos-youtube?" + faltam.map((n) => "programa=" + encodeURIComponent(n)).join("&"))
-      .then((r) => (r.ok ? r.json() : Promise.reject()))
-      .then((j) => {
+    const ler = (q: string) => fetch("/api/videos-youtube?" + q, { cache: "no-store" }).then((r) => (r.ok ? r.json() : Promise.reject()));
+    Promise.all([ler("site"), ler(faltam.map((n) => "programa=" + encodeURIComponent(n)).join("&")).catch(() => ({ videos: [] }))])
+      .then(([painel, outros]) => {
         if (vez != pedido) return;
         grelha.querySelector(".mq-nada")?.remove();
-        const molde = grelha.querySelector(".tvsg-fb-card:not(.mq-yt)")!,
-          chave = (t: string) => t.toLowerCase().replace(/[^a-z0-9à-ú]+/g, ""),
-          ja = new Set([...grelha.querySelectorAll(".tvsg-fb-card h3")].map((h) => chave(h.textContent || "")));
-        for (const v of j.videos) {
-          if (ja.has(chave(v.titulo))) continue;
-          const c = molde.cloneNode(true) as HTMLElement;
+        const edicoes: Record<string, any> = painel.edicoes || {},
+          molde = grelha.querySelector(".tvsg-fb-card:not(.mq-yt)")!,
+          chave = (t: string) =>
+            " " + t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/magia de amor/g, "magia do amor").trim() + " ",
+          nomes = [...doConcerto.slice(1), ...[...COM_VIDEO].sort((a, b) => b.length - a.length)],
+          serve = (nome: string, c?: string) => (prog ? nome == prog || (prog == "Moçambique em Concerto" && doConcerto.includes(nome)) : daAba.concat(doConcerto).includes(nome) && (!cat || (c || catDe(nome)) == cat));
+        // os cartões da própria página também obedecem ao painel
+        const ja = new Set<string>(),
+          vistos = new Set<string>();
+        grelha.querySelectorAll<HTMLElement>(".tvsg-fb-card:not(.mq-yt)").forEach((c) => {
+          const url = JSON.parse(c.dataset.tvsgFbVideo || "{}").url,
+            e = edicoes[url],
+            h = c.querySelector("h3")!;
+          ja.add(chave(h.textContent || ""));
+          if (!url) return;
+          vistos.add(url);
+          if (!e) return;
+          if (e.titulo) h.textContent = e.titulo;
+          if (e.img) c.querySelector("img")!.src = e.img;
+          if (e.prog) c.querySelector(".tvsg-fb-subtitle")!.textContent = e.prog;
+          if (e.cat) c.dataset.cat = e.cat;
+          if (e.apagado) (c.dataset.apagado = "1"), (c.dataset.fora = "1");
+          else if (e.prog) serve(e.prog, e.cat) ? delete c.dataset.fora : (c.dataset.fora = "1");
+        });
+        const doCanal = (v: any) => ({
+          url: "https://www.youtube.com/watch?v=" + v.id,
+          titulo: v.titulo,
+          prog: v.programa || nomes.find((n) => chave(v.titulo).includes(chave(n))),
+          img: "https://i.ytimg.com/vi/" + v.id + "/mqdefault.jpg",
+          vistas: v.vistas,
+        });
+        const lista = [...painel.recentes.map(doCanal), ...(outros.videos || []).map(doCanal), ...painel.arquivo.map(doCanal)];
+        const noFeed = new Set(lista.map((v) => v.url)),
+          soPainel = Object.entries(edicoes)
+            .filter(([u]) => !noFeed.has(u))
+            .map(([u, e]) => ({ ...(e as any), url: u }))
+            .sort((a, b) => (b.criado || "").localeCompare(a.criado || ""));
+        for (const base of [...soPainel, ...lista]) {
+          if (vistos.has(base.url)) continue;
+          vistos.add(base.url);
+          const e = edicoes[base.url],
+            v = { ...base, ...e };
+          if (v.apagado || !v.titulo || !v.prog || !serve(v.prog, v.cat) || ja.has(chave(v.titulo))) continue;
+          ja.add(chave(v.titulo));
+          const c = molde.cloneNode(true) as HTMLElement,
+            yt = String(v.url).match(/(?:youtu\.be\/|v=|shorts\/|live\/)([\w-]{11})/)?.[1];
           c.classList.add("mq-yt");
           c.removeAttribute("data-tvsg-fb-video");
           c.removeAttribute("style");
           delete c.dataset.sub;
           delete c.dataset.fora;
+          delete c.dataset.apagado;
           c.dataset.program = "canal";
-          c.dataset.yt = v.id;
+          if (yt) c.dataset.yt = yt;
+          else c.dataset.tvsgFbVideo = JSON.stringify({ url: v.url, title: v.titulo });
           c.dataset.vistas = v.vistas || "";
           c.setAttribute("aria-label", "Reproduzir: " + v.titulo);
           c.querySelector(".tvsg-fb-stats")?.remove();
           const img = c.querySelector("img")!;
-          img.src = "https://i.ytimg.com/vi/" + v.id + "/mqdefault.jpg";
+          img.src = v.img || (yt ? "https://i.ytimg.com/vi/" + yt + "/mqdefault.jpg" : img.src);
           img.alt = v.titulo;
           c.querySelector("h3")!.textContent = v.titulo;
-          c.querySelector(".tvsg-fb-subtitle")!.textContent = v.programa;
+          c.querySelector(".tvsg-fb-subtitle")!.textContent = v.prog;
           grelha.append(c);
         }
         if (!grelha.querySelector(".tvsg-fb-card:not([data-fora])")) aviso("Ainda não há vídeos");
