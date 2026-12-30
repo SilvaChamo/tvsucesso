@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/lib/base-dados';
 import { requireAuth } from '@/lib/arquivo-guarda';
 import { bucket } from '@/lib/jornal';
+import { fotoExterna } from '@/lib/fotos-externas';
+import { pedir } from '@/lib/noticias-externas';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,19 +17,16 @@ const TYPES: Record<string, string> = { 'image/jpeg': 'jpg', 'image/png': 'png',
 const MAX_BYTES = 4 * 1024 * 1024; // limite do pedido
 const NAME = /^(?:(?:galeria(?:\/albuns\/[\w-]+)?|arquivo\/[a-z0-9-]+|partilhado\/imagens|news|wp\/\d{4}\/\d{2})\/)?[A-Za-z0-9][\w.\-]*\.(?:jpe?g|png|webp|gif)$/i;
 
-/** Endereço das fotos das notícias que ficaram no site antigo; só daqui se vai buscar. */
-const SITE_ANTIGO = 'https://tvsucesso.co.mz/wp-content/uploads/';
-
-/** Traz uma foto do site antigo pelo servidor: esse site não deixa o navegador editá-la. */
+/** Traz uma foto de outro site (lista fechada) pelo servidor: esses sites não deixam o navegador editá-la. */
 export async function GET(req: NextRequest) {
   const guard = await requireAuth('usar_media', 'gerir_biblioteca', 'upload_imagens', 'publicar_artigos');
   if ('error' in guard) return guard.error;
-  const url = URL.canParse(req.nextUrl.searchParams.get('url') ?? '') ? new URL(req.nextUrl.searchParams.get('url')!).href : '';
-  if (!url.startsWith(SITE_ANTIGO)) return NextResponse.json({ error: 'Endereço inválido.' }, { status: 400 });
-  const res = await fetch(url, { redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(15000) }).catch(() => null);
+  const url = req.nextUrl.searchParams.get('url') ?? '';
+  if (!fotoExterna(url)) return NextResponse.json({ error: 'Endereço inválido.' }, { status: 400 });
+  const res = await pedir(url, 15000).catch(() => null); // só segue redireccionamentos dentro do mesmo site
   const type = res?.headers.get('content-type')?.split(';')[0] ?? '';
   if (!res?.ok || !TYPES[type] || Number(res.headers.get('content-length') ?? 0) > 15 * 1024 * 1024) {
-    return NextResponse.json({ error: 'Não foi possível obter a foto do site antigo.' }, { status: 502 });
+    return NextResponse.json({ error: 'Não foi possível obter a foto do site de origem.' }, { status: 502 });
   }
   return new NextResponse(res.body, { headers: { 'content-type': type, 'cache-control': 'private, max-age=300' } });
 }
@@ -63,6 +62,9 @@ export async function POST(req: NextRequest) {
   }
 
   if (exists) {
+    // Primeira edição com histórico: a base é a foto de agora; uma original mais antiga fica guardada à parte
+    const { data: h } = await supabaseAdmin.from('media_details').select('edicao').eq('file_name', name).maybeSingle();
+    if (!h?.edicao) await supabaseAdmin.storage.from(BUCKET).move(`_originais/${name}`, `_originais/anteriores/${Date.now()}/${name}`);
     const { error: copyError } = await supabaseAdmin.storage.from(BUCKET).copy(name, `_originais/${name}`);
     if (copyError && !/exist|duplicate|409/i.test(copyError.message)) return NextResponse.json({ error: 'Não foi possível guardar o original. A foto não foi alterada.' }, { status: 500 });
   }
@@ -74,4 +76,27 @@ export async function POST(req: NextRequest) {
   });
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ name, url: supabaseAdmin.storage.from(BUCKET).getPublicUrl(name).data.publicUrl });
+}
+
+/** Histórico da foto e, para a que veio de outro site, a notícia passa a usar a da biblioteca.
+ *  No servidor porque pelo navegador só o administrador pode escrever nestas tabelas. */
+export async function PATCH(req: NextRequest) {
+  const guard = await requireAuth('usar_media', 'gerir_biblioteca', 'upload_imagens', 'publicar_artigos');
+  if ('error' in guard) return guard.error;
+  const { name, edicao, de } = (await req.json().catch(() => ({}))) as { name?: string; edicao?: unknown; de?: string };
+  if (!name || !NAME.test(name) || name.includes('..')) return NextResponse.json({ error: 'Nome inválido.' }, { status: 400 });
+  // Mexer no histórico ou na notícia pede a mesma permissão que substituir a foto
+  const manager = await requireAuth('gerir_biblioteca', 'publicar_artigos');
+  if ('error' in manager) return manager.error;
+  if (de) {
+    const image = supabaseAdmin.storage.from(BUCKET).getPublicUrl(name).data.publicUrl;
+    const { data, error } = await supabaseAdmin.from('noticias').update({ image }).eq('image', de).select('id');
+    if (error || !data?.length) return NextResponse.json({ error: 'A foto foi guardada, mas a notícia não foi actualizada.' }, { status: 500 });
+  }
+  if (edicao !== undefined) {
+    if (edicao !== null && (!Array.isArray(edicao) || edicao.length > 20)) return NextResponse.json({ error: 'Histórico inválido.' }, { status: 400 });
+    const { error } = await supabaseAdmin.from('media_details').upsert({ file_name: name, edicao }, { onConflict: 'file_name' });
+    if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  }
+  return NextResponse.json({ ok: true });
 }

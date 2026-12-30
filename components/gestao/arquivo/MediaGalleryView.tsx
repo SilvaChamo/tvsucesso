@@ -25,20 +25,14 @@ import {
   FileArchive,
 } from 'lucide-react';
 import { SkeletonMediaGrid } from '@/components/gestao/arquivo/Skeleton';
-import { prepareImage, prepareWebp } from '@/lib/client-image';
-import EditorFoto, { fonteEditavel, tipoDaFoto, type Formato } from '@/components/gestao/arquivo/EditorFoto';
+import { adoptarFoto, gravarEdicao, prepareImage, prepareWebp, replacePhoto } from '@/lib/client-image';
+import EditorFoto, { fonteEditavel, notaAoGuardar, tipoDaFoto, type Formato } from '@/components/gestao/arquivo/EditorFoto';
+import DetalhesFoto from '@/components/gestao/arquivo/DetalhesFoto';
 import ArquivoFolders, { type FolderInfo } from '@/components/gestao/arquivo/ArquivoFolders';
 import AdminSelect from '@/components/gestao/noticias/AdminSelect';
 
 const supabase = createBrowserSupabase();
 const BUCKET_NAME = 'tvsucesso-media';
-
-/** Nome de ficheiro para a cópia de uma foto do site antigo: sem acentos nem espaços, e único. */
-const nomeDeCopia = (url: string) => {
-  const leaf = new URL(url).pathname.split('/').pop()!.replace(/\.[^.]+$/, '');
-  const limpo = leaf.normalize('NFD').replace(/[\u0300-\u036f]|%[0-9A-F]{2}/gi, '').replace(/[^\w-]+/g, '-').replace(/^[-_]+|[-_]+$/g, '');
-  return `${limpo || 'foto'}-${Date.now().toString(36)}`;
-};
 
 interface StorageFile {
   name: string;
@@ -392,7 +386,13 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
     setSelectedFile(file);
     setIsEditingImage(false); // Reset edit mode
     setFullPhoto(false);
-    if (file.metadata?.mimetype?.startsWith('image/')) abrirEditor(file); // a foto abre logo no editor
+    // Abre nos detalhes (nome e textos); o editor só pelo botão «Editar imagem»
+    if (!file.metadata?.size && file.metadata?.mimetype?.startsWith('image/')) {
+      void fetch(fonteEditavel(getPublicUrl(file.name)))
+        .then((r) => (r.ok ? r.blob() : null))
+        .then((b) => b && setSelectedFile((f: StorageFile | null) => (f && f.name === file.name ? { ...f, metadata: { ...f.metadata, size: b.size } } : f)))
+        .catch(() => {});
+    }
     // Carregar metadados do DB
     const { data } = await supabase.from('media_details').select('*').eq('file_name', file.name).single();
     if (data) {
@@ -405,32 +405,29 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
     } else {
       setMetadata({
         alt_text: '',
-        title: file.name.split('-').slice(0, -1).join('-') || file.name,
+        title: (file.name.split('/').pop() || file.name).replace(/\.[a-z0-9]+(\?.*)?$/i, ''),
         caption: '',
         description: ''
       });
     }
   };
 
-  // Guardar a foto editada: substitui a da biblioteca (ou cria uma cópia, se for do site antigo)
-  const guardarEdicao = async (blob: Blob, formato: Formato) => {
+  // Guardar a foto editada
+  const guardarEdicao = async (blob: Blob) => {
     if (!selectedFile) return;
-    // Foto do site antigo: não há o que substituir, guarda-se uma cópia nova na galeria
-    const antiga = /^https?:/.test(selectedFile.name);
-    const extension = antiga ? ({ 'image/png': '.png', 'image/webp': '.webp' }[blob.type] ?? '.jpg') : formato === 'webp' ? '.webp' : formato === 'jpeg' ? '.jpg' : '.' + selectedFile.name.split('.').pop();
-    const newFileName = (antiga ? `galeria/${nomeDeCopia(selectedFile.name)}` : selectedFile.name.replace(/\.[^/.]+$/, '')) + extension;
-
-    // Grava pelo servidor (a gravação a partir do navegador falha sem aviso)
-    const form = new FormData();
-    form.append('file', new File([blob], newFileName.split('/').pop() || 'imagem', { type: blob.type }));
-    form.append('name', newFileName);
-    const res = await fetch('/api/admin/media/replace', { method: 'POST', credentials: 'include', body: form });
-    const body = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(body.error || 'Não foi possível guardar a imagem.');
-
-    aviso(antiga ? 'Cópia nova guardada na galeria' : 'Imagem processada e guardada com sucesso!');
+    // Grava por cima da própria foto (sem cópias); a de outro site passa primeiro para a biblioteca
+    const externa = /^https?:/.test(selectedFile.name);
+    const origem = externa ? await adoptarFoto(selectedFile.name) : getPublicUrl(selectedFile.name);
+    const url = await replacePhoto(origem, new File([blob], 'imagem', { type: blob.type }));
+    if (!url) throw new Error('Não tem permissão para substituir esta foto.');
+    if (externa) {
+      const res = await gravarEdicao({ name: decodeURIComponent(url.split('?')[0].split('/tvsucesso-media/')[1]), de: selectedFile.name });
+      if (!res.ok) throw new Error('A foto foi guardada, mas a notícia não foi actualizada.');
+    }
     setIsEditingImage(false);
+    setSelectedFile(null); // guardar sai da janela
     loadImages();
+    return url;
   };
 
   const saveMetadata = async () => {
@@ -895,7 +892,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
 
             <div className="relative flex-1 flex flex-col md:flex-row overflow-y-auto md:overflow-hidden bg-[#f0f0f1]">
               {/* Image Preview Area */}
-              <div className="shrink-0 md:flex-1 md:shrink p-4 flex flex-col items-center [justify-content:safe_center] md:overflow-auto bg-checkerboard">
+              <div className={`shrink-0 md:flex-1 md:shrink flex flex-col items-center [justify-content:safe_center] bg-checkerboard ${isEditingImage ? 'min-h-0 md:overflow-hidden' : 'p-4 md:overflow-auto'}`}>
                 {!isEditingImage ? (
                   <>
                     <img 
@@ -921,8 +918,8 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                     key={editSource}
                     src={editSource}
                     tipo={selectedFile.metadata?.mimetype || tipoDaFoto(selectedFile.name)}
-                    tamanho={selectedFile.metadata?.size || 0}
-                    nota={/^https?:/.test(selectedFile.name) ? 'Ao guardar, é criada uma cópia na galeria' : 'Ao guardar, a foto é substituída'}
+                    tamanho={selectedFile.metadata?.size}
+                    nota={notaAoGuardar(selectedFile.name)}
                     aoGuardar={guardarEdicao}
                     aoCancelar={() => setIsEditingImage(false)}
                     aoVoltar={() => setIsEditingImage(false)}
@@ -930,63 +927,16 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                 )}
               </div>
 
-              {/* Detail Sidebar */}
-              <div className="popup-escuro cheio rola shrink-0 md:shrink w-full md:w-[300px] bg-[#f6f7f7] border-l border-[#ccd0d4] overflow-y-auto p-4 space-y-4">
-                <div className="text-[12px] text-[#50575e] space-y-1 break-all">
-                  <p><strong>Carregado em:</strong> {selectedFile.created_at ? new Date(selectedFile.created_at).toLocaleDateString('pt-PT') : '-'}</p>
-                  <p><strong>Nome:</strong> {selectedFile.name.split('/').pop()}</p>
-                  <p><strong>Tipo:</strong> {selectedFile.metadata?.mimetype}</p>
-                  <p><strong>Tamanho:</strong> {formatSize(selectedFile.metadata?.size || 0)}</p>
-                </div>
-
-                <hr className="border-[#ccd0d4]" />
-
-                <div className="space-y-4">
-                  <div className="flex flex-col gap-1">
-                    <label className="text-[12px] font-semibold text-[#50575e]">Texto alternativo</label>
-                    <textarea 
-                      value={metadata.alt_text}
-                      onChange={(e) => setMetadata({...metadata, alt_text: e.target.value})}
-                      className="w-full text-xs border border-[#ccd0d4] p-1.5 focus:border-[color:var(--cor-principal)] outline-none h-14 rounded-[3px]"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-[12px] font-semibold text-[#50575e]">Título</label>
-                    <input 
-                      type="text"
-                      value={metadata.title}
-                      onChange={(e) => setMetadata({...metadata, title: e.target.value})}
-                      className="w-full text-xs border border-[#ccd0d4] p-1.5 focus:border-[color:var(--cor-principal)] outline-none rounded-[3px]"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-[12px] font-semibold text-[#50575e]">Legenda</label>
-                    <textarea 
-                      value={metadata.caption}
-                      onChange={(e) => setMetadata({...metadata, caption: e.target.value})}
-                      className="w-full text-xs border border-[#ccd0d4] p-1.5 focus:border-[color:var(--cor-principal)] outline-none h-14 rounded-[3px]"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-[12px] font-semibold text-[#50575e]">Descrição</label>
-                    <textarea 
-                      value={metadata.description}
-                      onChange={(e) => setMetadata({...metadata, description: e.target.value})}
-                      className="w-full text-xs border border-[#ccd0d4] p-1.5 focus:border-[color:var(--cor-principal)] outline-none h-20 rounded-[3px]"
-                    />
-                  </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="text-[12px] font-semibold text-[#50575e]">URL do ficheiro</label>
-                    <input 
-                      type="text"
-                      readOnly
-                      value={getPublicUrl(selectedFile.name)}
-                      className="w-full text-[11px] border border-[#ccd0d4] p-1.5 bg-[#f0f0f1] rounded-[3px]"
-                    />
-                    <button onClick={() => copyUrl(selectedFile.name)} className="text-[11px] text-[color:var(--cor-principal)] hover:underline text-left mt-1">Copiar URL</button>
-                  </div>
-                </div>
-
+              {!isEditingImage && (
+              <DetalhesFoto
+                carregada={selectedFile.created_at}
+                nome={selectedFile.name.split('/').pop() || selectedFile.name}
+                tipo={selectedFile.metadata?.mimetype}
+                bytes={selectedFile.metadata?.size}
+                url={getPublicUrl(selectedFile.name)}
+                valor={metadata}
+                mudar={setMetadata}
+              >
                 {busyMsg && <p className="text-xs font-semibold text-[color:var(--cor-escura)]">{busyMsg}</p>}
 
                 <div className="pt-4 border-t border-[#ccd0d4] flex justify-between items-center">
@@ -1003,7 +953,8 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                     {savingMetadata ? 'A guardar...' : 'Guardar'}
                   </button>
                 </div>
-              </div>
+              </DetalhesFoto>
+              )}
             </div>
           </div>
         )}

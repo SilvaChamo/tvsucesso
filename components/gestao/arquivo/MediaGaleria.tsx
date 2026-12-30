@@ -1,7 +1,7 @@
 'use client';
 
 import { Suspense, useEffect, useState } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import MediaGalleryView, { type MediaSource } from '@/components/gestao/arquivo/MediaGalleryView';
 import { useAuth } from '@/lib/arquivo-conta';
@@ -20,6 +20,7 @@ const TABS: { id: MediaSource; label: string; short: string }[] = [
  */
 function GaleriaInner({ initialSource = 'galeria', initialPasta = '', embedded, uploadHere, bare, binMode, fourCols, refreshKey = 0 }: { initialSource?: MediaSource; initialPasta?: string; embedded?: boolean; uploadHere?: boolean; bare?: boolean; binMode?: boolean; fourCols?: boolean; refreshKey?: number }) {
   const params = useSearchParams();
+  const router = useRouter();
   const pickId = params.get('escolher');
   const [source, setSource] = useState<MediaSource>(initialSource);
   const [folders, setFolders] = useState<FolderInfo[]>([]);
@@ -87,8 +88,8 @@ function GaleriaInner({ initialSource = 'galeria', initialPasta = '', embedded, 
     <>
     <MobileSelect
       value={source}
-      onChange={(v) => { setSource(v as MediaSource); setPasta(''); }}
-      options={visibleTabs.map((t) => ({ value: t.id, label: t.label }))}
+      onChange={(v) => { if (v === 'limpeza') { router.push('/gestao/galeria/limpeza'); return; } setSource(v as MediaSource); setPasta(''); }}
+      options={[...visibleTabs.map((t) => ({ value: t.id, label: t.label })), ...(canSeeShared && !embedded && !pick ? [{ value: 'limpeza', label: 'Limpeza' }] : [])]}
       ariaLabel="Origem das fotos"
       className="min-w-0 flex-1 md:hidden"
     />
@@ -104,6 +105,9 @@ function GaleriaInner({ initialSource = 'galeria', initialPasta = '', embedded, 
           <span className="hidden 2xl:inline">{t.label}</span>
         </button>
       ))}
+      {canSeeShared && !embedded && !pick && (
+        <button type="button" onClick={() => router.push('/gestao/galeria/limpeza')} className="h-8 shrink-0 whitespace-nowrap rounded-[3px] border border-[#ccd0d4] bg-white px-3 text-[10px] text-[#50575e] hover:bg-[#f6f7f7] sm:text-xs md:text-[11px] xl:text-xs 2xl:text-sm">Limpeza</button>
+      )}
     </div>
     </>
   );

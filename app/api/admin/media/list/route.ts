@@ -81,7 +81,7 @@ export async function GET(req: Request) {
       for (const n of (data ?? []) as { image: string | null; published_at: string }[]) {
         if (!n.image || !/^https?:\/\//.test(n.image) || n.image.includes(`/${BUCKET}/`) || vistas.has(n.image)) continue;
         vistas.add(n.image);
-        files.push({ name: n.image, id: n.image, created_at: n.published_at, metadata: {} });
+        files.push({ name: n.image, id: n.image, created_at: n.published_at, metadata: { mimetype: `image/${/\.(png|webp|gif)(?=$|[?#])/i.exec(n.image)?.[1].toLowerCase() ?? 'jpeg'}` } });
       }
     }
     files.sort((a, b) => String(b.created_at ?? '').localeCompare(String(a.created_at ?? '')));

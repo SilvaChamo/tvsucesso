@@ -1,3 +1,4 @@
+import { fotoExterna } from '@/lib/fotos-externas';
 /**
  * Prepara uma foto no próprio navegador antes de a enviar: roda pela orientação, reduz o lado maior a `max` px e
  * grava em JPEG. Fotos já pequenas, GIF e SVG seguem como estão. Torna o envio rápido (centenas de KB, não dezenas de MB).
@@ -157,6 +158,21 @@ export async function replacePhoto(url: string, file: File): Promise<string | nu
   throw new Error(body.error || 'Não foi possível guardar a foto.');
 }
 
+/** Foto de fora da biblioteca: entra nela tal como está, para se editar sem perder a original */
+export async function adoptarFoto(url: string): Promise<string> {
+  const res = await fetch(fotoExterna(url.split('?')[0]) ? `/api/admin/media/replace?url=${encodeURIComponent(url)}` : url);
+  if (!res.ok) throw new Error('Não foi possível obter a foto.');
+  const blob = await res.blob();
+  const ext = { 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' }[blob.type] ?? 'jpg';
+  const form = new FormData();
+  form.append('file', new File([blob], `foto.${ext}`, { type: blob.type }));
+  form.append('name', `news/foto-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${ext}`);
+  const sent = await fetch('/api/admin/media/replace', { method: 'POST', credentials: 'include', body: form });
+  const body = await sent.json().catch(() => ({}));
+  if (!sent.ok) throw new Error(body.error || 'Não foi possível guardar a foto.');
+  return body.url;
+}
+
 export async function restorePhoto(current: string, original: string): Promise<string> {
   if (!original.includes(ORIGINALS)) return original;
   const res = await fetch(`${original}?v=${Date.now()}`);
@@ -164,5 +180,11 @@ export async function restorePhoto(current: string, original: string): Promise<s
   const blob = await res.blob();
   const restored = await replacePhoto(current, new File([blob], 'original', { type: blob.type }));
   if (!restored) throw new Error('Não tem permissão para repor esta foto.');
+  const name = decodeURIComponent(current.split('?')[0].split(MARK)[1]);
+  await gravarEdicao({ name, edicao: null });
   return restored;
 }
+
+/** Grava o histórico da foto (e troca a foto da notícia, quando vem `de`). Devolve a resposta do servidor */
+export const gravarEdicao = (corpo: { name: string; edicao?: unknown; de?: string }) =>
+  fetch('/api/admin/media/replace', { method: 'PATCH', credentials: 'include', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) });
