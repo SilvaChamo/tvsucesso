@@ -30,7 +30,7 @@ export default function NoticiasEmailPainel({ onAbrir, onMudou }: { onAbrir: (sl
   const [share, setShare] = useState(true);
   const [busy, setBusy] = useState<'guardar' | 'verificar' | ''>('');
   const [msg, setMsg] = useState<{ tipo: 'ok' | 'erro'; texto: string } | null>(null);
-  const [aba, setAba] = useState<'info' | 'noticias'>('info');
+  const [aba, setAba] = useState<'info' | 'noticias'>('noticias');
 
   const load = useCallback(async () => {
     const res = await fetch('/api/noticias-email', { cache: 'no-store' });
@@ -76,7 +76,10 @@ export default function NoticiasEmailPainel({ onAbrir, onMudou }: { onAbrir: (sl
   return (
     <div className="cantos text-[#2c3338]">
       <div className="mb-[18px] flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-        <p className="min-w-0 max-w-xl text-[13px] text-[#50575e]">Envie um Word com notícias para o e-mail da redacção: o sistema lê o e-mail e cria cada notícia</p>
+        <div className="min-w-0 max-w-xl">
+          <h2 className="text-[16px] font-bold text-[#1d2327]">Publicação automática</h2>
+          <p className="mt-1 text-[13px] text-[#50575e]">Envie um Word com notícias para o e-mail da Redacção e o sistema lê e cria cada notícia</p>
+        </div>
         <div className="flex shrink-0 gap-2">
           <a href="/api/noticias-email/modelo" className="botao flex h-9 items-center gap-1.5 border border-[color:var(--cor-principal)] px-4 text-[13px] font-medium text-[color:var(--cor-principal)] hover:bg-[#f0f7f4]">
             <Download className="h-4 w-4" /> Modelo de Word
@@ -92,9 +95,10 @@ export default function NoticiasEmailPainel({ onAbrir, onMudou }: { onAbrir: (sl
       )}
       {msg && <div className={`mb-4 cartao border px-4 py-2 text-[13px] ${msg.tipo === 'ok' ? 'border-green-200 bg-green-50 text-green-800' : 'border-red-200 bg-red-50 text-red-700'}`}>{msg.texto}</div>}
 
-      <div className="mb-[18px] flex border-b border-[#ccd0d4]">
-        {([['info', 'Explicação e definições'], ['noticias', `Notícias recebidas${itens.length ? ` (${itens.length})` : ''}`]] as const).map(([id, nome]) => (
-          <button key={id} type="button" onClick={() => setAba(id)} className={`-mb-px px-5 py-2.5 text-[13px] font-medium ${aba === id ? 'border-b-2 border-[color:var(--cor-principal)] text-[color:var(--cor-escura)]' : 'text-[#50575e] hover:text-[color:var(--cor-escura)]'}`}>{nome}</button>
+      {/* Botões e não separadores: os separadores são os das «Pendentes», por cima */}
+      <div className="mb-[18px] flex flex-wrap gap-2">
+        {([['noticias', `Notícias recebidas${itens.length ? ` (${itens.length})` : ''}`], ['info', 'Explicação e definições']] as const).map(([id, nome]) => (
+          <button key={id} type="button" aria-pressed={aba === id} onClick={() => setAba(id)} className={`h-9 whitespace-nowrap border px-4 text-[13px] font-medium ${aba === id ? 'border-[color:var(--cor-principal)] bg-[var(--cor-principal)] text-white' : 'border-[#ccd0d4] bg-white text-[#50575e] hover:bg-[#f6f7f7]'}`}>{nome}</button>
         ))}
       </div>
 

@@ -9,7 +9,7 @@ import AdminSelect from "./AdminSelect";
 import RedesCartao, { activa, REDES, type Partilha, type Rede } from "./RedesCartao";
 import ImageChooser, { uploadToLibrary, type ChosenImage } from "./ImageChooser";
 import NewsPreview from "./NewsPreview";
-import { originalOf, replacePhoto, restorePhoto, type CropRect } from "@/lib/client-image";
+import { adoptarFoto, originalOf, replacePhoto, restorePhoto, type CropRect } from "@/lib/client-image";
 import { JanelaFoto, fonteEditavel, notaAoGuardar, tipoDaFoto, type Formato } from "@/components/gestao/arquivo/EditorFoto";
 import { paraHtmlEditor } from "@/lib/html-noticia";
 import { gravarNoticia, type EstadoNoticia, type NoticiaGestao } from "@/lib/noticias-gestao";
@@ -272,13 +272,14 @@ export default function NoticiaForm({ noticia, categoriasUsadas, seccao = "Notí
     const atual = foto.startsWith("blob:") && aEnviar.current ? await aEnviar.current : foto;
     const ficheiro = new File([blob], `destaque.${blob.type.split("/")[1].replace("jpeg", "jpg")}`, { type: blob.type });
     // Grava por cima da própria foto; só as do site antigo (ou sem permissão) viram uma foto nova
-    const url = (await replacePhoto(atual, ficheiro)) ?? (await uploadToLibrary(ficheiro, titulo));
+    const url = (await replacePhoto(atual, ficheiro)) ?? (await replacePhoto(await adoptarFoto(atual), ficheiro)) ?? (await uploadToLibrary(ficheiro, titulo));
     const antes = await originalOf(url);
     aEnviar.current = null;
     setFoto(url);
     setOriginal((o) => (antes !== url ? antes : o || atual));
     setArea(rect);
     setEditar(null);
+    return url;
   };
   const repor = async () => {
     if (!original) return;
@@ -524,6 +525,7 @@ export default function NoticiaForm({ noticia, categoriasUsadas, seccao = "Notí
           tipo={tipoDaFoto(editar.src)}
           nota={notaAoGuardar(editar.src)}
           recortarJa={editar.recortarJa}
+          clarearJa={!editar.recortarJa}
           aoGuardar={guardarFoto}
           aoCancelar={() => setEditar(null)}
           aoRepor={original ? () => { setEditar(null); void repor(); } : undefined}

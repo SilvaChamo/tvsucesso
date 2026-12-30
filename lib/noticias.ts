@@ -1,4 +1,22 @@
-import { getSupabase, getSupabaseCached } from "@/lib/supabase";
+import { createClient } from "@supabase/supabase-js";
+import { getSupabase } from "@/lib/supabase";
+import { ESQUEMA, supabaseUrl } from "@/lib/supabase-env";
+import { inicioDoTexto } from "@/lib/assinaturas-types";
+
+/**
+ * Leitura no servidor com a chave de serviço (a base esconde as exclusivas à chave pública), guardada 60 s.
+ * Por isso cada leitura tem de filtrar o estado «publicado» e cortar o texto das exclusivas.
+ */
+function leitura() {
+  const url = supabaseUrl();
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!url || !key) return null;
+  return createClient(url, key, {
+    db: { schema: ESQUEMA, retry: false },
+    auth: { autoRefreshToken: false, persistSession: false },
+    global: { fetch: (input, init) => fetch(input, { ...init, next: { revalidate: 60 } }) },
+  });
+}
 
 export type Noticia = {
   slug: string;
@@ -11,6 +29,7 @@ export type Noticia = {
   categorias?: string[];
   legenda?: string;
   destaque?: boolean;
+  exclusiva?: boolean;
 };
 
 export const noticias: Noticia[] = [];
@@ -29,6 +48,7 @@ type NoticiaRow = {
   categorias?: string[] | null;
   legenda?: string | null;
   destaque?: boolean | null;
+  exclusiva?: boolean | null;
 };
 
 function fromRow(row: NoticiaRow): Noticia {
@@ -38,7 +58,8 @@ function fromRow(row: NoticiaRow): Noticia {
     title: row.title,
     excerpt: row.excerpt,
     image: row.image,
-    body: row.body ?? [],
+    body: row.exclusiva ? [inicioDoTexto(row.body ?? [])] : row.body ?? [],
+    exclusiva: row.exclusiva ?? false,
     views: row.views ?? 0,
     categorias: row.categorias ?? [],
     legenda: row.legenda ?? "",
@@ -46,27 +67,16 @@ function fromRow(row: NoticiaRow): Noticia {
   };
 }
 
-function visivel(row: NoticiaRow) {
-  return !row.estado || row.estado === "publicado";
-}
-
 export async function listNoticias(): Promise<Noticia[]> {
-  const supabase = getSupabaseCached(60);
+  const supabase = leitura();
   if (!supabase) return noticias;
-  const comEstado = await supabase
-    .from("noticias")
-    .select("slug, date_label, title, excerpt, image, body, estado, destaque, categorias")
-    .order("published_at", { ascending: false });
-  // A base de dados manda: uma notícia retirada no painel não volta pela lista fixa
-  if (!comEstado.error && comEstado.data) {
-    return comEstado.data.filter(visivel).map(fromRow);
-  }
   const { data, error } = await supabase
     .from("noticias")
-    .select("slug, date_label, title, excerpt, image, body")
+    .select("slug, date_label, title, excerpt, image, body, destaque, categorias, exclusiva")
+    .eq("estado", "publicado")
     .order("published_at", { ascending: false });
-  if (error || !data?.length) return noticias;
-  return data.map(fromRow);
+  // A base de dados manda: uma notícia retirada no painel não volta pela lista fixa
+  return !error && data ? data.map(fromRow) : noticias;
 }
 
 export async function listNoticiasDestaque(): Promise<Noticia[]> {
@@ -80,24 +90,14 @@ export async function listNoticiasDestaque(): Promise<Noticia[]> {
  * real disponível, por isso cai para a ordem por data (listNoticias).
  */
 export async function listNoticiasMaisLidas(excluirSlug?: string, limite = 5): Promise<Noticia[]> {
-  const supabase = getSupabaseCached(60);
-  if (!supabase) {
-    return noticias.filter((n) => n.slug !== excluirSlug).slice(0, limite);
-  }
-  const comEstado = await supabase
+  const supabase = leitura();
+  if (!supabase) return noticias.filter((n) => n.slug !== excluirSlug).slice(0, limite);
+  const { data } = await supabase
     .from("noticias")
-    .select("slug, date_label, title, excerpt, image, body, estado, views")
+    .select("slug, date_label, title, excerpt, image, body, views, exclusiva")
+    .eq("estado", "publicado")
     .order("views", { ascending: false })
     .limit(limite + 1);
-  const data = !comEstado.error && comEstado.data?.length
-    ? comEstado.data.filter(visivel)
-    : (
-        await supabase
-          .from("noticias")
-          .select("slug, date_label, title, excerpt, image, body, views")
-          .order("views", { ascending: false })
-          .limit(limite + 1)
-      ).data;
   if (!data?.length) return (await listNoticias()).filter((n) => n.slug !== excluirSlug).slice(0, limite);
   return data
     .map(fromRow)
@@ -117,21 +117,14 @@ export function getNoticia(slug: string) {
 }
 
 export async function findNoticia(slug: string): Promise<Noticia | undefined> {
-  const supabase = getSupabaseCached(60);
+  const supabase = leitura();
   if (!supabase) return getNoticia(slug);
-  const comEstado = await supabase
-    .from("noticias")
-    .select("slug, date_label, title, excerpt, image, body, estado, categorias, legenda")
-    .eq("slug", slug)
-    .maybeSingle();
-  if (!comEstado.error) {
-    return comEstado.data && visivel(comEstado.data) ? fromRow(comEstado.data) : undefined;
-  }
   const { data, error } = await supabase
     .from("noticias")
-    .select("slug, date_label, title, excerpt, image, body")
+    .select("slug, date_label, title, excerpt, image, body, categorias, legenda, exclusiva")
     .eq("slug", slug)
+    .eq("estado", "publicado")
     .maybeSingle();
-  if (error || !data) return getNoticia(slug);
-  return fromRow(data);
+  if (error) return getNoticia(slug);
+  return data ? fromRow(data) : undefined;
 }

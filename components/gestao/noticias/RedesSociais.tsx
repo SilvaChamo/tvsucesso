@@ -202,6 +202,9 @@ export default function RedesSociais() {
 
   // O painel carrega esta página escondida: o vídeo só existe enquanto ela está à vista, para não correr em fundo
   const [visivel, setVisivel] = useState(false);
+  const [tocar, setTocar] = useState(false);
+  useEffect(() => { if (!visivel) setTocar(false); }, [visivel]);
+  const capa = programas.find((p) => p.nome === noAr?.nome)?.imagem;
   useEffect(() => {
     const ver = () => setVisivel(!window.frameElement || window.frameElement.getClientRects().length > 0);
     ver();
@@ -371,7 +374,19 @@ export default function RedesSociais() {
               <div className="flex min-w-0 items-center bg-black">
                 {/* O vídeo vem directamente do Kick (o mesmo leitor do site): não passa pelo nosso servidor */}
                 <div className="aspect-video w-full">
-                  {visivel && <iframe src="https://player.kick.com/TvSucesso?autoplay=false" title="Tv Sucesso em directo" allow="fullscreen; picture-in-picture" allowFullScreen className="h-full w-full border-0" />}
+                  {/* Primeiro a imagem do programa, à espera do play; o leitor só entra ao carregar */}
+                  {visivel && (tocar ? (
+                    <iframe src="https://player.kick.com/TvSucesso?autoplay=true" title="Tv Sucesso em directo" allow="autoplay; fullscreen; picture-in-picture" allowFullScreen className="h-full w-full border-0" />
+                  ) : (
+                    <button type="button" onClick={() => setTocar(true)} aria-label={`Ver ${noAr.nome} em directo`} className="group relative block h-full w-full overflow-hidden !rounded-none">
+                      {capa && <img src={capa} alt="" className="h-full w-full object-cover" />}
+                      <span className="absolute inset-0 bg-[#1c2e5c]/55 transition-colors group-hover:bg-[#1c2e5c]/35" />
+                      {/* O mesmo play dos cartões de programa do site */}
+                      <span className="absolute left-1/2 top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-[1.5px] border-white/85 bg-[rgba(11,17,30,.8)] pl-[3px] text-white transition-colors group-hover:border-[#1877f2] group-hover:bg-[#1877f2]">
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" /></svg>
+                      </span>
+                    </button>
+                  ))}
                 </div>
               </div>
               <div className="flex flex-col gap-1.5 p-3">

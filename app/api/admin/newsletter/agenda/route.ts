@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { pedirSuperAdmin } from '@/lib/gestao-api-auth';
-import { addSchedule, loadSchedules, removeSchedule, runSchedule, updateSchedule } from '@/lib/newsletter';
+import { addSchedule, loadSchedules, removeSchedule, runSchedule, setDailyTime, updateSchedule } from '@/lib/newsletter';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
@@ -48,6 +48,12 @@ export async function PATCH(req: NextRequest) {
   const body = await req.json().catch(() => ({}));
   if (typeof body.id !== 'string' || !body.id) return NextResponse.json({ error: 'Agendamento inválido.' }, { status: 400 });
   try {
+    if (body.id === 'diario') {
+      const time = anyDate(body.at);
+      if (!time) return NextResponse.json({ error: 'Escolha a hora do envio diário' }, { status: 400 });
+      await setDailyTime(time);
+      return NextResponse.json({ ok: true });
+    }
     if (body.send === true) return NextResponse.json({ ok: true, result: await runSchedule(body.id) });
     let at: string | undefined;
     if (body.at !== undefined) {

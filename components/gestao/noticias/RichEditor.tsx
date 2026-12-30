@@ -30,7 +30,7 @@ import {
 const SITE_ID: string = 'tvsucesso';
 import ImageChooser, { uploadToLibrary } from './ImageChooser';
 import { JanelaFoto, fonteEditavel, notaAoGuardar, tipoDaFoto } from '@/components/gestao/arquivo/EditorFoto';
-import { originalOf, replacePhoto, restorePhoto } from '@/lib/client-image';
+import { adoptarFoto, originalOf, replacePhoto, restorePhoto } from '@/lib/client-image';
 import AdminSelect from './AdminSelect';
 
 type Align = 'center' | 'left' | 'right';
@@ -592,8 +592,10 @@ export default function RichEditor({ value, onChange, newsTitle = '' }: { value:
     const nome = decodeURIComponent(target.src.split(/[?#]/)[0].split('/').pop() || 'foto').replace(/\.[^.]+$/, '');
     const ficheiro = new File([blob], `${nome}.${blob.type.split('/')[1].replace('jpeg', 'jpg')}`, { type: blob.type });
     // Grava por cima da própria foto; só as do site antigo (ou sem permissão) viram uma foto nova
-    const mesma = await replacePhoto(target.src, ficheiro);
-    trocarFoto(target, mesma ? { src: mesma, orig: null } : { src: await uploadToLibrary(ficheiro, newsTitle), orig: target.orig || target.src });
+    const mesma = (await replacePhoto(target.src, ficheiro)) ?? (await replacePhoto(await adoptarFoto(target.src), ficheiro));
+    const url = mesma ?? (await uploadToLibrary(ficheiro, newsTitle));
+    trocarFoto(target, { src: url, orig: mesma ? null : target.orig || target.src });
+    return url;
   };
   const reporFoto = async () => {
     const target = cropping;

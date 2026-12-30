@@ -42,7 +42,7 @@ export async function enviarUmEmail(para: string, assunto: string, html: string,
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      sender: { name: "Escola Superior de Jornalismo", email: provider.from },
+      sender: { name: "TV Sucesso", email: provider.from },
       to: [{ email: para }],
       subject: assunto,
       htmlContent: html,

@@ -51,7 +51,7 @@ const saveState = (state: NewsletterState) => gravar('newsletter', state);
 export async function removeSendRecord(at: string) {
   const state = await loadState();
   const history = state.history.filter((h) => h.at !== at);
-  if (history.length === state.history.length) throw new Error('Envio não encontrado.');
+  if (history.length === state.history.length) throw new Error('Envio não encontrado');
   await saveState({ ...state, history });
   await removeReads(at).catch(() => {});
 }
@@ -93,15 +93,15 @@ export async function removeSubscriber(match: { id?: string; email?: string }) {
 }
 
 /** A fila: notícias publicadas desde o último envio (sem envio anterior, as das últimas 24 h), as mais recentes primeiro. */
-export async function getQueue(state?: NewsletterState): Promise<Post[]> {
+export async function getQueue(state?: NewsletterState, lidas?: Post[], agenda?: Schedule[]): Promise<Post[]> {
   const st = state ?? (await loadState());
   const since = st.lastSentAt ? new Date(st.lastSentAt).getTime() : Date.now() - 24 * 3600 * 1000;
-  const { posts } = await getAllPosts();
+  const posts = lidas ?? (await getAllPosts()).posts;
   // As notícias já enviadas à mão ou por agendamento depois do último envio não voltam a seguir na newsletter do dia.
   const already = new Set(st.history.filter((h) => h.slugs && new Date(h.at).getTime() > since).flatMap((h) => h.slugs!));
   // As notícias escolhidas para um envio agendado que ainda não saiu também ficam de fora: vão só na hora marcada, nunca nas 20h.
   // Um «a enviar» com mais de 2 h ficou preso (o servidor caiu a meio): deixa de reservar, para as notícias não se perderem.
-  (await loadSchedules()).filter((s) => s.status === 'pending' || (s.status === 'sending' && Date.now() - new Date(s.at).getTime() < 2 * 3600_000)).forEach((s) => s.slugs.forEach((slug) => already.add(slug)));
+  (agenda ?? (await loadSchedules())).filter((s) => s.status === 'pending' || (s.status === 'sending' && Date.now() - new Date(s.at).getTime() < 2 * 3600_000)).forEach((s) => s.slugs.forEach((slug) => already.add(slug)));
   return posts
     .filter((p) => !already.has(p.slug) && new Date(p.date).getTime() > since && new Date(p.date).getTime() <= Date.now())
     .sort((a, b) => b.date.localeCompare(a.date))
@@ -112,7 +112,7 @@ export async function getQueue(state?: NewsletterState): Promise<Post[]> {
 const secret = () => {
   const s = process.env.AUTH_SECRET || process.env.SUPABASE_SERVICE_ROLE_KEY;
   // Sem segredo não há ligações assinadas: falha em vez de assinar com uma chave vazia (qualquer pessoa a poderia forjar).
-  if (!s || s.length < 32) throw new Error('AUTH_SECRET não está definido.');
+  if (!s || s.length < 32) throw new Error('AUTH_SECRET não está definido');
   return s;
 };
 export const unsubscribeToken = (email: string) => createHmac('sha256', secret()).update(`newsletter:${email}`).digest('hex').slice(0, 32);
@@ -204,7 +204,7 @@ ${p.excerpt ? excerpt(p) : ''}
 <table role="presentation" width="${EMAIL_WIDTH}" cellpadding="0" cellspacing="0" style="width:100%;max-width:${EMAIL_WIDTH}px">
 ${adRow('topo')}
 <tr><td style="padding:0 0 12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border-bottom:4px solid ${GREEN}"><tr>
-<td class="ec-hd" width="86" valign="middle" style="width:86px;padding:10px 0 10px 10px;line-height:0;font-size:0"><a href="${esc(SITE_URL())}"><img src="${esc(SITE_URL())}/esj-logo-mark.png" alt="${esc(BRAND.name)}" width="76" height="76" style="display:block;width:76px;height:76px;border:0"></a></td>
+<td class="ec-hd" width="86" valign="middle" style="width:86px;padding:10px 0 10px 10px;line-height:0;font-size:0"><a href="${esc(SITE_URL())}"><img src="${esc(SITE_URL())}/logo.jpg" alt="${esc(BRAND.name)}" width="76" height="76" style="display:block;width:76px;height:76px;border:0"></a></td>
 <td class="ec-hd ec-hd3" width="1" valign="middle" style="width:1px;padding:0"><div style="width:1px;height:76px;background:#d5d8db;font-size:0;line-height:0">&nbsp;</div></td>
 <td class="ec-hd ec-hd2" valign="middle" style="padding:12px 20px;font-size:12px;line-height:1.6;color:#50575e;text-align:left"><div style="margin:0 0 4px;font-size:16px;line-height:1.2;font-weight:bold;white-space:nowrap;color:#1d2327">${esc(BRAND.headline)}</div>${esc(BRAND.address)}<br>${BRAND.phones.map(esc).join(' · ')}<br>${BRAND.emails.map((m) => `<a href="mailto:${esc(m)}" style="color:#50575e;text-decoration:none">${esc(m)}</a>`).join(' · ')}</td>${headerAd}
 </tr></table></td></tr>
@@ -265,10 +265,10 @@ export async function runNewsletter({ dry = false }: { dry?: boolean } = {}): Pr
   const state = await loadState();
   const [queue, subscribers] = await Promise.all([getQueue(state), listSubscribers()]);
   const base = { queue: queue.length, recipients: subscribers.length };
-  if (queue.length === 0) return { status: 'skipped', reason: 'Sem notícias novas desde o último envio.', ...base };
-  if (subscribers.length === 0) return { status: 'skipped', reason: 'Ainda não há subscritores.', ...base };
+  if (queue.length === 0) return { status: 'skipped', reason: 'Sem notícias novas desde o último envio', ...base };
+  if (subscribers.length === 0) return { status: 'skipped', reason: 'Ainda não há subscritores', ...base };
   if (dry) return { status: 'dry', ...base };
-  if (!mailConfigured()) throw new Error('SMTP não configurado.');
+  if (!mailConfigured()) throw new Error('SMTP não configurado');
 
   const { sent, failed, adIds, at } = await deliver(queue, subscribers);
   if (sent > 0) {
@@ -288,9 +288,9 @@ export async function sendSelected(slugs: string[]): Promise<RunResult> {
   const chosen = wanted.map((s) => posts.find((p) => p.slug === s)).filter((p): p is Post => Boolean(p));
   const subscribers = await listSubscribers();
   const base = { queue: chosen.length, recipients: subscribers.length };
-  if (chosen.length === 0) return { status: 'skipped', reason: 'Nenhuma das notícias escolhidas foi encontrada.', ...base };
-  if (subscribers.length === 0) return { status: 'skipped', reason: 'Ainda não há subscritores.', ...base };
-  if (!mailConfigured()) throw new Error('SMTP não configurado.');
+  if (chosen.length === 0) return { status: 'skipped', reason: 'Nenhuma das notícias escolhidas foi encontrada', ...base };
+  if (subscribers.length === 0) return { status: 'skipped', reason: 'Ainda não há subscritores', ...base };
+  if (!mailConfigured()) throw new Error('SMTP não configurado');
   const { sent, failed, adIds, at } = await deliver(chosen, subscribers);
   if (sent > 0) {
     const state = await loadState();
@@ -348,8 +348,8 @@ export async function removeSchedule(id: string) {
 export async function updateSchedule(id: string, patch: { at?: string; name?: string; days?: number[]; add?: string; remove?: string; move?: { slug: string; dir: -1 | 1 } }): Promise<Schedule> {
   const list = await loadSchedules();
   const item = list.find((s) => s.id === id);
-  if (!item) throw new Error('Agendamento não encontrado.');
-  if (item.status !== 'pending') throw new Error('Este envio já não se pode alterar.');
+  if (!item) throw new Error('Agendamento não encontrado');
+  if (item.status !== 'pending') throw new Error('Este envio já não se pode alterar');
   if (patch.at) item.at = patch.at;
   if (patch.name !== undefined) {
     const n = cleanName(patch.name);
@@ -376,9 +376,9 @@ export async function updateSchedule(id: string, patch: { at?: string; name?: st
 async function dispatch(s: Schedule): Promise<string> {
   try {
     const r = await sendSelected(s.slugs);
-    return r.status === 'sent' ? `Enviado a ${r.sent} subscritores${r.failed ? ` (${r.failed} falharam)` : ''}.` : r.status === 'skipped' ? r.reason : 'Nada enviado.';
+    return r.status === 'sent' ? `Enviado a ${r.sent} subscritores${r.failed ? ` (${r.failed} falharam)` : ''}` : r.status === 'skipped' ? r.reason : 'Nada enviado';
   } catch (e) {
-    return e instanceof Error ? e.message : 'Falhou.';
+    return e instanceof Error ? e.message : 'Falhou';
   }
 }
 
@@ -404,9 +404,9 @@ async function finish(id: string, result: string, ok: boolean) {
 export async function runSchedule(id: string): Promise<string> {
   const list = await loadSchedules();
   const item = list.find((s) => s.id === id);
-  if (!item) throw new Error('Agendamento não encontrado.');
-  if (item.status !== 'pending') throw new Error('Este envio já foi tratado.');
-  if (item.slugs.length === 0) throw new Error('Este envio ainda não tem notícias.');
+  if (!item) throw new Error('Agendamento não encontrado');
+  if (item.status !== 'pending') throw new Error('Este envio já foi tratado');
+  if (item.slugs.length === 0) throw new Error('Este envio ainda não tem notícias');
   await saveSchedules(list.map((s) => (s.id === id ? { ...s, status: 'sending' as const } : s)));
   const result = await dispatch(item);
   await finish(id, result, /^Enviado/.test(result));
@@ -423,14 +423,48 @@ async function takeLock(): Promise<boolean> {
   return true;
 }
 
+/* ---------- Envio diário (a fila de notícias): repete todos os dias, à hora escolhida no painel (20:00 de origem) ---------- */
+const loadDaily = async () => (await ler<{ at: string }>('newsletter_diario'))?.at ?? null;
+const saveDaily = (at: string) => gravar('newsletter_diario', { at });
+
+/** Próximo envio diário (ISO); sem nada gravado, às 20:00 */
+export async function dailyAt(): Promise<string> {
+  return (await loadDaily()) ?? nextOccurrence(Date.now(), 20, 0, ALL_DAYS);
+}
+
+/** Muda a hora do envio diário: fica para a próxima vez que essa hora der (nunca envia no momento da mudança) */
+export async function setDailyTime(at: string) {
+  await saveDaily(nextOccurrence(Date.now(), ...maputoHM(at), ALL_DAYS));
+}
+
+/** Envia a fila do dia se a hora já chegou. Só chamado dentro do trinco */
+async function sendDaily(): Promise<string | null> {
+  const at = await loadDaily();
+  if (!at || new Date(at).getTime() > Date.now()) return null;
+  // Marca a próxima vez antes de enviar, para não repetir o envio
+  await saveDaily(nextOccurrence(Date.now() + 60_000, ...maputoHM(at), ALL_DAYS));
+  try {
+    const r = await runNewsletter();
+    return r.status === 'sent' ? `Enviado a ${r.sent} subscritores` : r.status === 'skipped' ? r.reason : 'Nada enviado';
+  } catch (e) {
+    return e instanceof Error ? e.message : 'Falhou';
+  }
+}
+
 /** Envia os agendamentos cuja hora já chegou. Chamado pelo cron do servidor, pelo cron diário e pelas visitas ao site/painel. */
 export async function runDueSchedules(): Promise<{ due: number; results: { id: string; result: string }[] }> {
   // Vê primeiro, sem trinco, se há algo a enviar: é o caso comum e fica barato.
-  const pending = await loadSchedules();
-  if (!pending.some((s) => s.status === 'pending' && new Date(s.at).getTime() <= Date.now())) return { due: 0, results: [] };
+  const [pending, daily] = await Promise.all([loadSchedules(), loadDaily()]);
+  // Primeira vez: só fica marcada a hora, sem enviar nada
+  if (!daily) await saveDaily(await dailyAt());
+  const dailyDue = daily !== null && new Date(daily).getTime() <= Date.now();
+  if (!dailyDue && !pending.some((s) => s.status === 'pending' && new Date(s.at).getTime() <= Date.now())) return { due: 0, results: [] };
   if (!(await takeLock())) return { due: 0, results: [] };
   try {
-    return await sendDue();
+    // Primeiro os agendados, depois a newsletter do dia (que já não leva o que foi enviado à mão)
+    const out = await sendDue();
+    const result = await sendDaily();
+    return result === null ? out : { due: out.due + 1, results: [...out.results, { id: 'diario', result }] };
   } finally {
     await db().from('definicoes').delete().eq('chave', 'newsletter_trinco');
   }
@@ -444,7 +478,7 @@ async function sendDue(): Promise<{ due: number; results: { id: string; result: 
   await saveSchedules(list.map((s) => (due.some((d) => d.id === s.id) ? { ...s, status: 'sending' as const } : s)));
   const results: { id: string; result: string }[] = [];
   for (const s of due) {
-    const result = s.slugs.length === 0 ? 'Sem notícias: nada foi enviado.' : await dispatch(s);
+    const result = s.slugs.length === 0 ? 'Sem notícias: nada foi enviado' : await dispatch(s);
     await finish(s.id, result, /^Enviado/.test(result));
     results.push({ id: s.id, result });
   }

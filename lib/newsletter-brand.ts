@@ -2,6 +2,7 @@
 export const BRAND = {
   name: 'TV Sucesso',
   tagline: 'Painel da produção',
+  symbol: '/logo.jpg',
   headline: 'TV Sucesso',
   address: 'Av. 24 de Julho, 2096, Prédio Progresso, 7º andar, Maputo',
   phones: ['+258 83 347 8462'],

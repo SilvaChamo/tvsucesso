@@ -10,6 +10,9 @@ import {
   registarVisualizacaoNoticia,
 } from "@/lib/noticias";
 import { sanitizarCorpo } from "@/lib/corpo-noticia";
+import ExclusivaGate from "@/components/assinaturas/ExclusivaGate";
+import Newsletter from "@/components/newsletter/Newsletter";
+import CommentsSection from "@/components/comentarios/CommentsSection";
 import "@/components/gestao/noticias/editor.css";
 
 export const dynamic = "force-dynamic";
@@ -52,8 +55,12 @@ export default async function NoticiaPage({ params }: { params: { slug: string }
               <span>{item.date}</span>
               <span aria-hidden>·</span>
               <span>Redacção TV Sucesso</span>
+              {item.exclusiva ? <span className="whitespace-nowrap rounded-md bg-crimson px-2 py-0.5 text-[10px] font-bold uppercase text-white">Exclusiva</span> : null}
             </div>
             {item.legenda ? <p className="mt-2 text-xs italic text-navy-900/55">Foto: {item.legenda}</p> : null}
+            {item.exclusiva ? (
+              <ExclusivaGate slug={item.slug} inicio={item.body[0] ?? ""} />
+            ) : (
             <div className="mt-8 space-y-4 text-navy-900/80 leading-relaxed noticia-corpo">
               {item.body.map((p, i) =>
                 /<[a-z][\s\S]*>/i.test(p) ? (
@@ -66,10 +73,13 @@ export default async function NoticiaPage({ params }: { params: { slug: string }
                 )
               )}
             </div>
+            )}
+            <CommentsSection slug={item.slug} />
           </div>
 
+          <aside className="space-y-5 lg:sticky lg:top-24 lg:self-start">
           {maisLidas.length > 0 && (
-            <aside className="lg:sticky lg:top-24 bg-white border border-navy-100 p-6">
+            <div className="bg-white border border-navy-100 p-6">
               <h2 className="titulo-seccao font-serif font-bold text-navy-900 mb-4">
                 Notícias mais lidas
               </h2>
@@ -102,8 +112,13 @@ export default async function NoticiaPage({ params }: { params: { slug: string }
                   </Link>
                 ))}
               </div>
-            </aside>
+            </div>
           )}
+          <div className="bg-white border border-navy-100 p-6">
+            <h2 className="titulo-seccao font-serif font-bold text-navy-900 mb-2">Newsletter</h2>
+            <Newsletter />
+          </div>
+          </aside>
         </div>
       </article>
 

@@ -24,7 +24,7 @@ import {
 } from "@/lib/noticias-gestao";
 import { cmsError } from "@/lib/cms";
 
-type Vista = "activas" | "categorias" | "etiquetas" | "email" | "reparar" | "arquivado" | "lixo";
+type Vista = "activas" | "categorias" | "etiquetas" | "email" | "reparar" | "revisao" | "arquivado" | "lixo";
 type Rapida = { slug: string; novoSlug: string; title: string; excerpt: string; estado: EstadoNoticia; categorias: string[]; data: string };
 
 const POR_PAGINA = [30, 50, 100, 200, 0];
@@ -58,6 +58,9 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, opiniao = fal
   /** `undefined` = lista; `null` = notícia nova. */
   const [aEditar, setAEditar] = useState<NoticiaGestao | null | undefined>(undefined);
   const [vista, setVista] = useState<Vista>("activas");
+  /** Separador de «Notícias pendentes». */
+  const [abaPend, setAbaPend] = useState<"lista" | "envios">("lista");
+  const [aBuscar, setABuscar] = useState(false);
   const [pesquisa, setPesquisa] = useState("");
   const [categoria, setCategoria] = useState("");
   /** Notícias cuja foto não abre; `null` = sem esse filtro. */
@@ -73,6 +76,12 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, opiniao = fal
     listarNoticiasPainel()
       .then((l) => {
         setItens(l);
+        // Vinda da Limpeza da galeria: abre logo a notícia onde a foto está
+        const pedida = l.find((n) => n.slug === new URLSearchParams(window.location.search).get("editar"));
+        if (pedida) {
+          window.history.replaceState(null, "", window.location.pathname);
+          setAEditar(pedida);
+        }
         setErro("");
       })
       .catch((e) => {
@@ -113,7 +122,8 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, opiniao = fal
       moldura?.removeAttribute("data-sub");
       setAEditar(pedido === "nova" ? null : undefined);
       setCategoria("");
-      setVista(pedido === "categorias" || pedido === "etiquetas" || pedido === "email" || pedido === "reparar" ? pedido : "activas");
+      setVista(pedido === "categorias" || pedido === "etiquetas" || pedido === "email" || pedido === "reparar" ? pedido : pedido === "pendentes" ? "revisao" : "activas");
+      setAbaPend("lista");
       if (pedido === "sincronizar") {
         void fetch("/api/noticias/sincronizar", { method: "POST" })
           .then((r) => r.json())
@@ -134,7 +144,8 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, opiniao = fal
   const categorias = Array.from(new Set([...base, ...todas.flatMap((n) => n.categorias ?? [])]));
   const filtradas = todas.filter((n) => {
     const estado = estadoDe(n);
-    if (vista === "activas" ? estado === "arquivado" || estado === "lixo" : estado !== vista) return false;
+    // Como no painel único, as pendentes têm a sua própria vista (a Opinião não tem, fica tudo junto)
+    if (vista === "activas" ? estado === "arquivado" || estado === "lixo" || (!opiniao && estado === "revisao") : estado !== vista) return false;
     if (opiniao && !n.categorias?.includes("Opinião")) return false;
     if (pesquisa && !n.title.toLowerCase().includes(pesquisa.trim().toLowerCase())) return false;
     return !categoria || Boolean(n.categorias?.includes(categoria));
@@ -279,15 +290,44 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, opiniao = fal
     setNovaCat("");
   };
 
+  const buscarExternas = async () => {
+    setABuscar(true);
+    try {
+      const res = await fetch("/api/noticias/buscar", { method: "POST" });
+      const r = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(r.error || "Não foi possível buscar as notícias");
+      await carregar();
+      onAction(r.novas ? `${r.novas} notícia(s) das últimas 24 horas à espera de revisão` : "Não há notícias novas nas últimas 24 horas");
+    } catch (e) {
+      onAction(e instanceof Error ? e.message : "Não foi possível buscar as notícias");
+    }
+    setABuscar(false);
+  };
+  const separadoresPend = (
+    <div className="mb-[18px] flex flex-wrap items-end justify-between gap-2 border-b border-[#ccd0d4]">
+      <div role="tablist" className="flex">
+        {([["lista", "Últimas 24 horas"], ["envios", "Envios por e-mail"]] as const).map(([id, nome]) => (
+          <button key={id} type="button" role="tab" aria-selected={abaPend === id} onClick={() => setAbaPend(id)} className={`aba-tab self-end !no-underline flex items-center justify-center whitespace-nowrap rounded-t-md border text-sm max-sm:text-[12px] px-5 max-sm:px-2 ${abaPend === id ? 'border-[#ccd0d4] border-b-transparent font-semibold text-[color:var(--cor-escura)]' : 'border-transparent border-b-[#ccd0d4] text-[#50575e]'}`}>{nome}</button>
+        ))}
+      </div>
+      {abaPend === "lista" && (
+        <button type="button" disabled={aBuscar} onClick={() => void buscarExternas()} className="mb-1.5 flex h-9 shrink-0 items-center gap-1.5 bg-[var(--cor-principal)] px-4 text-[13px] font-medium text-white hover:bg-[var(--cor-escura)] disabled:opacity-50">
+          {aBuscar ? "A buscar..." : "Buscar notícias"}
+        </button>
+      )}
+    </div>
+  );
+
   if (vista === "reparar" && aEditar === undefined) return <ReparacaoPainel onMudou={() => void carregar()} />;
 
-  if (vista === "email" && aEditar === undefined) {
+  if ((vista === "email" || (vista === "revisao" && abaPend === "envios")) && aEditar === undefined) {
     // Abre no editor a notícia criada pelo e-mail (ainda que esteja pendente e fora da lista)
     const abrir = (slug: string) =>
       void listarNoticiasPainel()
         .then((l) => { const n = l.find((x) => x.slug === slug); if (n) setAEditar(n); else void aviso("Essa notícia já não existe"); })
         .catch(() => void aviso("Não foi possível abrir a notícia"));
-    return <NoticiasEmailPainel onAbrir={abrir} onMudou={() => void carregar()} />;
+    const painel = <NoticiasEmailPainel onAbrir={abrir} onMudou={() => void carregar()} />;
+    return vista === "email" ? painel : <div className="ec-admin cantos text-[#2c3338]">{separadoresPend}{painel}</div>;
   }
 
   if (vista === "etiquetas" && aEditar === undefined) return <EtiquetasPainel />;
@@ -319,6 +359,7 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, opiniao = fal
   return (
     <div className="ec-admin lista-noticias text-[#2c3338]">
       {botaoNova}
+      {vista === "revisao" && separadoresPend}
 
       <div className="mb-[18px] flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div className="flex flex-col items-stretch gap-3 [&>button]:justify-center sm:flex-row sm:flex-wrap sm:items-center md:flex-nowrap md:gap-2 min-[1500px]:gap-4">
@@ -437,7 +478,8 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, opiniao = fal
                 const accoes: { rotulo: string; on?: () => void; href?: string; perigo?: boolean }[] = [
                   { rotulo: "Editar", on: () => setAEditar(n) },
                   { rotulo: "Edição rápida", on: () => abrirRapida(n) },
-                  ...(vista === "activas"
+                  ...(vista === "revisao" ? [{ rotulo: "Publicar", on: () => void mover([n.slug], "publicado", "A notícia foi publicada") }] : []),
+                  ...(vista === "activas" || vista === "revisao"
                     ? [
                         { rotulo: "Lixo", perigo: true, on: () => void mover([n.slug], "lixo", "A notícia foi para o lixo") },
                         { rotulo: "Arquivar", on: () => void mover([n.slug], "arquivado", "A notícia foi arquivada") },

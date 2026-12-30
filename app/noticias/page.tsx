@@ -56,6 +56,7 @@ export default async function NoticiasPage({
                 />
               </div>
               <div className="p-3 flex-1 flex flex-col">
+                {item.exclusiva && <p className="text-[10px] font-bold uppercase tracking-wide text-crimson">Exclusiva</p>}
                 {item.categorias?.[0] && <p className="text-xs sm:text-[10px] font-bold text-sky uppercase tracking-wide">{item.categorias[0]}</p>}
                 <h2 className="titulo-noticia mt-1 font-serif font-bold text-navy-900 leading-snug line-clamp-2 group-hover:text-crimson transition-colors">
                   {item.title}

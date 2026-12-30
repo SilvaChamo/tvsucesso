@@ -83,10 +83,12 @@ export async function gravarNoticia(input: {
 
   if (input.slug) {
     const slug = (input.novoSlug && slugify(input.novoSlug)) || input.slug;
+    const eraNova = input.estado === "publicado" && (await porPublicar([input.slug])).length > 0;
     const { data, error } = await supabase.from("noticias").update({ ...linha, slug }).eq("slug", input.slug).select("slug");
     if (error?.code === "23505") throw new Error("Já existe uma notícia com esse endereço");
     if (error) throw error;
     if (!data?.length) throw new Error("Não foi possível gravar. Inicie a sessão de novo");
+    if (eraNova) await juntarAoProximoEnvio(slug);
     return slug;
   }
 
@@ -94,15 +96,38 @@ export async function gravarNoticia(input: {
   for (let i = 1; i < 30; i += 1) {
     const slug = i === 1 ? base : `${base}-${i}`;
     const { error } = await supabase.from("noticias").insert({ ...linha, slug });
-    if (!error) return slug;
+    if (!error) {
+      if (input.estado === "publicado") await juntarAoProximoEnvio(slug);
+      return slug;
+    }
     if (error.code !== "23505") throw error;
   }
   throw new Error("Já existem muitas notícias com este título");
 }
 
+/** Das indicadas, as que ainda não estão publicadas */
+async function porPublicar(slugs: string[]) {
+  const { data } = await createBrowserSupabase().from("noticias").select("slug, estado").in("slug", slugs);
+  return (data ?? []).filter((n) => n.estado && n.estado !== "publicado").map((n) => n.slug as string);
+}
+
+/** Notícia nova publicada: vai no próximo envio agendado da newsletter, se houver. Nunca impede a gravação */
+async function juntarAoProximoEnvio(slug: string) {
+  try {
+    const res = await fetch("/api/admin/newsletter/agenda", { credentials: "include", cache: "no-store" });
+    const { schedules } = (await res.json()) as { schedules?: { id: string; at: string }[] };
+    const proximo = schedules?.find((x) => new Date(x.at).getTime() > Date.now() + 2 * 60_000);
+    if (proximo) await fetch("/api/admin/newsletter/agenda", { method: "PATCH", credentials: "include", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: proximo.id, add: slug }) });
+  } catch (e) {
+    console.error("[newsletter] não juntou a notícia à próxima agenda:", e);
+  }
+}
+
 export async function mudarEstado(slugs: string[], estado: EstadoNoticia) {
+  const novas = estado === "publicado" ? await porPublicar(slugs) : [];
   const { error } = await createBrowserSupabase().from("noticias").update({ estado }).in("slug", slugs);
   if (error) throw error;
+  for (const slug of novas) await juntarAoProximoEnvio(slug);
 }
 
 export async function apagarNoticias(slugs: string[]) {
