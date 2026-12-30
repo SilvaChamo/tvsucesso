@@ -1,5 +1,6 @@
 import MqEntretenimento from "./MqEntretenimento";
 import MqPrograma from "./MqPrograma";
+import MqReportagens from "./MqReportagens";
 
 export default function IsLandscape() {
   return (
@@ -18,6 +19,10 @@ export default function IsLandscape() {
             {"Todos os programas"}
           </button>
           <div id="mq-progs" className="mq-progs" {...{ popover: "auto" }} />
+          <button type="button" className="tvsg-fb-filter-btn mq-progsel mq-btn-subprogs" aria-haspopup="menu" {...{ popovertarget: "mq-subprogs" }}>
+            {"Todos os subprogramas"}
+          </button>
+          <div id="mq-subprogs" className="mq-progs" {...{ popover: "auto" }} />
         </div>
         {/* cada programa em que se pode participar tem o seu botão */}
         <div className="mq-parts">
@@ -73,6 +78,7 @@ export default function IsLandscape() {
         </div>
       </div>
       <MqEntretenimento />
+      <MqReportagens />
       <MqPrograma />
       <section className="mq-screen" id="mq-batidas">
         <div className="mq-live" data-player="batidas" />

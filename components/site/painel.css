@@ -257,9 +257,9 @@ body:has(#mq-producao.on) .mq-dashwrap{overflow:hidden}
 @media(max-width:900px){.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar{display:flex;flex-wrap:wrap;gap:8px}.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar .d-vistas{margin:0}.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar .tvsg-fb-search-box{flex:1 1 180px;min-width:0;width:auto}.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar .d-add{flex:none;width:100%;margin:0}}
 .tvsg-fb-gallery #mq-menu.fino,#mq-menu.fino{min-width:0;width:max-content}
 .tvsg-fb-gallery #mq-menu.fino,#mq-menu.fino{padding:6px!important}.tvsg-fb-gallery #mq-menu.fino button{height:28px!important;min-height:0!important;line-height:28px}.tvsg-fb-gallery #mq-menu.fino button:hover,.tvsg-fb-gallery #mq-menu.fino button:focus-visible{background:transparent!important;color:#e5a93c}
-.tvsg-fb-gallery #mq-producao .mq-cards.grelha .d-pag{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:clamp(12px,11.4px + .2vw,13px);font-weight:600;color:#50575e}.tvsg-fb-gallery #mq-producao .mq-cards.grelha .d-pag>div{display:flex;align-items:center;gap:10px}.tvsg-fb-gallery #mq-producao .mq-cards.grelha .d-pag button{display:flex;align-items:center;justify-content:center;width:36px!important;height:36px!important;min-height:0!important;margin:0;padding:0!important;border:1px solid #ccd0d4;border-radius:6px!important;background:#fff;color:#1c2e5c;font:600 18px/1 Montserrat,sans-serif;cursor:pointer}.tvsg-fb-gallery #mq-producao .mq-cards.grelha .d-pag button:disabled{opacity:.3;cursor:default}
+.tvsg-fb-gallery #mq-producao .mq-cards .d-pag{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:clamp(12px,11.4px + .2vw,13px);font-weight:600;color:#50575e}.tvsg-fb-gallery #mq-producao .mq-cards .d-pag>div{display:flex;align-items:center;gap:10px}.tvsg-fb-gallery #mq-producao .mq-cards .d-pag button{display:flex;align-items:center;justify-content:center;width:36px!important;height:36px!important;min-height:0!important;margin:0;padding:0!important;border:1px solid #ccd0d4;border-radius:6px!important;background:#fff;color:#1c2e5c;font:600 18px/1 Montserrat,sans-serif;cursor:pointer}.tvsg-fb-gallery #mq-producao .mq-cards .d-pag button:disabled{opacity:.3;cursor:default}
 @media(min-width:901px){.tvsg-fb-gallery #mq-producao:not(.min) .d-me,.tvsg-fb-gallery #mq-producao:not(.min) .d-hide{bottom:max(calc(119*var(--u)),calc(73*var(--u) + 62px))}}
-.tvsg-fb-gallery #mq-producao .mq-cards.grelha .d-pag{justify-content:center;column-gap:24px}
+.tvsg-fb-gallery #mq-producao .mq-cards .d-pag{justify-content:center;column-gap:24px}
 @media(max-width:900px){.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar .d-add{flex:none!important;width:auto!important;margin:0!important}.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar .tvsg-fb-search-box{flex:1 1 0!important;min-width:0!important}}
 @media(max-width:600px){.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar{flex-wrap:wrap!important}.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar .tvsg-fb-search-box{flex:1 1 120px!important}.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar .d-add{width:100%!important}}
 .tvsg-fb-gallery #mq-menu.fino button[data-act=apagar-prog],#mq-menu.fino button[data-act=apagar-prog]{color:#e5a93c!important}
@@ -659,32 +659,12 @@ input:is([type=search],[placeholder^="Pesquis"],[placeholder^="Procur"]):is(:foc
 /* Lugares das mais procuradas a vermelho, como as notificações */
 .tvsg-fb-gallery #mq-producao .d-top3.d-top3 button>small{color:#dc2626!important}
 /* Popup de vídeo do site: igual ao do painel, com os vídeos da mesma categoria por baixo */
-.tvsg-fb-gallery .mq-leitor{width:min(1280px,calc(100vw - 24px),calc((100dvh - 80px) * 16 / 9));max-height:none;max-width:none;padding:0;border:0;border-radius:12px;overflow:hidden;background:#000;color:#fff}
-.tvsg-fb-gallery .mq-leitor::backdrop{background:rgba(0,0,0,.88)}
-.tvsg-fb-gallery .mq-leitor>div:first-child{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;background:#101b38}
-.tvsg-fb-gallery .mq-leitor b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(13px,12.4px + .15vw,15px)}
-.tvsg-fb-gallery .mq-leitor button{flex:none;width:32px;height:32px!important;min-height:0!important;padding:0!important;margin:0;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font-size:20px;line-height:1;cursor:pointer}
-.tvsg-fb-gallery .mq-leitor>div:last-child{aspect-ratio:16/9}
-.tvsg-fb-gallery .mq-leitor iframe{display:block;width:100%;height:100%;border:0}
-.tvsg-fb-gallery .mq-leitor video{display:block;width:100%;height:100%}
-.tvsg-fb-gallery .mq-leitor .d-redes{flex:1;min-width:0;display:flex;gap:18px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
-.tvsg-fb-gallery .mq-leitor .d-redes a{display:flex;align-items:baseline;gap:6px;color:#fff;text-decoration:none}
-.tvsg-fb-gallery .mq-leitor .d-redes a:hover b{color:#e5a93c}
-.tvsg-fb-gallery .mq-leitor .d-redes b{flex:none;overflow:visible;text-decoration:underline;text-underline-offset:3px}
-.tvsg-fb-gallery .mq-leitor .d-redes small{font-size:12px;color:#cbd5e1}
-.tvsg-fb-gallery .mq-leitor .d-redes a[href*="youtu"]{align-items:center}
-.tvsg-fb-gallery .mq-leitor .d-redes a[href*="youtu"] b{order:-1}
-.tvsg-fb-gallery .mq-leitor .d-redes a[href*="youtu"]::after{content:"";order:-1;flex:none;width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E") center/contain no-repeat}
-.tvsg-fb-gallery .mq-leitor{width:min(960px,calc(100vw - 16px));max-height:calc(100dvh - 24px);margin:auto;overflow-y:auto;overscroll-behavior:contain;background:#0f1729;border:1px solid rgba(148,163,184,.35);scrollbar-width:thin;scrollbar-color:#475569 transparent}
-.tvsg-fb-gallery .mq-leitor>div.mq-ecra{aspect-ratio:16/9;max-height:62dvh;width:100%;background:#000}
-.tvsg-fb-gallery .mq-leitor>div.mq-rel{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:15px;aspect-ratio:auto;overflow-x:auto}
-.tvsg-fb-gallery .mq-leitor>div.mq-rel:empty{display:none}
-.tvsg-fb-gallery .mq-leitor .mq-rel button{width:auto;height:auto!important;padding:0!important;display:block;overflow:hidden;border-radius:8px;background:#1c2e5c;text-align:left;font:600 12px/1.35 Montserrat,sans-serif;position:relative;aspect-ratio:16/9;align-self:start}
-.tvsg-fb-gallery .mq-leitor .mq-rel img{display:block;width:100%;height:100%;object-fit:cover}
-.tvsg-fb-gallery .mq-leitor .mq-rel span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 /* Selector aberto quando se clica noutro: sai depressa */
 #mq-menu#mq-menu.rapido,#mq-menu#mq-menu.rapido::before,#mq-menu#mq-menu.rapido button,.tvsg-fb-gallery .mq-progs.mq-progs.rapido,.tvsg-fb-gallery .mq-progs.mq-progs.rapido::before,.tvsg-fb-gallery .mq-progs.mq-progs.rapido .mq-subpill{animation-duration:.15s!important;animation-delay:0s!important;transition-duration:.15s!important;transition-delay:0s!important}
 /* Menu lateral: no hover acendem as letras, sem fundo */
 .tvsg-fb-gallery #mq-producao#mq-producao .mq-side button:not(.is-active):hover,.tvsg-fb-gallery #mq-producao#mq-producao .mq-side button:not(.is-active):hover>span{color:#e5a93c!important;background:transparent!important}
 /* em ecrãs menores a linha desliza na horizontal */
-@media(max-width:900px){.tvsg-fb-gallery .mq-leitor>div.mq-rel{grid-template-columns:repeat(6,130px)}}
+/* a paginação ocupava uma linha da altura de um cartão */
+.tvsg-fb-gallery #mq-producao .mq-cards.vids:has(.d-pag){grid-auto-rows:auto}.tvsg-fb-gallery #mq-producao .mq-cards.vids .d-vid b{min-height:2.6em}
+/* listas que abrem: até 10 itens; a partir daí rolam */
+#mq-menu#mq-menu.sub>div{max-height:min(300px,calc(100dvh - 32px));overflow:hidden auto;overscroll-behavior:contain;scrollbar-width:thin}

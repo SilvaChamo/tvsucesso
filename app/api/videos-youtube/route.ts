@@ -70,13 +70,99 @@ async function doPrograma(nome: string) {
   return g.lista.map((v) => ({ ...v, programa: nome }));
 }
 
+// Reportagens: a mesma fonte da página oficial, para mostrar exactamente o mesmo
+// shortcut: depende do WordPress de tvsucesso.co.mz; quando esse site for desligado, passar para a API do YouTube com chave
+const OFICIAL = "https://tvsucesso.co.mz/wp-json/tv-schedule/v1/youtube-videos";
+async function reportagens(q: URLSearchParams) {
+  const source = ["videos", "streams"].find((s) => s === q.get("source")) ?? "all";
+  const p = new URLSearchParams({ channel_id: CANAL, source, per_page: String(Math.min(50, Math.max(13, Number(q.get("per_page")) || 13))) });
+  const latest = q.get("reportagens") === "latest";
+  if (latest) p.set("known_id", (q.get("known_id") ?? "").slice(0, 20));
+  else {
+    p.set("search", (q.get("search") ?? "").slice(0, 100));
+    p.set("page", String(Math.max(1, Number(q.get("page")) || 1)));
+  }
+  // a resposta guardada sai logo; passado um minuto renova-se por trás
+  const url = OFICIAL + (latest ? "/latest?" : "?") + p;
+  const ler = () =>
+    fetch(url, { cache: "no-store", signal: AbortSignal.timeout(20000) }).then(async (r) => {
+      if (!r.ok) throw new Error(String(r.status));
+      const dados = await r.json();
+      if (!q.get("search") && Number(q.get("page") || 1) == 1) await marcarNoAr(dados.items || []);
+      if (respostas.size > 200) respostas.clear(); // cada pesquisa é uma chave
+      respostas.set(url, { ate: Date.now() + (latest ? 20000 : 60000), dados });
+      return dados;
+    });
+  const g = respostas.get(url);
+  const serve = g && Date.now() - g.ate < 600000 ? g : undefined; // cópia com mais de 10 min já não serve
+  if (serve && serve.ate < Date.now()) ler().catch(() => {});
+  try {
+    return NextResponse.json(serve ? serve.dados : await ler());
+  } catch {
+    return NextResponse.json({ error: "Sem resposta" }, { status: 502 });
+  }
+}
+const respostas = new Map<string, { ate: number; dados: unknown }>();
+
+// o painel leva os mesmos vídeos de Notícias e Debate que a página pública «Reportagens»
+let doSite: { ate: number; lista: Video[] } | null = null;
+let aLerSite: Promise<Video[]> | null = null;
+// a cópia guardada sai logo e renova-se por trás; só a primeira leitura se espera
+async function reportagensDoSite() {
+  if (doSite && Date.now() < doSite.ate) return doSite.lista;
+  aLerSite ??= lerReportagens().finally(() => (aLerSite = null));
+  return doSite ? doSite.lista : aLerSite;
+}
+async function lerReportagens() {
+  const nomes = base.filter((p) => p.genero === "Notícias" || p.genero === "Debate").map((p) => p.nome);
+  let falhou = false;
+  const listas = await Promise.all(
+    nomes.map((nome) =>
+      fetch(OFICIAL + "?" + new URLSearchParams({ channel_id: CANAL, source: "all", search: nome, page: "1", per_page: "50" }), { cache: "no-store", signal: AbortSignal.timeout(20000) })
+        .then((r) => (r.ok ? r.json() : Promise.reject()))
+        .then((j) =>
+          (j.items as { id: string; title: string; views?: string; duration: string }[])
+            .filter((v) => v.duration && simples(v.title).includes(simples(nome)))
+            .map((v): Video => ({ id: v.id, titulo: v.title, vistas: soNumero(v.views) })),
+        )
+        .catch(() => ((falhou = true), [] as Video[])),
+    ),
+  );
+  const lista = listas.flat();
+  doSite = { ate: Date.now() + (falhou ? 60000 : 3600000), lista }; // uma leitura falhada volta a tentar daí a um minuto
+  return lista;
+}
+
+// sem duração pode estar no ar ou só agendado: só o YouTube sabe
+// shortcut: lê a página do vídeo; passar à API do YouTube se a página mudar ou bloquear o servidor
+async function marcarNoAr(items: { id: string; duration: string; is_live: boolean }[]) {
+  await Promise.all(
+    items.slice(0, 4).filter((v) => !v.duration).map(async (v) => {
+      v.is_live = await fetch("https://www.youtube.com/watch?v=" + encodeURIComponent(v.id), {
+        cache: "no-store",
+        headers: { cookie: "SOCS=CAI" },
+        signal: AbortSignal.timeout(2500),
+      })
+        .then(async (r) => (await r.text()).includes('"isLiveNow":true'))
+        .catch(() => v.is_live);
+    }),
+  );
+}
+
 export async function GET(req: Request) {
+  const q = new URL(req.url).searchParams;
+  if (q.has("reportagens")) return reportagens(q);
   const nomes = new URL(req.url).searchParams.getAll("programa").filter((n) => base.some((p) => p.nome === n)).slice(0, 30);
   if (nomes.length) return NextResponse.json({ videos: (await Promise.all(nomes.map(doPrograma))).flat() });
   // «site»: a página pública mostra a mesma lista do painel, com o que lá se mudou, apagou ou acrescentou
   const site = new URL(req.url).searchParams.has("site");
   if (!site && !(await pedirSuperAdmin())) return NextResponse.json({ error: "Inicie a sessão" }, { status: 401 });
-  const juntar = async (dados: object) => NextResponse.json(site ? { ...dados, edicoes: await edicoes() } : dados);
+  const juntar = async (dados: { recentes: Video[]; arquivo: Video[] }) => {
+    if (site) return NextResponse.json({ ...dados, edicoes: await edicoes() });
+    const ja = new Set([...dados.recentes, ...dados.arquivo].map((v) => v.id));
+    const rep = (await reportagensDoSite()).filter((v) => !ja.has(v.id) && !!ja.add(v.id));
+    return NextResponse.json({ ...dados, arquivo: [...dados.arquivo, ...rep] });
+  };
   if (!guardado || Date.now() > guardado.ate) {
     const [novos, ...achados] = await Promise.all([recentes(), ...PROCURAR.map(procurar)]);
     const vistos = new Set<string>();

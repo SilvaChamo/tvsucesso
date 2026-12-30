@@ -55,13 +55,13 @@ export default function Header() {
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-1634">
-                      <a href="https://tvsucesso.co.mz/reportagens/" className="elementor-item">
+                      <a href="#reportagens" data-go="reportagens" className="elementor-item">
                         {"Reportagens"}
                       </a>
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page current-menu-item page_item page-item-4240 current_page_item menu-item-4254">
-                      <a href="https://tvsucesso.co.mz/entretenimento-2/" aria-current="page" className="elementor-item elementor-item-active">
+                      <a href="#entretenimento" data-go="entretenimento" aria-current="page" className="elementor-item elementor-item-active">
                         {"Entretenimento"}
                       </a>
                     </li>
@@ -103,13 +103,13 @@ export default function Header() {
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-1634">
-                      <a href="https://tvsucesso.co.mz/reportagens/" className="elementor-item" tabIndex={-1}>
+                      <a href="#reportagens" data-go="reportagens" className="elementor-item" tabIndex={-1}>
                         {"Reportagens"}
                       </a>
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page current-menu-item page_item page-item-4240 current_page_item menu-item-4254">
-                      <a href="https://tvsucesso.co.mz/entretenimento-2/" aria-current="page" className="elementor-item elementor-item-active" tabIndex={-1}>
+                      <a href="#entretenimento" data-go="entretenimento" aria-current="page" className="elementor-item elementor-item-active" tabIndex={-1}>
                         {"Entretenimento"}
                       </a>
                     </li>
@@ -257,13 +257,13 @@ export default function Header() {
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-1634">
-                      <a href="https://tvsucesso.co.mz/reportagens/" className="elementor-item">
+                      <a href="#reportagens" data-go="reportagens" className="elementor-item">
                         {"Reportagens"}
                       </a>
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page current-menu-item page_item page-item-4240 current_page_item menu-item-4254">
-                      <a href="https://tvsucesso.co.mz/entretenimento-2/" aria-current="page" className="elementor-item elementor-item-active">
+                      <a href="#entretenimento" data-go="entretenimento" aria-current="page" className="elementor-item elementor-item-active">
                         {"Entretenimento"}
                       </a>
                     </li>
@@ -305,13 +305,13 @@ export default function Header() {
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-1634">
-                      <a href="https://tvsucesso.co.mz/reportagens/" className="elementor-item" tabIndex={-1}>
+                      <a href="#reportagens" data-go="reportagens" className="elementor-item" tabIndex={-1}>
                         {"Reportagens"}
                       </a>
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page current-menu-item page_item page-item-4240 current_page_item menu-item-4254">
-                      <a href="https://tvsucesso.co.mz/entretenimento-2/" aria-current="page" className="elementor-item elementor-item-active" tabIndex={-1}>
+                      <a href="#entretenimento" data-go="entretenimento" aria-current="page" className="elementor-item elementor-item-active" tabIndex={-1}>
                         {"Entretenimento"}
                       </a>
                     </li>
