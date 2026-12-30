@@ -78,7 +78,7 @@ export default function SubscricoesPage() {
     <div className="p-4 text-[#2c3338] md:p-6">
       <div className="mb-3 flex flex-wrap items-center gap-2">
         {abas.map((a) => (
-          <button key={a.k} onClick={() => setAba(a.k)} className={`${btn} ${aba === a.k ? 'bg-[#1C2E5C] text-white' : 'border border-[#ccd0d4] bg-white hover:bg-[#f6f7f7]'}`}>{a.t} ({a.n})</button>
+          <button key={a.k} onClick={() => setAba(a.k)} className={`separador-tab ${btn} ${aba === a.k ? 'bg-[#1C2E5C] text-white' : 'border border-[#ccd0d4] bg-white hover:bg-[#f6f7f7]'}`}>{a.t} ({a.n})</button>
         ))}
         <span className="flex-1" />
         <Link href="/gestao/subscricoes/planos" className={`${btn} border border-[#ccd0d4] bg-white hover:text-[#1C2E5C]`}>Planos e pagamento</Link>

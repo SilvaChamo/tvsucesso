@@ -1,5 +1,6 @@
 'use client';
 
+import MenuPadrao from '@/components/MenuPadrao';
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { Download, Eye, Folder, FileText, MoreVertical, Share2, Trash2 } from 'lucide-react';
@@ -55,8 +56,7 @@ function FolderCard({ f, href, onOpen, actions }: { f: FolderInfo; href?: string
           >
             <MoreVertical className="h-4 w-4" />
           </button>
-          {open && (
-            <div role="menu" className="absolute right-0 top-9 z-30 w-56 overflow-hidden rounded-lg border border-[#e2e4e7] bg-white py-1 shadow-lg">
+          <MenuPadrao open={open}>
               {href ? (
                 <Link role="menuitem" href={href} className={item}><Eye className="h-4 w-4" /> Abrir</Link>
               ) : (
@@ -85,8 +85,7 @@ function FolderCard({ f, href, onOpen, actions }: { f: FolderInfo; href?: string
                   <button role="menuitem" type="button" className="flex w-full items-center gap-3 px-4 py-2 text-left text-[13px] text-[#d63638] hover:bg-[#f6f7f7]" onClick={() => { setOpen(false); actions.onDelete!(f); }}><Trash2 className="h-4 w-4" /> Eliminar pasta</button>
                 </>
               )}
-            </div>
-          )}
+          </MenuPadrao>
         </div>
       )}
     </div>

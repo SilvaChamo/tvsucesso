@@ -5,7 +5,7 @@ import base from "@/lib/programas.json";
 
 export const dynamic = "force-dynamic";
 
-const CAMPOS = ["id", "nome", "genero", "texto", "imagem", "horario", "pagina"] as const;
+const CAMPOS = ["id", "nome", "genero", "texto", "imagem", "horario", "pagina", "pai"] as const; // «pai»: o subprograma de um programa
 const erro = (mensagem: string, status: number) => NextResponse.json({ error: mensagem }, { status });
 
 /** Programas da grelha: o que a gestão guardou ou, até lá, a lista tirada do site da TV */

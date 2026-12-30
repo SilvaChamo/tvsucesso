@@ -521,7 +521,6 @@ table.pauta-tabela td { white-space: nowrap; }
 /* Separadores mais baixos, em todos os painéis (Silva, 24/12/2026) */
 /* Os separadores assentam sempre na linha do cartão, mesmo com algo mais alto na mesma linha */
 .esj-separadores, html:has(.painel-conteudo) [role="tablist"] { align-items: flex-end; }
-html:has(.painel-conteudo) :is(.esj-separador, button[role="tab"]) { height: 30px !important; min-height: 30px !important; padding-top: 0 !important; padding-bottom: 0 !important; }
 
 /* Painel de gestão: letras, espaços e margens conforme o ecrã. O computador (1024px ou mais) fica como está; o menor ecrã é o de 320px */
 @media (max-width: 1023px) {
@@ -918,9 +917,6 @@ dialog.popup-escuro button[value="ok"] { background: #e5a93c; border-color: #e5a
 .popup-escuro .esj-tab-activo { color: #e5a93c !important; }
 
 /* Popups e listas que abrem (regras do ESJ): sombra, folga até ao campo, margem interior e cada opção numa só linha */
-.ec-admin [role="listbox"], .ec-admin [role="menu"] { margin-top: 6px !important; padding: 8px !important; border: 1px solid #ccd0d4 !important; border-radius: 8px !important; box-shadow: 0 10px 30px rgba(0, 0, 0, .16) !important; }
-.ec-admin [role="listbox"] button, .ec-admin [role="menu"] :is(button, a) { min-height: 36px; padding-inline: 15px !important; border-radius: 6px !important; white-space: nowrap; }
-.ec-admin [role="listbox"] button:hover, .ec-admin [role="menu"] :is(button, a):hover { background: #f0f1f3; }
 
 /* Cartões 8px, botões e campos 6px: excepção aos cantos rectos, nos painéis que usam .cantos */
 .ec-admin .cantos .cartao { border-radius: 8px !important; }
@@ -1034,10 +1030,6 @@ dialog.popup-escuro button[value="ok"] { background: #e5a93c; border-color: #e5a
   .contas .tres { grid-template-columns: 1fr 1fr 1fr; }
 }
 /* Listas que abrem: o modelo escuro dos popups do projecto */
-.ec-admin.contas [role="listbox"] { border-color: rgba(148, 163, 184, .35) !important; border-top: 2px solid #e5a93c !important; background: #0f1729 !important; }
-.ec-admin.contas [role="listbox"] button { color: #e2e8f0 !important; font-size: var(--t); }
-.ec-admin.contas [role="listbox"] button:hover { background: #172036 !important; }
-.ec-admin.contas [role="listbox"] [aria-selected="true"] button { color: #e5a93c !important; }
 /* Numa só linha sempre que cabe: a pesquisa e os selectores encolhem */
 @media (min-width: 700px) {
   .contas .barra { flex-wrap: nowrap; }
@@ -1070,3 +1062,37 @@ body .painel.painel.painel.painel.painel .contas .barra > :is(.lotes, .papeis) b
 
 /* Neste site os separadores não levam linha por baixo das letras */
 .painel [role="tab"]:hover, .painel [role="tab"][aria-selected="true"] { text-decoration-line: none; }
+
+/* Popup padrão do painel (selectores e menus): o mesmo modelo do selector da Programação */
+.menu-padrao{position:fixed;inset:auto;margin:0;padding:8px 0;width:max-content;max-width:calc(100vw - 16px);max-height:min(320px,calc(100dvh - 16px));overflow:hidden auto;border:0;border-radius:8px;background:#fff;box-shadow:0 4px 10px rgba(28,46,92,.22);clip-path:inset(0 -40px -40px -40px)}
+.menu-padrao::before{content:"";position:absolute;top:0;left:15px;right:15px;height:4px;border-radius:3px;background:#e5a93c}
+.menu-padrao :is([role=menuitem],[role=option]>button){display:flex;width:100%;height:30px!important;min-height:0!important;align-items:center;gap:8px;padding:0 15px!important;border:0;border-radius:0!important;background:transparent!important;color:#1c2e5c!important;font:500 13px/1.2 Montserrat,sans-serif;text-align:left;white-space:nowrap;cursor:pointer}
+.menu-padrao :is([role=menuitem],[role=option]>button):is(:hover,:focus-visible),.menu-padrao [role=option][aria-selected=true]>button{color:#e5a93c!important}
+@keyframes mpEntrada{0%{clip-path:inset(0 50% calc(100% - 4px) 50%);animation-timing-function:ease-out}49.9%{clip-path:inset(0 15px calc(100% - 4px) 15px)}50%{clip-path:inset(0 -40px calc(100% - 4px) -40px);animation-timing-function:ease-out}100%{clip-path:inset(0 -40px -40px -40px)}}
+@keyframes mpSaida{0%{clip-path:inset(0 -40px -40px -40px)}49.9%{clip-path:inset(0 -40px calc(100% - 4px) -40px)}50%{clip-path:inset(0 15px calc(100% - 4px) 15px);animation-timing-function:ease-in}100%{clip-path:inset(0 50% calc(100% - 4px) 50%)}}
+@keyframes mpLinha{from{scale:0 1}}
+@keyframes mpLetras{from{opacity:0}}
+@media(prefers-reduced-motion:no-preference){
+.menu-padrao:popover-open{animation:mpEntrada .7s linear backwards}
+.menu-padrao:popover-open::before{animation:mpLinha .35s ease-out}
+.menu-padrao:popover-open>*{animation:mpLetras .3s ease-out .4s backwards}
+.menu-padrao:not(:popover-open){animation:mpSaida .7s forwards;transition:overlay .7s allow-discrete,display .7s allow-discrete}
+.menu-padrao:not(:popover-open)::before{scale:0 1;transition:scale .35s ease-in .35s}
+.menu-padrao:not(:popover-open)>*{opacity:0;transition:opacity .3s ease-out}
+}
+
+/* Separador da gestão com as medidas e as curvas dos de Moçambique em Concerto (.d-abas) */
+button.separador-producao.separador-producao{height:33px!important;min-height:0!important;margin:0 0 -1px;padding:0 clamp(8px,2vw,20px)!important;border:1px solid transparent!important;border-bottom-color:#ccd0d4!important;border-radius:6px 6px 0 0!important;background:#fff!important;color:#50575e!important;font:500 13px Montserrat,sans-serif!important;white-space:nowrap;text-decoration:none!important;cursor:pointer}
+button.separador-producao.separador-producao[aria-pressed=true]{border-color:#ccd0d4 #ccd0d4 #f0f1f3!important;background:#f0f1f3!important;color:#1c2e5c!important;-webkit-text-stroke:.35px currentColor}
+
+/* Botões e selectores das Estatísticas com as curvas do projecto (6px) */
+html body .estatisticas.estatisticas.estatisticas.estatisticas :is(button:not(.separador-producao):not([role=option] > button), select, a.button){border-radius:6px!important}
+
+/* Todos os separadores, no painel e no site: 33px de altura e letra de 13px (Silva, 30/12/2026) */
+:is([role="tab"], .esj-tab, .esj-separador, .separador-tab, .separador-producao):not(#_):not(#_) { height: 33px !important; min-height: 33px !important; padding-top: 0 !important; padding-bottom: 0 !important; font-size: 13px !important; }
+
+/* Janelas com formulários: a mesma sombra dos popups (Silva, 30/12/2026) */
+.popup-escuro{box-shadow:0 4px 10px rgba(28,46,92,.22)!important}
+
+/* Campos de pesquisa sem contorno à volta quando seleccionados (Silva, 30/12/2026) */
+input:is([type=search],[placeholder^="Pesquis"],[placeholder^="Procur"]):is(:focus,:focus-visible){outline:0!important;box-shadow:none!important}

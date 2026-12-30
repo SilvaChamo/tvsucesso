@@ -2,10 +2,16 @@
 import { GIRA_HTML } from "@/components/Spinner";
 import { prepareImage } from "@/lib/client-image";
 import { emissaoAgora, proximaEmissao } from "@/lib/grelha";
+import programasBase from "@/lib/programas.json";
 
 /* Secções que se abrem pelo submenu de Notícias */
 const DENTRO = ["opiniao", "comentarios", "newsletter"];
 // quanto o conteúdo do painel aumenta nos ecrãs maiores que o de referência
+// os separadores de Casos do Dia ocupam parte da altura que era da moldura
+const alturaAbas = () => {
+  const a = document.querySelector<HTMLElement>("#mq-producao .d-abas.d-caso");
+  return a && !a.hidden && a.offsetHeight ? a.offsetHeight + parseFloat(getComputedStyle(a).marginTop) + parseFloat(getComputedStyle(a).marginBottom) : 0;
+};
 const escala = () => (innerWidth < 901 ? 1 : Math.max(1, Math.min(1.1, (3 + Math.min(innerWidth / 1366, innerHeight / 768)) / 4)));
 declare const FB: any;
 declare global {
@@ -17,6 +23,16 @@ const aoCarregar = (f: () => void) => (document.readyState === "complete" ? setT
 
 // Os géneros escritos nos cartões dos programas; um género novo aparece em «Outros»
 const GENEROS = ["Notícias", "Debate", "Novela", "Filme", "Documentário", "Música", "Entretenimento", "Magazine", "Desporto", "Infantil", "Religioso", "Outros"];
+
+// Filtro da Produção: os programas feitos na casa (sem novelas, filmes, documentários nem o humor comprado)
+const daCasa = (p: any) => !p.pai && !["Novela", "Filme", "Documentário"].includes(p.genero) && p.id != "humor-just-laughs-gags";
+let PRODUZIDOS: any[] = programasBase.filter(daCasa);
+const CATEGORIAS = ["Entretenimento", "Debate", "Notícias", "Música", "Magazine", "Desporto", "Infantil", "Religioso"];
+const CONCERTO = "mocambique-em-concerto";
+const secDe = (id: string) => (id == "casos-do-dia" ? "casos" : id);
+// secções com a lista de vídeos de um programa ou subprograma (o Concerto tem as suas)
+const DE_PROGRAMA: string[] = [];
+const NOMES: string[] = [];
 
 export default function arrancar() {
   const $ = (s?: any) => [...document.querySelectorAll(s)];
@@ -600,6 +616,9 @@ export default function arrancar() {
       return x;
     };
     let alcanceDe = "Batidas";
+    let youtube: { recentes: any[]; arquivo: any[] } = { recentes: [], arquivo: [] };
+    let edicoes: Record<string, any> = {};
+    let editarVideo: (r: any) => void, apagarVideo: (r: any) => void;
     const videos = () => {
       const seen = {};
       $(".tvsg-fb-card[data-tvsg-fb-video]").forEach((c) => {
@@ -616,7 +635,40 @@ export default function arrancar() {
           img: c.querySelector("img")?.src,
         };
       });
-      return [...(db.novos || []).map((v?: any) => ({ ...v, novo: true, url: (blobs as any)[v.id] || "" })), ...Object.values(seen)];
+      // YouTube: o programa sai do título; repetidos do Facebook (mesmo título) não entram
+      const chave = (t: string) =>
+          " " + t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/magia de amor/g, "magia do amor").trim() + " ",
+        // as três rubricas do Moçambique em Concerto ganham ao nome do programa quando o título tem os dois
+        nomes = ["Porta da Esperança", "Terapia de Amor", "Magia do Amor", ...[...programas, ...subs].map((p: any) => p.nome).sort((a, b) => b.length - a.length)],
+        ja = new Map(Object.values(seen).map((v: any) => [chave(v.titulo), v])),
+        yt = (l: any[]) =>
+          l
+            .filter((v) => {
+              // o mesmo vídeo no Facebook e no YouTube: fica um cartão, com as duas ligações
+              const fb: any = ja.get(chave(v.titulo));
+              if (fb) fb.yt = { url: "https://www.youtube.com/watch?v=" + v.id, vistas: v.vistas };
+              return !fb;
+            })
+            .map((v) => ({
+              prog: nomes.find((n) => chave(v.titulo).includes(chave(n))) || "YouTube",
+              titulo: frase(v.titulo),
+              url: "https://www.youtube.com/watch?v=" + v.id,
+              img: "https://i.ytimg.com/vi/" + v.id + "/mqdefault.jpg",
+              vistas: v.vistas,
+            }));
+      const lista = [...(db.novos || []).map((v?: any) => ({ ...v, novo: !v.link, url: v.link || (blobs as any)[v.id] || "" })), ...yt(youtube.recentes), ...Object.values(seen), ...yt(youtube.arquivo)];
+      // o que foi mudado no painel vale por cima; um vídeo mudado que já saiu do feed continua na lista
+      const vistos = new Set(lista.map((v: any) => v.url));
+      const fora = Object.entries(edicoes).filter(([u]) => !vistos.has(u)).map(([u, v]) => ({ ...v, url: u }));
+      // os acrescentados por link ficam no topo, o mais recente primeiro
+      return [...fora.filter((v: any) => v.criado).sort((a: any, b: any) => b.criado.localeCompare(a.criado)), ...lista, ...fora.filter((v: any) => !v.criado)]
+        .map((v: any) => {
+          if (v.novo) return v;
+          const e = edicoes[v.url];
+          // com outro link, as contagens do vídeo antigo deixam de valer
+          return { ...v, chave: v.url, ...e, ...(e?.url && e.url != v.url ? { vistas: undefined, yt: undefined } : {}) };
+        })
+        .filter((v: any) => !v.apagado);
     };
     const blobs = {};
     const reading = (name?: any, head?: any) => ({
@@ -689,7 +741,7 @@ export default function arrancar() {
         cells: (r?: any) => [r.prog, r.titulo],
         rows: videos,
         key: "prog",
-        states: ["Magia do Amor", "Terapia de Amor", "Porta da Esperança", "Batidas", "Reportagens"],
+        states: ["Magia do Amor", "Terapia de Amor", "Porta da Esperança", "Reportagens"],
         all: "Todos os programas",
         acts: (r?: any) => [["Ver no Facebook", "abrir"]],
       },
@@ -700,6 +752,38 @@ export default function arrancar() {
         cells: (r?: any) => [r.prog, r.titulo],
         rows: () => videos().filter((r?: any) => r.prog == "Reportagens"),
         acts: (r?: any) => [["Ver no Facebook", "abrir"]],
+      },
+      casos: {
+        title: "Casos do Dia",
+        desc: "Vídeos do programa Casos do Dia",
+        head: ["Programa", "Título"],
+        cells: (r?: any) => [r.prog, r.titulo],
+        rows: () => videos().filter((r?: any) => r.prog == "Casos do Dia"),
+        acts: (r?: any) => [["Ver no Facebook", "abrir"]],
+      },
+      batidas: {
+        title: "Batidas",
+        desc: "Vídeos do programa Batidas",
+        head: ["Programa", "Título"],
+        cells: (r?: any) => [r.prog, r.titulo],
+        rows: () => videos().filter((r?: any) => r.prog == "Batidas"),
+        acts: (r?: any) => [["Ver no Facebook", "abrir"]],
+      },
+      revisao: {
+        title: "Revisão",
+        desc: "Matérias à espera de publicação",
+        head: ["Título"],
+        cells: () => [],
+        rows: () => [],
+        acts: () => [],
+      },
+      pauta: {
+        title: "Pautas",
+        desc: "Pauta do dia para cobertura de reportagem",
+        head: ["Assunto"],
+        cells: (r?: any) => [r.assunto],
+        rows: () => [],
+        acts: () => [],
       },
       denuncias: {
         title: "Denúncias",
@@ -738,6 +822,27 @@ export default function arrancar() {
         ],
       },
     };
+    let subs: any[] = [];
+    const registar = (lista: any[]) => {
+      PRODUZIDOS = lista.filter(daCasa);
+      [...PRODUZIDOS, ...subs].forEach((p) => {
+        const id = secDe(p.id),
+          estados = (SECS as any).videos.states as string[];
+        if (!NOMES.includes(p.nome)) NOMES.push(p.nome);
+        if (!estados.includes(p.nome)) estados.push(p.nome);
+        if (p.id == CONCERTO) return;
+        if (!DE_PROGRAMA.includes(id)) DE_PROGRAMA.push(id);
+        (SECS as any)[id] ||= {
+          title: p.nome,
+          desc: "Vídeos do programa " + p.nome,
+          head: ["Programa", "Título"],
+          cells: (r?: any) => [r.prog, r.titulo],
+          rows: () => videos().filter((r?: any) => r.prog == p.nome),
+          acts: () => [["Ver no Facebook", "abrir"]],
+        };
+      });
+    };
+    registar(programasBase);
     let row: any;
     // A categoria de um programa é o género escrito no cartão
     const categoria = (r: any) => GENEROS.find((g) => g.toLocaleLowerCase("pt") == String(r.genero).trim().toLocaleLowerCase("pt")) || "Outros";
@@ -753,7 +858,7 @@ export default function arrancar() {
         x.type = "button";
         x.setAttribute("aria-label", "Fechar");
         x.onclick = () => (d as any)!.close();
-        h.append(el("b"), x);
+        h.append(el("span", null, "d-redes"), x);
         d!.append(h, el("div"));
         (d as any)!.onclick = (e?: any) => {
           if (e.target == d) (d as any)!.close();
@@ -761,6 +866,19 @@ export default function arrancar() {
         (d as any)!.onclose = () => (d!.lastChild as any)!.replaceChildren();
         s!.append((d as any));
       }
+      // na barra: onde o vídeo está publicado e quantas visualizações tem em cada sítio
+      const onde = [{ url: r.url, vistas: r.vistas }, ...(r.yt ? [r.yt] : [])]
+        .filter((o) => /^https:/.test(o.url || ""))
+        .map((o) => {
+          const a = el("a") as HTMLAnchorElement;
+          a.href = o.url;
+          a.target = "_blank";
+          a.rel = "noopener";
+          a.append(el("b", /youtu/.test(o.url) ? "YouTube" : "Facebook"), el("small", o.vistas ? o.vistas + " visualizações" : "Sem contagem"));
+          return a;
+        });
+      d!.querySelector(".d-redes")!.replaceChildren(...(onde.length ? onde : [el("small", "Só no painel")]));
+      d!.setAttribute("aria-label", r.titulo);
       let f;
       if (r.novo) {
         f = el(r.url ? "video" : "p", r.url ? null : "O ficheiro só fica disponível até recarregar a página", "d-local");
@@ -768,16 +886,17 @@ export default function arrancar() {
           f.src = r.url;
           f.controls = f.autoplay = true;
         }
-        d!.querySelector("b")!.textContent = r.titulo;
         (d!.lastChild as any)!.replaceChildren(f);
         return (d as any)!.showModal();
       }
       f = el("iframe");
-      f.src = "https://www.facebook.com/plugins/video.php?autoplay=true&show_text=false&href=" + encodeURIComponent(r.url);
+      const yt = /youtube\.com\/watch\?v=([\w-]{11})/.exec(r.url);
+      f.src = yt
+        ? "https://www.youtube.com/embed/" + yt[1] + "?autoplay=1"
+        : "https://www.facebook.com/plugins/video.php?autoplay=true&show_text=false&href=" + encodeURIComponent(r.url);
       f.title = r.titulo;
       f.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
       f.allowFullscreen = true;
-      d!.querySelector("b")!.textContent = r.titulo;
       (d!.lastChild as any)!.replaceChildren(f);
       (d as any)!.showModal();
     }
@@ -877,7 +996,10 @@ export default function arrancar() {
     function vids(t?: any) {
       const g = s!.querySelector(".mq-cards"),
         l = videos().filter(
-          (r) => (r.prog + " " + r.titulo).toLocaleLowerCase("pt").includes(t) && (sel!.selectedIndex < 1 || r.prog == sel!.value),
+          (r) =>
+            (r.prog + " " + r.titulo).toLocaleLowerCase("pt").includes(t) &&
+            (!vcat.selectedIndex || catVideo(r.prog, r.cat) == vcat.value) &&
+            (sel!.selectedIndex < 1 || r.prog == sel!.value),
         );
       g!.replaceChildren(
         ...l.map((r) => {
@@ -886,6 +1008,7 @@ export default function arrancar() {
             i = el("img"),
             f = el("div"),
             x = el("div");
+          i.loading = "lazy";
           a.href = r.url;
           a.target = "_blank";
           a.rel = "noopener";
@@ -901,7 +1024,38 @@ export default function arrancar() {
           x.append(el("b", r.titulo), el("small", r.novo ? r.prog + " · Simulação: " + r.redes : r.prog));
           x.title = r.titulo;
           f.append(x);
-          c.append(a, f);
+          const mais = el("button", "⋮", "mq-dots d-mais") as HTMLButtonElement;
+          mais.type = "button";
+          mais.setAttribute("aria-label", "Acções de " + r.titulo);
+          let aberto = false;
+          const meu = () => menu!.matches(":popover-open") && (menu as any).dono === mais;
+          mais.onpointerdown = () => (aberto = meu());
+          mais.onclick = (e: Event) => {
+            e.stopPropagation();
+            if (aberto || meu()) {
+              aberto = false;
+              return (menu as any).hidePopover();
+            }
+            (menu as any).dono = mais;
+            row = r;
+            menu!.replaceChildren(
+              ...[
+                ["Editar", "editar-video"],
+                ["Eliminar", "apagar-video"],
+              ].map(([nome, acto]) => {
+                const m = el("button", nome);
+                m.type = "button";
+                m.dataset.act = acto;
+                return m;
+              }),
+            );
+            (menu as any)!.showPopover();
+            const r2 = mais.getBoundingClientRect(),
+              m = menu as HTMLElement;
+            m.style.left = Math.max(8, r2.right - m.offsetWidth) + "px";
+            m.style.top = r2.bottom + 6 + "px";
+          };
+          c.append(a, mais, f);
           return c;
         }),
       );
@@ -914,13 +1068,34 @@ export default function arrancar() {
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => {
         if (j) {
-          programas = j.programas;
+          programas = j.programas.filter((p: any) => !p.pai);
+          subs = j.programas.filter((p: any) => p.pai);
+          registar(programas);
+          const pedido = location.hash.split("/")[1];
+          if (pedido && pedido != sec && DE_PROGRAMA.includes(pedido)) open(pedido);
+          else concerto();
           if (s!.querySelector(".d-ar")) emissao();
           if (sec == "programas") draw();
         }
       })
       .catch(() => {})
       .finally(() => delete s!.dataset.aLer);
+    fetch("/api/videos-edicoes", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!j) return;
+        edicoes = j.edicoes;
+        if (["videos", "reportagens", ...DE_PROGRAMA].includes(sec)) draw();
+      })
+      .catch(() => {});
+    fetch("/api/videos-youtube", { cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        if (!j) return;
+        youtube = j;
+        if (["videos", "reportagens", ...DE_PROGRAMA].includes(sec)) draw();
+      })
+      .catch(() => {});
     const janela = (titulo?: any, corpo?: any) => {
       const d = el("dialog", null, "d-novo d-prog"),
         h = el("div"),
@@ -928,7 +1103,13 @@ export default function arrancar() {
       x.type = "button";
       x.setAttribute("aria-label", "Fechar");
       x.onclick = () => d.close();
-      h.append(el("b", titulo), x);
+      // o logótipo do modelo dos popups do site
+      const logo = el("img") as HTMLImageElement;
+      logo.src = "/maquete-ficheiros/cbfe1cfb287e.jpg";
+      logo.alt = "Tv Sucesso";
+      const faixa = el("div", null, "d-faixa"); // cabeçalho escuro: logótipo, etiqueta e fechar
+      faixa.append(logo, el("span", "Programação"), x);
+      h.append(faixa, el("b", titulo));
       d.append(h, corpo);
       d.onclose = () => d.remove();
       s!.append(d);
@@ -945,13 +1126,14 @@ export default function arrancar() {
       const r = await fetch("/api/programas", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ programas: lista }),
+        body: JSON.stringify({ programas: [...lista, ...subs] }),
       }).catch(() => null);
       if (!r?.ok) {
         janela("Não foi possível guardar", el("form", (await r?.json().catch(() => null))?.error || "Verifique a ligação"));
         return false;
       }
       programas = lista;
+      registar(programas);
       draw();
       return true;
     };
@@ -959,7 +1141,7 @@ export default function arrancar() {
     function verProg(r?: any) {
       detalhe(r, proximaEmissao(r.horario, new Date()));
     }
-    function editarProg(p?: any) {
+    function editarProg(p?: any, destino?: { categoria: string; programa: string }) {
       const r = p || { id: "p" + Date.now() },
         f = el("form"),
         campos = {};
@@ -970,11 +1152,12 @@ export default function arrancar() {
         ["imagem", "Endereço da imagem", "input"],
         ["texto", "Descrição", "textarea"],
       ].forEach(([k, t, tag]) => {
+        if ((destino || p?.pai) && k == "genero") return; // a categoria escolhe-se num selector
         const l = el("label"),
           i = el(tag);
         i.value = r[k] || "";
         if (k == "nome") i.required = true;
-        if (tag == "textarea") i.rows = 4;
+        if (tag == "textarea") i.rows = 6;
         (campos as any)[k] = i;
         if (k == "imagem") {
           // Link à mão ou imagem escolhida: o botão vai dentro do campo
@@ -987,13 +1170,88 @@ export default function arrancar() {
         } else l.append(el("span", t), i);
         f.append(l);
       });
+      const escolha = (rotulo: string, opcoes: string[][]) => {
+        const l = el("label"),
+          c = el("select") as HTMLSelectElement;
+        opcoes.forEach(([texto, valor]) => c.add(new Option(texto, valor)));
+        l.append(el("span", rotulo), c);
+        return [l as HTMLElement, c] as const;
+      };
+      let tipo: HTMLSelectElement | undefined, categoriaNova: HTMLSelectElement | undefined, paiNovo: HTMLSelectElement | undefined;
+      if (destino) {
+        const [lt, ct] = escolha("Adicionar", [["Programa", "programa"], ["Subprograma", "subprograma"]]),
+          [lc, cc] = escolha("Categoria", CATEGORIAS.map((c) => [c, c])),
+          [lp, cp] = escolha("Programa", []);
+        const acertar = () => {
+          cp.replaceChildren(...PRODUZIDOS.filter((x) => x.genero == cc.value).map((x) => new Option(x.nome, x.id)));
+          if (cc.value == destino.categoria) cp.value = destino.programa;
+          lp.hidden = ct.value != "subprograma";
+          cp.required = !lp.hidden;
+        };
+        cc.value = destino.categoria;
+        ct.onchange = cc.onchange = () => {
+          acertar();
+          f.querySelectorAll("select").forEach((x: any) => escolhaDoPainel(x, true));
+        };
+        acertar();
+        const par = el("div", null, "d-lado"); // os dois primeiros lado a lado
+        par.append(lt, lc);
+        f.prepend(par, lp);
+        [tipo, categoriaNova, paiNovo] = [ct, cc, cp];
+      }
+      const linha = el("div", null, "d-lado d-nome"), // nome (75%) e horário (25%) lado a lado
+        { nome, horario } = campos as any;
+      nome.parentElement.before(linha);
+      linha.append(nome.parentElement, horario.parentElement);
       f.append(accao("Guardar", "d-ok"));
-      const d = janela(p ? "Editar programa" : "Adicionar programa", f);
+      const d = janela(destino ? "Adicionar programa ou subprograma" : p?.pai ? "Editar subprograma" : p ? "Editar programa" : "Adicionar programa", f);
+      // os formulários dos programas não têm título por cima dos campos; o nome fica só para leitores de ecrã
+      d.setAttribute("aria-label", d.querySelector(":scope>div>b")!.textContent!);
+      d.querySelector(":scope>div>b")!.remove();
+      f.querySelectorAll("select").forEach((x: any) => escolhaDoPainel(x, true));
       f.onsubmit = async (e?: any) => {
         e.preventDefault();
         const novo = { ...r };
         for (const k in campos) novo[k] = (campos as any)[k].value.trim();
-        if (novo.nome && (await guardarProg(p ? programas.map((x) => (x.id == r.id ? novo : x)) : [...programas, novo]))) d.close();
+        if (p?.pai) {
+          const nome = (campos as any).nome as HTMLInputElement;
+          nome.setCustomValidity(novo.nome != p.nome && NOMES.includes(novo.nome) ? "Já existe um programa com este nome" : "");
+          nome.oninput = () => nome.setCustomValidity("");
+          if (!novo.nome || !programas.length || !nome.reportValidity()) return;
+          const antes = subs;
+          subs = subs.map((x) => (x.id == p.id ? novo : x));
+          esquecer(p); // a secção volta a nascer com o nome novo
+          if (!(await guardarProg(programas))) {
+            subs = antes;
+            registar(programas);
+            return;
+          }
+          d.close();
+          return open(p.id);
+        }
+        if (!destino) {
+          if (novo.nome && (await guardarProg(p ? programas.map((x) => (x.id == r.id ? novo : x)) : [...programas, novo]))) d.close();
+          return;
+        }
+        const nome = (campos as any).nome as HTMLInputElement;
+        // as listas de vídeos juntam-se pelo nome: não pode haver dois iguais
+        nome.setCustomValidity(NOMES.includes(novo.nome) ? "Já existe um programa com este nome" : "");
+        nome.oninput = () => nome.setCustomValidity("");
+        // sem a lista carregada, guardar apagava os programas que lá estão
+        if (!novo.nome || !programas.length || !nome.reportValidity()) return;
+        novo.genero = categoriaNova!.value;
+        const sub = tipo!.value == "subprograma";
+        if (sub) {
+          novo.pai = paiNovo!.value;
+          subs.push(novo);
+        }
+        if (!(await guardarProg(sub ? programas : [...programas, novo]))) {
+          if (sub) subs.pop();
+          return;
+        }
+        d.close();
+        open(novo.id);
+        history.replaceState(null, "", "#producao/" + novo.id);
       };
     }
     // Abre por cima do formulário o selector de imagens (computador ou galeria) e devolve o endereço
@@ -1016,12 +1274,32 @@ export default function arrancar() {
       s!.append(d);
       d.showModal();
     }
+    // o nome e a secção de um subprograma deixam de valer quando muda ou sai
+    function esquecer(p: any) {
+      for (const lista of [NOMES, (SECS as any).videos.states as string[]]) {
+        const i = lista.indexOf(p.nome);
+        if (i >= 0) lista.splice(i, 1);
+      }
+      delete (SECS as any)[p.id];
+    }
     function apagarProg(r?: any) {
-      const f = el("form");
-      f.append(el("p", "Eliminar o programa «" + r.nome + "»?"), accao("Eliminar", "d-ok"));
-      const d = janela("Eliminar programa", f);
+      const f = el("form"),
+        tipo = r.pai ? "subprograma" : "programa";
+      f.append(el("p", `Eliminar o ${tipo} «${r.nome}»?`), accao("Eliminar", "d-ok"));
+      const d = janela("Eliminar " + tipo, f);
       f.onsubmit = async (e?: any) => {
         e.preventDefault();
+        if (r.pai) {
+          if (!programas.length) return;
+          const antes = subs;
+          subs = subs.filter((x) => x.id != r.id);
+          if (!(await guardarProg(programas))) return void (subs = antes);
+          d.close();
+          const pai = PRODUZIDOS.find((x) => x.id == r.pai);
+          open(r.pai == CONCERTO || !pai ? "cartas" : secDe(pai.id));
+          history.replaceState(null, "", "#producao/" + sec);
+          return esquecer(r);
+        }
         if (await guardarProg(programas.filter((p) => p.id != r.id))) d.close();
       };
     }
@@ -1160,9 +1438,6 @@ export default function arrancar() {
                 return m;
               }),
             );
-            // Estreito só aqui: o menu é partilhado e volta ao normal ao fechar
-            menu!.classList.add("fino");
-            menu!.addEventListener("toggle", (t: Event) => (t as any).newState == "closed" && menu!.classList.remove("fino"), { once: true });
             (menu as any)!.showPopover();
             // Por baixo dos pontinhos, alinhado à direita deles
             const r2 = mais.getBoundingClientRect(),
@@ -1194,48 +1469,77 @@ export default function arrancar() {
       else g.replaceChildren(Object.assign(document.createElement("p"), { textContent: "Sem resultados" }));
     }
     // Na programação o selector abre o popup escuro do painel (#mq-menu), não a lista do navegador
-    function escolhaDoPainel(usar: boolean) {
-      let b = s!.querySelector(".d-cat") as any;
+    function escolhaDoPainel(sel: HTMLSelectElement, usar: boolean) {
+      let b = (sel.nextElementSibling?.matches(".d-cat") ? sel.nextElementSibling : null) as any;
       if (!b) {
         b = el("button", null, "d-cat");
         b.type = "button";
         b.setAttribute("aria-haspopup", "menu");
-        sel!.after(b);
-        menu!.addEventListener("toggle", (t: Event) => (t as any).newState == "closed" && menu!.classList.remove("sub"));
+        sel.after(b);
+        // a largura do selector não passa para os outros menus
+        menu!.addEventListener("beforetoggle", (t: Event) => (t as any).newState == "open" && ((menu as any).style.width = ""));
         let aberto = false; // o segundo clique fecha
         b.onpointerdown = () => (aberto = menu!.matches(":popover-open") && (menu as any).dono === b);
         b.onclick = (e: Event) => {
           e.stopPropagation();
           if (aberto) return (aberto = false);
           (menu as any).dono = b;
-          menu!.classList.remove("fino");
-          // com o aspecto dos submenus da barra lateral
-          menu!.classList.add("sub");
-          menu!.replaceChildren(
-            ...[...sel!.options].map((o, i) => {
+          // dentro de um popup o menu tem de viver nele, senão não aceita cliques; ao fechar volta ao sítio
+          const janelaAberta = b.closest("dialog");
+          if (janelaAberta && menu!.parentNode !== janelaAberta) {
+            const casa = menu!.parentNode!;
+            janelaAberta.append(menu!);
+            janelaAberta.addEventListener("close", () => casa.append(menu!), { once: true });
+          }
+          // nos Vídeos só os nomes rolam: a lista e a linha amarela ficam paradas, como nas outras
+          const rola = el("div", null, sec == "videos" ? "d-nomes" : "");
+          rola.append(
+            ...[...sel.options].map((o, i) => {
               const m = el("button", o.text);
               m.type = "button";
-              m.setAttribute("aria-current", String(i == sel!.selectedIndex));
+              m.setAttribute("aria-current", String(i == sel.selectedIndex));
               m.onclick = () => {
-                sel!.selectedIndex = i;
+                sel.selectedIndex = i;
                 b.textContent = o.text;
                 (menu as any)!.hidePopover();
-                sel!.dispatchEvent(new Event("change"));
+                sel.dispatchEvent(new Event("change", { bubbles: true }));
               };
               return m;
             }),
           );
+          if (rola.className) menu!.replaceChildren(rola);
+          else menu!.replaceChildren(...rola.children);
           (menu as any)!.showPopover();
           const r = b.getBoundingClientRect();
+          (menu as any)!.style.width = r.width + "px";
           (menu as any)!.style.left = Math.max(8, Math.min(r.left, innerWidth - (menu as any)!.offsetWidth - 8)) + "px";
           (menu as any)!.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - (menu as any)!.offsetHeight - 8)) + "px";
         };
       }
       b.hidden = !usar;
       if (!usar) return;
-      sel!.style.display = "none";
-      b.textContent = sel!.options[sel!.selectedIndex].text;
+      sel.style.display = "none";
+      b.textContent = sel.options[sel.selectedIndex]?.text ?? "Sem opções";
     }
+    // Vídeos: separados pela categoria do programa de cada um; o selector de programas só mostra os dessa categoria
+    const RUBRICAS = ["Porta da Esperança", "Terapia de Amor", "Magia do Amor"];
+    const catVideo = (prog: string, cat?: string) => {
+      if (cat) return cat;
+      const p = programas.find((x: any) => (RUBRICAS.includes(prog) ? x.id == CONCERTO : x.nome == prog));
+      return p ? categoria(p) : "Outros";
+    };
+    const vcat = el("select", null, "d-vcat") as HTMLSelectElement;
+    vcat.setAttribute("aria-label", "Categoria");
+    sel!.before(vcat);
+    const porCategoria = () => {
+      const todos = (SECS as any).videos.states as string[];
+      sel!.replaceChildren(...["Todos os programas", ...todos.filter((p) => !vcat.selectedIndex || catVideo(p) == vcat.value)].map((t) => el("option", t)));
+      escolhaDoPainel(sel!, true);
+    };
+    vcat.onchange = () => {
+      porCategoria();
+      draw();
+    };
     function draw() {
       const novo = s!.querySelector(".d-add");
       if (novo) novo.textContent = sec == "programas" ? "Adicionar programa" : "Adicionar vídeo";
@@ -1338,7 +1642,7 @@ export default function arrancar() {
     let mes = 0,
       medida = "todos";
     function stats() {
-      const ic = (k?: any) => (k == "candidaturas" ? icCand : s!.querySelector(".mq-side [data-sec=" + k + "] .d-ic"))!.cloneNode(true);
+      const ic = (k?: any) => (k == "candidaturas" ? icCand : s!.querySelector(".mq-side [data-sec=\'" + k + "\'] .d-ic"))!.cloneNode(true);
       const cartao = (titulo?: any, cls?: any, extra?: any) => {
         const c = el("div", null, "d-card " + cls),
           h = el("div", null, "d-cab");
@@ -1688,6 +1992,7 @@ export default function arrancar() {
       };
       const top = cartao("Participantes mais procuradas", "d-top3", escolha),
         lista = el("div");
+      escolhaDoPainel(escolha as HTMLSelectElement, true);
       Object.keys(CANDS)
         .map((k) => [k, db.interesses.filter((r?: any) => r.par.split(",")[0] == k && (medida == "todos" || r.pres == "Confirmada")).length])
         .sort((a, b) => b[1] - a[1])
@@ -1894,7 +2199,9 @@ export default function arrancar() {
       magia.hidden = aba != "interesses";
       abas.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.vai == aba)));
       magia.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vai == sec)));
-      s!.querySelector(".d-concerto")!.classList.toggle("is-active", !!aba);
+      const soProd = DE_PROGRAMA.includes(sec);
+      (s!.querySelector(".d-progbar") as HTMLElement).hidden = !(aba || soProd);
+      s!.querySelector(".d-producao")!.classList.toggle("is-active", !!aba || soProd);
       const canto = s!.querySelector(".d-ar");
       let volta = canto?.querySelector(".d-voltar.d-vp") as HTMLElement | null | undefined;
       if (canto && !volta) {
@@ -1909,12 +2216,62 @@ export default function arrancar() {
       }
       if (volta) {
         // a mesma seta dos botões «Voltar» das subpáginas (useVoltar)
-        volta.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>';
-        volta.append(sec == "reportagens" ? "Voltar a Vídeos" : DENTRO.includes(sec) ? "Voltar a Notícias" : "Voltar a Programação");
-        volta.hidden = !aba && sec != "reportagens" && !DENTRO.includes(sec);
+        const some = !(!aba && !["reportagens", "denuncias", "pauta", "revisao", ...DE_PROGRAMA].includes(sec) && !DENTRO.includes(sec));
+        // a sair, fica com o nome que tinha (mudava enquanto deslizava)
+        if (some) {
+          volta.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>';
+          volta.append(sec == "reportagens" ? "Voltar a Vídeos" : DENTRO.includes(sec) ? "Voltar a Notícias" : "Voltar a Programação");
+        }
+        volta.hidden = !some;
         volta.dataset.sec = sec;
       }
       if (aba) s!.querySelectorAll(".d-title span").forEach((t) => (t.textContent = "Moçambique em Concerto"));
+      // O item activo do submenu lateral acompanha a secção aberta, mesmo ao recarregar
+      if (DENTRO.includes(sec)) s!.querySelectorAll<HTMLElement>(".d-nsub button[data-item]").forEach((b) => b.classList.toggle("on", b.dataset.item == sec));
+      // Redacção: Pautas e Casos do Dia são separadores da mesma página
+      const redaccao = sec == "pauta" || sec == "denuncias" || sec == "revisao";
+      (s!.querySelector(".d-abas.d-caso") as HTMLElement).hidden = !redaccao;
+      s!.querySelectorAll<HTMLElement>(".d-abas.d-caso button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.vai == sec)));
+      s!.querySelector(".d-redaccao")?.classList.toggle("is-active", redaccao);
+      // o filtro acompanha a secção aberta
+      const filho = subs.find((x) => x.id == sec);
+      const actual = aba || soProd ? PRODUZIDOS.find((p) => (aba ? p.id == CONCERTO : filho ? p.id == filho.pai : secDe(p.id) == sec)) : null;
+      const mais = s!.querySelector(".d-novoprog") as HTMLElement | null;
+      if (mais) {
+        mais.hidden = !actual;
+        const barra = mais.parentElement!;
+        if (barra.lastElementChild != mais) barra.append(mais); // fica no fim da linha
+      }
+      // na Produção não há motor de busca: os filtros escolhem
+      const busca = s!.querySelector<HTMLElement>(".tvsg-fb-search-box");
+      if (busca) busca.hidden = !!actual || sec == "programas";
+      const accoes = s!.querySelector(".d-subacoes") as HTMLElement | null;
+      if (accoes) {
+        accoes.hidden = !filho;
+        if (mais && mais.previousElementSibling != accoes) mais.before(accoes);
+      }
+      if (actual) {
+        const filhos = subs.filter((x) => x.pai == actual.id).map((x) => [x.nome, x.id]);
+        const partes =
+          actual.id == CONCERTO
+            ? [["Porta da Esperança", "cartas"], ["Terapia de Amor", "pedidos"], ["Magia do Amor", "interesses"], ...filhos]
+            : filhos.length
+              ? [["Todo o programa", secDe(actual.id)], ...filhos]
+              : [];
+        s!.querySelectorAll<HTMLSelectElement>("select.d-programa").forEach((sel) => {
+          const por = (opcoes: string[][], valor: string) => {
+            sel.replaceChildren(...opcoes.map(([texto, v]) => new Option(texto, v)));
+            sel.value = valor;
+          };
+          if (sel.matches(".d-f-cat")) por(CATEGORIAS.filter((c) => PRODUZIDOS.some((p) => p.genero == c)).map((c) => [c, c]), actual.genero);
+          if (sel.matches(".d-f-prog")) por(PRODUZIDOS.filter((p) => p.genero == actual.genero).map((p) => [p.nome, p.id]), actual.id);
+          if (sel.matches(".d-f-sub")) por(partes, aba || sec);
+          escolhaDoPainel(sel, true);
+          (sel.nextElementSibling as HTMLElement).hidden = sel.matches(".d-f-sub") && !partes.length;
+        });
+      }
+      s!.querySelector(".d-todos")?.classList.toggle("is-active", sec == "programas");
+      if (redaccao) s!.querySelectorAll(".d-title span").forEach((t) => (t.textContent = "Redacção"));
     }
     function open(id?: any) {
       sec = (SECS as any)[id] ? id : "dashboard";
@@ -1940,7 +2297,7 @@ export default function arrancar() {
             ? "Dashboard"
             : sec == "candidaturas"
               ? "Candidaturas"
-              : (s!.querySelector(".mq-side [data-sec=" + sec + "]") as any)?.title || c.title;
+              : (s!.querySelector(".mq-side [data-sec=\'" + sec + "\']") as any)?.title || c.title;
         (s!.querySelector(".mq-head") as any)!.style.display = sec == "dashboard" ? "none" : "";
         concerto();
       }
@@ -1950,19 +2307,19 @@ export default function arrancar() {
           (b.matches(".mq-side>[data-sec=videos]") && sec == "reportagens") ||
           (b.matches(".mq-side>[data-sec=noticias]") && DENTRO.includes(sec)) ||
           (b.matches(".mq-side>[data-sec=programas]") &&
-            ["interesses", "candidaturas", "pedidos", "cartas", "participantes"].includes(sec));
+            ["interesses", "candidaturas", "pedidos", "cartas", "participantes", "denuncias", "pauta", "revisao", ...DE_PROGRAMA].includes(sec));
         b.classList.toggle("is-active", on);
         on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current");
       });
       {
         const n = s!.querySelector(".mq-side"),
-          b = n!.querySelector("[data-sec=" + (sec == "candidaturas" ? "interesses" : DENTRO.includes(sec) ? "noticias" : sec) + "]");
+          b = n!.querySelector("[data-sec=\'" + (sec == "candidaturas" ? "interesses" : DENTRO.includes(sec) ? "noticias" : ["denuncias", "pauta", "revisao", ...DE_PROGRAMA].includes(sec) ? "programas" : sec) + "\']");
         if (b) n!.scrollLeft += b.getBoundingClientRect().left - n!.getBoundingClientRect().left - 6;
       }
       {
         const home = sec == "dashboard",
           g = s!.querySelector(".mq-cards");
-        s!.querySelector(".mq-table")!.classList.toggle("vids", sec == "videos" || sec == "reportagens");
+        s!.querySelector(".mq-table")!.classList.toggle("vids", ["videos", "reportagens", ...DE_PROGRAMA].includes(sec));
         (s!.querySelector(".tvsg-fb-filter-bar") as any)!.style.display = home ? "none" : "";
         (s!.querySelector(".mq-table") as any)!.style.display = home ? "none" : "";
         g!.replaceChildren(...(home ? stats() : []));
@@ -1973,11 +2330,14 @@ export default function arrancar() {
       const pesquisa = s!.querySelector<HTMLElement>(".tvsg-fb-search-box");
       if (pesquisa) pesquisa.hidden = sec == "programas";
       if (sec == "programas") (q as any).value = "";
-      s!.classList.toggle("pub", ["videos", "reportagens", "programas"].includes(sec));
+      s!.classList.toggle("pub", ["videos", "reportagens", "programas", ...DE_PROGRAMA].includes(sec));
       moldura(sec);
       s!.classList.toggle("semsel", !c.states);
       sel!.replaceChildren(...[c.all || "Todos os estados", ...(c.states || [])].map((t) => el("option", t)));
-      escolhaDoPainel(sec == "programas");
+      escolhaDoPainel(sel!, !!c.states);
+      vcat.replaceChildren(...["Todas as categorias", ...GENEROS].map((t) => el("option", t)));
+      escolhaDoPainel(vcat, sec == "videos");
+      vcat.style.display = "none";
       draw();
     }
     window.mqPanel = {
@@ -2071,6 +2431,8 @@ export default function arrancar() {
         noticias: "/gestao/noticias",
         opiniao: "/gestao/opiniao",
         denuncias: "/gestao/denuncias",
+        pauta: "/gestao/denuncias/pauta",
+        revisao: "/gestao/noticias",
         comentarios: "/gestao/comentarios",
         estatisticas: "/gestao/estatisticas",
         newsletter: "/gestao/newsletter",
@@ -2083,7 +2445,7 @@ export default function arrancar() {
       },
       criar = (sec?: any) => {
         const m = s!.querySelector(".mq-main");
-        let f = m!.querySelector(".d-real[data-sec=" + sec + "]");
+        let f = m!.querySelector(".d-real[data-sec=\'" + sec + "\']");
         if (!f) {
           f = el("iframe", null, "d-real");
           (f as any)!.dataset.sec = sec;
@@ -2106,7 +2468,12 @@ export default function arrancar() {
       s!.classList.toggle("conta", ["perfil", "senha"].includes(sec));
       // moldura nova já nasce com a altura do ecrã (senão encolhia 25px: piscava)
       if (f && !(f as any).style.height && innerWidth >= 901)
-        (f as any).style.setProperty("height", Math.floor((s!.querySelector(".d-content")!.clientHeight - 76 * Math.min(innerWidth / 1366, innerHeight / 768)) / escala()) + "px", "important");
+        (f as any).style.setProperty("height", Math.floor((s!.querySelector(".d-content")!.clientHeight - 76 * Math.min(innerWidth / 1366, innerHeight / 768)) / escala()) - alturaAbas() + "px", "important");
+      // Revisão: as notícias, sempre abertas nas pendentes
+      if (f && sec == "revisao") {
+        (f as any).dataset.sub = "pendentes";
+        (f as any).contentWindow?.dispatchEvent(new Event("mq-sub"));
+      }
       if (f) {
         (f as any).dataset.vista = "1";
         if (voltou) (f as any).contentWindow.dispatchEvent(new Event("mq-mostrar"));
@@ -2175,6 +2542,11 @@ export default function arrancar() {
             "Denúncias",
             '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></g>',
           ],
+          [
+            "pauta",
+            "Pauta",
+            '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/></g>',
+          ],
         ].forEach(([k, t, svg]) => {
           const x = b!.cloneNode(true);
           (x as any).dataset.sec = k;
@@ -2194,9 +2566,9 @@ export default function arrancar() {
     {
       const bar = s!.querySelector(".tvsg-fb-filter-bar"),
         add = el("button", "Adicionar vídeo", "d-add"),
-        d = el("dialog", null, "d-novo"),
+        d = el("dialog", null, "d-novo d-prog"), // o mesmo modelo dos outros popups com formulário
         f = el("form"),
-        PROG = ["Magia do Amor", "Terapia de Amor", "Porta da Esperança", "Batidas", "Reportagens"];
+        PROG = [...new Set(["Magia do Amor", "Terapia de Amor", "Porta da Esperança", ...NOMES, "Reportagens"])];
       add.type = "button";
       bar!.append(add);
       const campo = (t?: any, c?: any) => {
@@ -2208,17 +2580,26 @@ export default function arrancar() {
         prog = el("select"),
         fich = el("input"),
         desc = el("textarea"),
+        cat = el("select"),
+        capa = el("input") as HTMLInputElement,
         redes = el("fieldset"),
         x = el("button", "×", "d-x"),
         ok = el("button", "Publicar", "d-ok"),
-        h = el("div");
-      tit.required = fich.required = true;
+        h = el("div"),
+        nota = el("small", "Protótipo: nada é enviado para as redes");
+      tit.required = true;
+      const link = el("input") as HTMLInputElement;
+      link.placeholder = "Link do vídeo";
+      link.setAttribute("aria-label", "Link do vídeo");
+      link.required = true;
+      // a validação é a do navegador: o site limpa as mensagens próprias no evento «invalid»
+      const DE_REDE = "https://.*(youtube\\.com|youtu\\.be|facebook\\.com|fb\\.watch)/.+";
       tit.placeholder = "Título do vídeo";
       fich.type = "file";
       fich.accept = "video/*";
       desc.rows = 3;
       desc.placeholder = "Descrição";
-      PROG.forEach((p) => prog.append(el("option", p)));
+      [...new Set([...PROG, ...NOMES])].forEach((p) => prog.append(el("option", p)));
       redes.append(el("legend", "Publicar em"));
       ["Site", "YouTube", "Facebook", "Instagram", "TikTok"].forEach((r) => {
         const l = el("label"),
@@ -2232,50 +2613,184 @@ export default function arrancar() {
       x.type = "button";
       x.setAttribute("aria-label", "Fechar");
       x.onclick = () => d.close();
-      h.append(el("b", "Adicionar vídeo"), x);
+      const logo = el("img") as HTMLImageElement;
+      logo.src = "/maquete-ficheiros/cbfe1cfb287e.jpg";
+      logo.alt = "Tv Sucesso";
+      const faixa = el("div", null, "d-faixa");
+      faixa.append(logo, el("span", "Vídeos"), x);
+      h.append(faixa);
+      d.setAttribute("aria-label", "Adicionar vídeo");
+      // Link à mão ou ficheiro escolhido: o botão vai dentro do campo, à direita, como no da imagem
+      const caixa = el("div", null, "d-img"),
+        subir = el("button", "Subir vídeo") as HTMLButtonElement,
+        lv = el("label");
+      subir.type = "button";
+      subir.onclick = () => fich.click();
+      fich.hidden = true;
+      fich.onchange = () => {
+        link.value = fich.files[0]?.name || "";
+        link.readOnly = !!fich.files[0];
+        if (fich.files[0]) link.removeAttribute("pattern");
+        else link.pattern = DE_REDE;
+      };
+      caixa.append(link, subir);
+      lv.append(el("span", "Vídeo"), caixa, fich);
       f.append(
         campo("Título", tit),
-        campo("Programa", prog),
-        campo(
-          "Ficheiro",
-          (() => {
-            const w = el("span", null, "d-fich"),
-              n = el("em", "Nenhum ficheiro escolhido");
-            w.append(el("i", "Escolher ficheiro"), n, fich);
-            fich.onchange = () => (n.textContent = fich.files[0]?.name || "Nenhum ficheiro escolhido");
-            f.addEventListener("reset", () => (n.textContent = "Nenhum ficheiro escolhido"));
-            return w;
-          })(),
-        ),
+        (() => {
+          const par = el("div", null, "d-lado");
+          par.append(campo("Categoria", cat), campo("Programa", prog));
+          return par;
+        })(),
+        lv,
+        (() => {
+          // capa à escolha; sem ela, o sistema tira uma imagem do próprio vídeo
+          const l = el("label"),
+            c = el("div", null, "d-img"),
+            b = el("button", "Subir imagem") as HTMLButtonElement;
+          capa.placeholder = "Tirada do vídeo";
+          b.type = "button";
+          b.onclick = () => escolherImagem((url) => (capa.value = url));
+          c.append(capa, b);
+          l.append(el("span", "Imagem de capa"), c);
+          return l;
+        })(),
         campo("Descrição", desc),
         redes,
-        el("small", "Protótipo: nada é enviado para as redes"),
+        nota,
         ok,
       );
       d.append(h, f);
       s!.append(d);
-      add.onclick = () => {
-        if (sec == "programas") return editarProg(null);
+      let aEditar: any = null;
+      const abrir = (r: any) => {
+        aEditar = r;
         f.reset();
+        cat.replaceChildren(...GENEROS.map((g) => el("option", g)));
+        if (r) {
+          tit.value = r.titulo;
+          desc.value = r.desc || "";
+          capa.value = r.img || "";
+        }
+        cat.value = catVideo(r ? r.prog : PROG[0], r?.cat);
+        programasDaCategoria(r ? r.prog : PROG[0]);
+        // ao editar, os mesmos campos da criação; num ficheiro já carregado o link fica vazio e mantém-se o vídeo
+        const endereco = r && /^https:/.test(r.url || "") ? r.url : "";
+        link.value = endereco;
+        link.readOnly = false;
+        link.pattern = DE_REDE;
+        link.required = !(r && !endereco);
+        link.placeholder = r && !endereco ? "Ficheiro carregado" : "Link do vídeo";
+        const onde = !r ? null : r.redes ? r.redes.split(", ") : ["Site", ...(/youtu/.test(endereco) || r.yt ? ["YouTube"] : []), ...(/facebook|fb\.watch/.test(endereco) ? ["Facebook"] : [])];
+        redes.querySelectorAll("input").forEach((c: any) => (c.checked = !onde || onde.includes(c.value)));
+        redes.querySelector("input").setCustomValidity("");
+        ok.textContent = r ? "Guardar" : "Publicar";
+        d.setAttribute("aria-label", r ? "Editar vídeo" : "Adicionar vídeo");
         d.showModal();
+        escolhaDoPainel(cat, true);
+        escolhaDoPainel(prog, true);
       };
-      f.onsubmit = (e?: any) => {
+      // o selector de programas só mostra os da categoria escolhida; «manter»: o do vídeo que se está a editar
+      const programasDaCategoria = (manter?: string) => {
+        const lista = [...new Set([...PROG, ...NOMES])].filter((p: any) => catVideo(p) == cat.value);
+        if (manter && !lista.includes(manter)) lista.unshift(manter);
+        prog.replaceChildren(...(lista.length ? lista : ["Sem programa"]).map((p: any) => el("option", p)));
+        if (manter) prog.value = manter;
+      };
+      cat.addEventListener("change", () => {
+        programasDaCategoria();
+        escolhaDoPainel(prog, true);
+      });
+      add.onclick = () => (sec == "programas" ? editarProg(null) : abrir(null));
+      editarVideo = abrir;
+      // guarda no servidor; false se falhar, para o popup ficar aberto
+      const guardar = async (url: string, dados: any) => {
+        // um vídeo acrescentado por link continua marcado como tal depois de editado
+        if (edicoes[url]?.criado && !dados.apagado) dados = { criado: edicoes[url].criado, ...dados };
+        const r = await fetch("/api/videos-edicoes", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url, dados }) }).catch(() => null);
+        if (r?.ok) edicoes[url] = dados;
+        return !!r?.ok;
+      };
+      apagarVideo = (r: any) => {
+        const ff = el("form"),
+          aviso = el("p", r.novo ? "" : "Sai só do painel; continua no YouTube ou no Facebook");
+        ff.append(el("p", `Eliminar o vídeo «${r.titulo}»?`), aviso, accao("Eliminar", "d-ok"));
+        const dj = janela("Eliminar vídeo", ff);
+        dj.querySelector(".d-faixa>span")!.textContent = "Vídeos";
+        ff.onsubmit = async (e?: any) => {
+          e.preventDefault();
+          if (r.novo) {
+            db.novos = db.novos.filter((v: any) => v.id != r.id);
+            save();
+          } else if (!(await guardar(r.chave, { apagado: true }))) return void (aviso.textContent = "Não foi possível eliminar. Tente de novo");
+          dj.close();
+          draw();
+        };
+      };
+      // um fotograma do ficheiro, pequeno, para a capa
+      const fotograma = (url: string) =>
+        new Promise<string>((pronto) => {
+          const v = document.createElement("video");
+          v.muted = true;
+          v.preload = "auto";
+          v.onloadeddata = () => (v.currentTime = Math.min(1, v.duration / 2 || 0.1));
+          v.onseeked = () => {
+            const c = document.createElement("canvas"),
+              k = Math.max(320 / v.videoWidth, 180 / v.videoHeight);
+            c.width = 320;
+            c.height = 180;
+            c.getContext("2d")!.drawImage(v, (320 - v.videoWidth * k) / 2, (180 - v.videoHeight * k) / 2, v.videoWidth * k, v.videoHeight * k);
+            pronto(c.toDataURL("image/jpeg", 0.7));
+          };
+          v.onerror = () => pronto("");
+          setTimeout(() => pronto(""), 6000);
+          v.src = url;
+        });
+      f.onsubmit = async (e?: any) => {
         e.preventDefault();
         const r = [...redes.querySelectorAll("input:checked")].map((c) => c.value);
         if (!r.length) {
           redes.querySelector("input").setCustomValidity("Escolha pelo menos um destino");
           return redes.querySelector("input").reportValidity();
         }
+        const ficheiro = fich.files[0],
+          yt = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(link.value);
+        if (aEditar) {
+          const novoUrl = yt ? "https://www.youtube.com/watch?v=" + yt[1] : link.value.trim(),
+            mudou = !ficheiro && !!novoUrl && novoUrl != aEditar.url,
+            id = aEditar.novo ? aEditar.id : Date.now();
+          if (ficheiro) (blobs as any)[id] = URL.createObjectURL(ficheiro);
+          let img = capa.value.trim();
+          // vídeo trocado e capa igual à antiga: tira-se uma do novo
+          if ((mudou || ficheiro) && img == (aEditar.img || "")) img = ficheiro ? await fotograma((blobs as any)[id]) : yt ? "https://i.ytimg.com/vi/" + yt[1] + "/mqdefault.jpg" : "";
+          const dados = { titulo: tit.value.trim(), prog: prog.value, cat: cat.value, desc: desc.value.trim(), redes: r.join(", "), img };
+          if (aEditar.novo) {
+            const n = db.novos.find((v: any) => v.id == id);
+            Object.assign(n, dados, mudou ? { link: novoUrl } : {});
+            if (ficheiro) delete n.link;
+            save();
+          } else if (!(await guardar(aEditar.chave, ficheiro ? { apagado: true } : { ...dados, url: mudou ? novoUrl : aEditar.url }))) {
+            return void (ok.textContent = "Não guardou. Tentar de novo");
+          } else if (ficheiro) {
+            // um ficheiro no lugar de um vídeo sincronizado passa a ser um vídeo do painel, como os carregados
+            (db.novos = db.novos || []).unshift({ id, ...dados });
+            save();
+          }
+          d.close();
+          return draw();
+        }
         const id = Date.now();
-        (blobs as any)[id] = URL.createObjectURL(fich.files[0]);
-        (db.novos = db.novos || []).unshift({
-          id,
-          prog: prog.value,
-          titulo: tit.value.trim(),
-          desc: desc.value.trim(),
-          redes: r.join(", "),
-        });
-        save();
+        if (ficheiro) (blobs as any)[id] = URL.createObjectURL(ficheiro);
+        const img = capa.value.trim() || (ficheiro ? await fotograma((blobs as any)[id]) : yt ? "https://i.ytimg.com/vi/" + yt[1] + "/mqdefault.jpg" : "");
+        const dados = { titulo: tit.value.trim(), prog: prog.value, cat: cat.value, desc: desc.value.trim(), redes: r.join(", "), img };
+        // por link: fica na base de dados; um ficheiro ainda só fica neste navegador
+        if (ficheiro) {
+          (db.novos = db.novos || []).unshift({ id, ...dados });
+          save();
+        } else {
+          const url = yt ? "https://www.youtube.com/watch?v=" + yt[1] : link.value.trim();
+          if (!(await guardar(url, { ...dados, url, criado: new Date(id).toISOString() }))) return void (ok.textContent = "Não guardou. Tentar de novo");
+        }
         d.close();
         open("videos");
         history.replaceState(null, "", "#producao/videos");
@@ -2361,6 +2876,7 @@ export default function arrancar() {
       itens.forEach(([k, t, url], i) => {
         const b = el("button", t) as HTMLButtonElement;
         b.type = "button";
+        b.dataset.item = k;
         b.insertAdjacentHTML("afterbegin", `<svg class="d-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="${ICONE[destino == "videos" && k == "todos" ? "videos" : k]}"/></svg>`);
         b.onclick = (e?: any) => {
           e.stopPropagation();
@@ -2423,8 +2939,8 @@ export default function arrancar() {
     {
       const nav = s!.querySelector(".mq-side"),
         cx = el("div", null, "d-psub");
-      ["interesses", "pedidos", "cartas", "participantes"].forEach((k) => {
-        const b = nav!.querySelector("[data-sec=" + k + "]");
+      ["interesses", "pedidos", "cartas", "participantes", "denuncias", "pauta"].forEach((k) => {
+        const b = nav!.querySelector("[data-sec=\'" + k + "\']");
         if (b) cx.append(b);
       });
       nav!.append(cx);
@@ -2445,34 +2961,83 @@ export default function arrancar() {
         pai.append(b);
         return b;
       };
-      const prog = novo(cx!, "Moçambique em Concerto", "cartas");
-      prog.className = "d-concerto";
-      prog.innerHTML =
-        '<svg class="d-ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></g></svg><span>M. em concerto</span>';
-      // Casos do Dia: abre o programa no mesmo popup da grelha
-      const caso = novo(cx!, "Casos do Dia", "programas");
-      caso.innerHTML =
-        '<svg class="d-ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></g></svg><span>Casos do Dia</span>';
-      caso.onclick = (e) => {
-        e.stopPropagation();
-        open("programas");
-        history.replaceState(null, "", "#producao/programas");
-        const p = programas.find((x) => x.id == "casos-do-dia");
-        if (p) verProg(p);
+      // Submenu de Programação: só Programas, Produção e Redacção; o resto está dentro de cada página
+      const item = (texto: string, sec: string, classe: string, d: string) => {
+        const b = novo(cx!, texto, sec);
+        b.className = classe;
+        b.innerHTML = `<svg class="d-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="${d}"/></svg><span>${texto}</span>`;
       };
+      item("Programas", "programas", "d-todos", "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01");
+      item("Produção", "cartas", "d-producao", "M3 9h18v11H3zM3 9l2-5 4 1-2 4M9 5l5 1-2 3M14 6l5 1-1 2");
+      item("Redacção", "pauta", "d-redaccao", "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z");
       const abas = el("div", null, "d-abas");
-      abas.setAttribute("role", "tablist");
-      novo(abas, "Porta da Esperança", "cartas", "tab");
-      novo(abas, "Terapia de Amor", "pedidos", "tab");
-      novo(abas, "Magia do Amor", "interesses", "tab");
       abas.hidden = true;
       s!.querySelector(".mq-main")!.prepend(abas as any);
+      const abaCaso = el("div", null, "d-abas d-caso");
+      abaCaso.setAttribute("role", "tablist");
+      novo(abaCaso, "Pautas", "pauta", "tab").setAttribute("aria-selected", "true");
+      novo(abaCaso, "Denúncias", "denuncias", "tab");
+      novo(abaCaso, "Revisão", "revisao", "tab");
+      abaCaso.hidden = true;
+      abas.after(abaCaso);
+      // Casos do Dia e Batidas não têm subprogramas: sem faixa, o selector vai na linha da pesquisa
+      const abaProd = el("span", null, "d-progbar");
+      abaProd.hidden = true;
+      s!.querySelector(".tvsg-fb-filter-bar .tvsg-fb-search-box")!.after(abaProd as any);
+      // Filtro Categoria → Programa → Subprograma: cada um depende do anterior
+      const ir = (destino: string) => {
+        open(destino);
+        history.replaceState(null, "", "#producao/" + destino);
+      };
+      const primeiro = (id: string) => ir(id == CONCERTO ? "cartas" : secDe(id));
+      [abaProd].forEach((faixa) => {
+        const novoFiltro = (classe: string, rotulo: string, mudar: (v: string) => void) => {
+          const sel = el("select", null, "d-programa " + classe) as HTMLSelectElement;
+          sel.setAttribute("aria-label", rotulo);
+          sel.onchange = () => mudar(sel.value);
+          faixa.append(sel);
+          return sel;
+        };
+        novoFiltro("d-f-cat", "Categoria", (v) => primeiro(PRODUZIDOS.find((p) => p.genero == v)!.id));
+        novoFiltro("d-f-prog", "Programa", primeiro);
+        novoFiltro("d-f-sub", "Subprograma", ir);
+      });
+      const mais = el("button", "Adicionar", "d-novoprog") as HTMLButtonElement;
+      mais.type = "button";
+      mais.title = "Adicionar programa ou subprograma";
+      mais.hidden = true;
+      mais.onclick = () => {
+        const de = (classe: string) => (s!.querySelector("select." + classe) as HTMLSelectElement).value;
+        editarProg(null, { categoria: de("d-f-cat"), programa: de("d-f-prog") });
+      };
+      const accoes = el("button", "⋮", "mq-dots d-subacoes") as HTMLButtonElement;
+      accoes.type = "button";
+      accoes.title = "Editar ou eliminar o subprograma";
+      accoes.hidden = true;
+      accoes.onclick = (e) => {
+        e.stopPropagation();
+        const sub = subs.find((x) => x.id == sec);
+        menu!.replaceChildren(
+          ...([["Editar", editarProg], ["Eliminar", apagarProg]] as const).map(([texto, fazer]) => {
+            const b = el("button", texto) as HTMLButtonElement;
+            b.type = "button";
+            b.onclick = () => {
+              (menu as any).hidePopover();
+              fazer(sub);
+            };
+            return b;
+          }),
+        );
+        (menu as any).showPopover();
+        place(accoes);
+      };
+      s!.querySelector(".tvsg-fb-filter-bar")!.append(accoes, mais);
       const magia = el("div", null, "d-magia");
       novo(magia, "Candidatos", "interesses");
       novo(magia, "Candidaturas", "candidaturas");
       novo(magia, "Participantes", "participantes");
       magia.hidden = true;
-      s!.querySelector(".tvsg-fb-filter-bar .tvsg-fb-search-box")!.after(magia as any);
+      abaProd.after(magia as any);
       concerto();
     }
     s!.addEventListener("click", (e) => {
@@ -2480,7 +3045,7 @@ export default function arrancar() {
       if (!b) return;
       // Carregar no menu pai volta à página principal dele e mostra o submenu
       const pai = b.matches(".mq-side>button") ? (b as HTMLElement) : null,
-        dentro = pai && e.isTrusted && sec == b.dataset.sec ? (s!.querySelector(`.d-real[data-sec=${sec}]`) as HTMLIFrameElement | null) : null;
+        dentro = pai && e.isTrusted && sec == b.dataset.sec ? (s!.querySelector(`.d-real[data-sec='${sec}']`) as HTMLIFrameElement | null) : null;
       open(b.dataset.sec);
       history.replaceState(null, "", "#producao/" + sec);
       if (dentro && dentro.contentWindow!.location.pathname !== (REAIS as any)[sec]) dentro.src = (REAIS as any)[sec];
@@ -2535,6 +3100,8 @@ export default function arrancar() {
         go(row.pagina == "batidas" ? "batidas" : "programa");
         return scrollTo(0, 0);
       }
+      if (k == "editar-video") return editarVideo(row);
+      if (k == "apagar-video") return apagarVideo(row);
       if (k == "ver-prog" || k == "editar-prog" || k == "apagar-prog") {
         (menu as any)!.hidePopover();
         return ({ "ver-prog": verProg, "editar-prog": editarProg, "apagar-prog": apagarProg } as any)[k](row);
@@ -2573,7 +3140,8 @@ export default function arrancar() {
       save();
       draw();
     });
-    addEventListener("scroll", () => menu!.matches(":popover-open") && (menu as any)!.hidePopover(), true);
+    // fecha quando a página rola, mas não quando se rola a própria lista
+    addEventListener("scroll", (e) => !menu!.contains(e.target as Node) && menu!.matches(":popover-open") && (menu as any)!.hidePopover(), true);
   }
   document.getElementById("mq-sub")!.addEventListener("change", (e) => {
     sub = (e.target as any)!.value;
@@ -2837,13 +3405,13 @@ export default function arrancar() {
       prog.title = "Programação";
       prog.querySelector("span")!.textContent = "Programação";
       nav!.prepend(
-        ...["dashboard", "noticias", "galeria", "denuncias", "programas", "videos", "subscricoes", "redes", "arquivo", "estatisticas", "utilizadores"]
-          .map((k) => nav!.querySelector(`:scope>button[data-sec=${k}]`))
+        ...["dashboard", "noticias", "galeria", "programas", "videos", "subscricoes", "redes", "arquivo", "estatisticas", "utilizadores"]
+          .map((k) => nav!.querySelector(`:scope>button[data-sec='${k}']`))
           .filter((b): b is Element => !!b),
       );
       // Opinião, Comentários e Newsletter vivem no submenu de Notícias: o botão antigo fica lá dentro, escondido (título e ícone vêm dele)
       DENTRO.forEach((k) => {
-        const b = nav!.querySelector(`:scope>button[data-sec=${k}]`);
+        const b = nav!.querySelector(`:scope>button[data-sec='${k}']`);
         if (b) nav!.querySelector(":scope>.d-nsub")?.append(b);
       });
       /* Recarregar numa secção com botão próprio daqui: marcar o botão dela */ const h = location.hash.split("/")[1];
@@ -2878,7 +3446,7 @@ export default function arrancar() {
         }
         // a carregar: a altura fica como está (encolhia e voltava a crescer: o painel piscava)
         if (d.querySelector(".gira")) return;
-        const cabe = Math.floor((p.querySelector(".d-content")!.clientHeight - 76 * Math.min(innerWidth / 1366, innerHeight / 768)) / escala()),
+        const cabe = Math.floor((p.querySelector(".d-content")!.clientHeight - 76 * Math.min(innerWidth / 1366, innerHeight / 768)) / escala()) - alturaAbas(),
           popup = d.querySelector("dialog[open],.fixed.inset-0"),
           h = popup ? cabe : Math.max(cabe, Math.ceil(d.body.getBoundingClientRect().height)),
           area = p.querySelector(".d-content") as HTMLElement;

@@ -1,5 +1,6 @@
 'use client';
 
+import MenuPadrao from '@/components/MenuPadrao';
 import { aviso, popup } from '@/lib/popup';
 import './editor.css';
 
@@ -666,8 +667,7 @@ export default function RichEditor({ value, onChange, newsTitle = '' }: { value:
             <TableIcon className="h-4 w-4" />
             <ChevronDown className="ml-0.5 h-3 w-3" />
           </Btn>
-          {tableMenu && (
-            <div className="absolute left-0 top-9 z-30 w-40 border border-[#ccd0d4] bg-white py-0.5 shadow-lg">
+          <MenuPadrao open={tableMenu}>
               {[
                 { label: 'Inserir tabela', title: 'Inserir uma tabela de 3 por 3', run: () => insertBlock(editor, NEW_TABLE) },
                 ...(editor.isActive('table')
@@ -676,6 +676,7 @@ export default function RichEditor({ value, onChange, newsTitle = '' }: { value:
               ].map((item) => (
                 <button
                   key={item.label}
+                  role="menuitem"
                   type="button"
                   title={item.title}
                   onMouseDown={(e) => e.preventDefault()}
@@ -685,8 +686,7 @@ export default function RichEditor({ value, onChange, newsTitle = '' }: { value:
                   {item.label}
                 </button>
               ))}
-            </div>
-          )}
+          </MenuPadrao>
         </div>
         <Btn title="Ligação" active={editor.isActive('link')} onClick={setLink}>
           <Link2 className="h-4 w-4" />
@@ -737,11 +737,11 @@ export default function RichEditor({ value, onChange, newsTitle = '' }: { value:
             >
               + bloco
             </button>
-            {menu && (
-              <div className={`absolute top-5 z-20 w-44 border border-[#ccd0d4] bg-white py-0.5 shadow-lg ${hover.left > hover.wrapW - 230 ? 'right-0' : 'left-0'}`}>
+            <MenuPadrao open={menu}>
                 {BLOCKS.map((b) => (
                   <button
                     key={b.label}
+                    role="menuitem"
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
                     onClick={() => {
@@ -757,6 +757,7 @@ export default function RichEditor({ value, onChange, newsTitle = '' }: { value:
                   </button>
                 ))}
                 <button
+                  role="menuitem"
                   type="button"
                   onMouseDown={(e) => e.preventDefault()}
                   onClick={() => {
@@ -770,8 +771,7 @@ export default function RichEditor({ value, onChange, newsTitle = '' }: { value:
                 >
                   Imagem com legenda
                 </button>
-              </div>
-            )}
+            </MenuPadrao>
           </div>
         )}
       </div>

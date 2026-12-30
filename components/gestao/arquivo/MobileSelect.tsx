@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
+import MenuPadrao from '@/components/MenuPadrao';
 
 export interface MobileSelectOption { value: string; label: string }
 
@@ -36,22 +37,17 @@ export default function MobileSelect({ value, options, onChange, className = '',
         <span className="truncate">{current?.label ?? ''}</span>
         <ChevronDown className={`h-3.5 w-3.5 shrink-0 text-[#646970] transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && (
-        <ul role="listbox" className="absolute right-0 top-full z-50 w-max min-w-full max-w-[calc(100vw-24px)] border border-t-0 border-[#ccd0d4] bg-white shadow-md">
+      <MenuPadrao open={open} largura>
+        <ul role="listbox">
           {options.map((o) => (
             <li key={o.value} role="option" aria-selected={o.value === value}>
-              <button
-                type="button"
-                onClick={() => { onChange(o.value); setOpen(false); }}
-                className={`flex h-9 w-full items-center justify-between gap-3 px-3 text-left text-[13px] hover:text-[color:var(--cor-principal)] ${o.value === value ? 'text-[color:var(--cor-escura)]' : 'text-[#1d2327]'}`}
-              >
-                <span className="whitespace-nowrap">{o.label}</span>
-                {o.value === value && <Check className="h-3.5 w-3.5 shrink-0" />}
+              <button type="button" onClick={() => { onChange(o.value); setOpen(false); }}>
+                {o.label}
               </button>
             </li>
           ))}
         </ul>
-      )}
+      </MenuPadrao>
     </div>
   );
 }

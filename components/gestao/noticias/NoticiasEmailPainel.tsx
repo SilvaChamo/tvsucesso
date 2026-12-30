@@ -98,7 +98,7 @@ export default function NoticiasEmailPainel({ onAbrir, onMudou }: { onAbrir: (sl
       {/* Botões e não separadores: os separadores são os das «Pendentes», por cima */}
       <div className="mb-[18px] flex flex-wrap gap-2">
         {([['noticias', `Notícias recebidas${itens.length ? ` (${itens.length})` : ''}`], ['info', 'Explicação e definições']] as const).map(([id, nome]) => (
-          <button key={id} type="button" aria-pressed={aba === id} onClick={() => setAba(id)} className={`h-9 whitespace-nowrap border px-4 text-[13px] font-medium ${aba === id ? 'border-[color:var(--cor-principal)] bg-[var(--cor-principal)] text-white' : 'border-[#ccd0d4] bg-white text-[#50575e] hover:bg-[#f6f7f7]'}`}>{nome}</button>
+          <button key={id} type="button" aria-pressed={aba === id} onClick={() => setAba(id)} className={`separador-tab h-9 whitespace-nowrap border px-4 text-[13px] font-medium ${aba === id ? 'border-[color:var(--cor-principal)] bg-[var(--cor-principal)] text-white' : 'border-[#ccd0d4] bg-white text-[#50575e] hover:bg-[#f6f7f7]'}`}>{nome}</button>
         ))}
       </div>
 

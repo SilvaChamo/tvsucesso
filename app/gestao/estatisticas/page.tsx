@@ -15,11 +15,11 @@ export default function EstatisticasPage() {
   const [tab, setTab] = useState(TABS[0].id);
   const { Pagina } = TABS.find((t) => t.id === tab)!;
   return (
-    <div className="p-4 md:p-6">
-      <div className="mb-4 flex gap-1 border-b border-[#ccd0d4]">
+    <div className="estatisticas p-4 md:p-6">
+      <div className="-mx-4 -mt-4 mb-4 flex gap-1 border-b border-[#ccd0d4] bg-white px-4 pt-4 md:-mx-6 md:-mt-6 md:px-6 md:pt-[18px]">
         {TABS.map((t) => (
           <button key={t.id} type="button" onClick={() => setTab(t.id)} aria-pressed={tab === t.id}
-            className={`-mb-px h-9 whitespace-nowrap rounded-t-md border border-b-0 px-3 text-[12px] md:text-[13px] ${tab === t.id ? 'border-[#ccd0d4] bg-white font-semibold text-[#1d2327]' : 'border-transparent text-[#1C2E5C] hover:underline'}`}>
+            className="separador-producao">
             {t.label}
           </button>
         ))}

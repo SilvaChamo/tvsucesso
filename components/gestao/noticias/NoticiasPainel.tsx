@@ -112,7 +112,9 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, opiniao = fal
       .catch(() => {});
   useEffect(lerCategorias, []);
 
-  useVoltar(aEditar === undefined && vista !== "activas" ? seccao : null, () => setVista("activas"));
+  // Na Redacção, «Revisão» é o separador: não há «Voltar a Notícias»
+  const naRevisao = typeof window !== "undefined" && window.frameElement?.getAttribute("data-sec") === "revisao";
+  useVoltar(aEditar === undefined && vista !== "activas" && !naRevisao ? seccao : null, () => setVista("activas"));
   // Submenu «Notícias» do painel
   useEffect(() => {
     const ir = () => {

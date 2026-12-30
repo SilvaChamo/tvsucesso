@@ -1,5 +1,6 @@
 'use client';
 
+import MenuPadrao from '@/components/MenuPadrao';
 import { popup } from '@/lib/popup';
 
 import { useVoltar } from '@/components/gestao/useVoltar';
@@ -186,8 +187,7 @@ export default function ArquivoPage() {
               >
                 <ImagePlus className="h-4 w-4" /> {uploading ? 'A carregar…' : 'Adicionar fotos'} <ChevronDown className="h-3.5 w-3.5" />
               </button>
-              {addMenu && (
-                <div role="menu" className="absolute right-0 top-9 z-30 w-56 overflow-hidden rounded-lg border border-[#e2e4e7] bg-white py-1 shadow-lg">
+              <MenuPadrao open={addMenu}>
                   <label role="menuitem" className="block cursor-pointer px-4 py-2 text-[13px] text-[#2c3338] hover:bg-[#f6f7f7]">
                     Escolher fotos…
                     <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => { const l = e.target.files; setAddMenu(false); uploadFiles(l).finally(() => { e.target.value = ''; }); }} />
@@ -196,8 +196,7 @@ export default function ArquivoPage() {
                     Escolher uma pasta…
                     <input type="file" multiple className="hidden" {...({ webkitdirectory: '', directory: '' } as Record<string, string>)} onChange={(e) => { const l = e.target.files; setAddMenu(false); uploadFiles(l).finally(() => { e.target.value = ''; }); }} />
                   </label>
-                </div>
-              )}
+              </MenuPadrao>
               {selCount > 0 && (
                 <button
                   type="button"

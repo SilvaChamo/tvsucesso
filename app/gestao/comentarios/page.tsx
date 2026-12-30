@@ -82,7 +82,7 @@ export default function ComentariosPage() {
           <li key={t.key}>
             <button
               onClick={() => setTab(t.key)}
-              className={`-mb-px border border-b-0 px-3 py-2 ${tab === t.key ? 'border-[#ccd0d4] bg-white font-semibold text-[#1d2327]' : 'border-transparent text-[#1C2E5C] hover:underline'}`}
+              className={`separador-tab -mb-px border border-b-0 px-3 py-2 ${tab === t.key ? 'border-[#ccd0d4] bg-white font-semibold text-[#1d2327]' : 'border-transparent text-[#1C2E5C] hover:underline'}`}
             >
               {t.label} <span className="text-gray-400">({counts[t.key] ?? 0})</span>
             </button>

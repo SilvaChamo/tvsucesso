@@ -29,7 +29,10 @@ export function useVoltar(rotulo: string | null, onVoltar: () => void) {
     window.addEventListener("pagehide", tirar);
     return () => {
       window.removeEventListener("pagehide", tirar);
-      tirar();
+      // sai a deslizar antes de ir embora; sem secção, o painel já não o volta a mostrar
+      botao.dataset.sec = "";
+      botao.hidden = true;
+      setTimeout(tirar, 350);
     };
   }, [rotulo]);
 }

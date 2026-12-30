@@ -109,7 +109,6 @@ export default function TvsgChatPanel() {
             {" "}
           </div>
           {" "}
-          <input type="hidden" name="challenge_token" data-chat-token="" value="MTc5ODQ0ODY0OHxiNTQ1ZDhkZWJiNjg3OWRiNWRjYjI5MjliMWE0MDI1YWQxM2Q2NDU3ZDZhYjU4MjE3YmVmY2E1ODA3M2Y2NTVl" />
           {" "}
           {" "}
           <fieldset className="tvsg-chat-fieldset">
@@ -303,22 +302,9 @@ export default function TvsgChatPanel() {
                 {" "}
               </label>
               {" "}
-              <div className="tvsg-chat-select-wrap">
-                {" "}
-                <select id="tvsg-chat-district" name="district" className="tvsg-chat-select" data-chat-district="" disabled required aria-invalid="false" data-error="tvsg-chat-dist-err">
-                  <option value="">
-                    {"Escolha a província"}
-                  </option>
-                </select>
-                {" "}
-                <svg className="tvsg-chat-select-ico" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <polyline points="6 9 12 15 18 9" />
-                </svg>
-                {" "}
-              </div>
-              {" "}
+              <input type="text" id="tvsg-chat-district" name="district" className="tvsg-chat-input" maxLength={80} required aria-invalid="false" data-error="tvsg-chat-dist-err" placeholder="O seu distrito" />
               <div id="tvsg-chat-dist-err" className="tvsg-chat-err">
-                {"Selecione o distrito."}
+                {"Indique o distrito."}
               </div>
               {" "}
             </div>
@@ -426,11 +412,7 @@ export default function TvsgChatPanel() {
           </h3>
           {" "}
           <p className="tvsg-chat-success-text">
-            {" A sua mensagem foi encaminhada para "}
-            <strong>
-              {"info@tvsucesso.co.mz"}
-            </strong>
-            {". Obrigado por contactar a Tv Sucesso. "}
+            {"A sua mensagem chegou à redacção. Obrigado por contactar a Tv Sucesso"}
           </p>
           {" "}
           <div className="tvsg-chat-ref" data-chat-ref="" />

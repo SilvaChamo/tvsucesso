@@ -7102,3 +7102,8 @@ body.tvsg-theater-active .tvsg-topbar-strip {
 /* A letra da descrição acompanha a largura do cartão */
 /* «No ar agora»: por baixo do avatar, com margem, e os nomes compridos numa só linha */
 
+
+/* Todos os separadores: 33px de altura e letra de 13px (Silva, 30/12/2026) */
+.tvsg-chat-tabs .tvsg-chat-tab.tvsg-chat-tab,.tvsg-iw-dlg-tabs .tvsg-iw-dlg-tab.tvsg-iw-dlg-tab{height:33px!important;min-height:33px!important;padding-top:0!important;padding-bottom:0!important;font-size:13px!important;white-space:nowrap}
+@media (max-width:380px){.tvsg-chat-tabs .tvsg-chat-tab.tvsg-chat-tab{min-width:0!important;flex:1 1 auto!important;padding-left:2px!important;padding-right:2px!important;gap:4px!important;white-space:nowrap}}
+@media (max-width:380px){.tvsg-chat-root .tvsg-chat-tabs-wrap{padding-left:6px!important;padding-right:6px!important}.tvsg-chat-root .tvsg-chat-tabs{padding-left:2px!important;padding-right:2px!important;gap:2px!important}}

@@ -1,5 +1,6 @@
 'use client';
 
+import AdminSelect from '@/components/gestao/noticias/AdminSelect';
 import React, { useCallback, useEffect, useState } from 'react';
 import { BarChart3, Users, Globe, Search, Download, RefreshCw, FileText } from 'lucide-react';
 import { countryFlag, countryName } from '@/lib/country';
@@ -109,11 +110,11 @@ export default function TrafegoPage() {
       <div className="bg-white border border-gray-200 rounded-lg p-4 md:p-6 mb-8">
         <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
           <h2 className="text-lg font-semibold text-gray-700 flex items-center gap-2"><BarChart3 className="w-5 h-5 text-blue-500" /> Relatório de tráfego</h2>
-          <select value={days} onChange={(e) => { setDays(e.target.value); }} className="h-9 px-3 border border-gray-300 rounded-md text-sm focus:border-[#1C2E5C] focus:outline-none">
+          <AdminSelect value={days} onChange={(e) => { setDays(e.target.value); }} className="h-9 px-3 border border-gray-300 rounded-md text-sm focus:border-[#1C2E5C] focus:outline-none">
             <option value="7">Últimos 7 dias</option>
             <option value="14">Últimos 14 dias</option>
             <option value="30">Últimos 30 dias</option>
-          </select>
+          </AdminSelect>
         </div>
         <div className="h-64 flex items-end justify-between gap-2 px-4 max-sm:overflow-x-auto max-sm:pb-8">
           {daily.map((d) => (

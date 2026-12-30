@@ -1,7 +1,8 @@
 'use client';
 
-import { Children, Fragment, isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
-import { Check, ChevronDown } from 'lucide-react';
+import { Children, Fragment, isValidElement, useEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
+import { ChevronDown } from 'lucide-react';
+import MenuPadrao from '@/components/MenuPadrao';
 
 interface Opt { value: string; label: string; disabled?: boolean }
 
@@ -26,7 +27,7 @@ function collect(children: ReactNode, out: Opt[] = []): Opt[] {
  * cantos rectos, mesma altura dos botões, abre para o lado em que fica todo visível no ecrã.
  * Usa-se como o `<select>`: `value`, `onChange(e)` com `e.target.value`, e `<option>` lá dentro.
  */
-export default function AdminSelect({ value, onChange, className = '', disabled, compact, children, id, title, ...rest }: {
+export default function AdminSelect({ value, onChange, className = '', disabled, children, id, title, ...rest }: {
   value?: string | number;
   onChange?: (e: { target: { value: string } }) => void;
   className?: string;
@@ -40,9 +41,7 @@ export default function AdminSelect({ value, onChange, className = '', disabled,
 }) {
   const [open, setOpen] = useState(false);
   const [own, setOwn] = useState<string | null>(null); // sem `value`, o selector guarda a escolha (como o <select> sem controlo)
-  const [alignRight, setAlignRight] = useState(false);
   const root = useRef<HTMLDivElement>(null);
-  const list = useRef<HTMLUListElement>(null);
   const options = collect(children);
   const chosen = value !== undefined ? String(value) : (own ?? options[0]?.value ?? '');
   const current = options.find((o) => o.value === chosen);
@@ -61,12 +60,6 @@ export default function AdminSelect({ value, onChange, className = '', disabled,
     return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc); };
   }, [open]);
 
-  // Abre para a direita; se não couber no ecrã, abre para a esquerda.
-  useLayoutEffect(() => {
-    if (!open || !root.current || !list.current) return;
-    const left = root.current.getBoundingClientRect().left;
-    setAlignRight(left + list.current.offsetWidth > document.documentElement.clientWidth - 8);
-  }, [open]);
 
   return (
     <div ref={root} className={`relative inline-block ${wrapClass}`}>
@@ -84,27 +77,17 @@ export default function AdminSelect({ value, onChange, className = '', disabled,
         <span className="truncate">{current?.label ?? ''}</span>
         <ChevronDown className={`h-3.5 w-3.5 shrink-0 text-[#646970] transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && (
-        <ul
-          ref={list}
-          role="listbox"
-          className={`absolute top-full z-50 max-h-72 w-max min-w-full max-w-[calc(100vw-24px)] overflow-y-auto border border-t-0 border-[#ccd0d4] bg-white shadow-lg ${alignRight ? 'right-0' : 'left-0'}`}
-        >
+      <MenuPadrao open={open} largura>
+        <ul role="listbox">
           {options.map((o) => (
             <li key={o.value} role="option" aria-selected={o.value === chosen}>
-              <button
-                type="button"
-                disabled={o.disabled}
-                onClick={() => { setOwn(o.value); onChange?.({ target: { value: o.value } }); setOpen(false); }}
-                className={`flex ${compact ? 'h-[30px]' : 'h-9'} w-full items-center justify-between gap-3 px-3 text-left text-[13px] text-[#1d2327] hover:text-[color:var(--cor-principal)] disabled:opacity-50 ${o.value === chosen ? '!text-[color:var(--cor-escura)]' : ''}`}
-              >
-                <span className="whitespace-nowrap">{o.label}</span>
-                {o.value === chosen && <Check className="h-3.5 w-3.5 shrink-0" />}
+              <button type="button" disabled={o.disabled} onClick={() => { setOwn(o.value); onChange?.({ target: { value: o.value } }); setOpen(false); }} className="disabled:opacity-50">
+                {o.label}
               </button>
             </li>
           ))}
         </ul>
-      )}
+      </MenuPadrao>
     </div>
   );
 }

@@ -26,8 +26,8 @@ body:has(#mq-producao.on) .mq-dashwrap{display:block;position:fixed;inset:0;z-in
 .tvsg-fb-gallery #mq-producao.min .d-content{left:calc(128*var(--u))}.tvsg-fb-gallery #mq-producao.min .d-logo :is(b,small){display:none}.tvsg-fb-gallery #mq-producao.min .mq-side button{width:calc(60*var(--u));padding-left:calc(14*var(--u))}.tvsg-fb-gallery #mq-producao.min .mq-side button span{display:none}.tvsg-fb-gallery #mq-producao.min .d-me{background:none;width:auto}.tvsg-fb-gallery #mq-producao.min .d-me :is(b,small){display:none}.tvsg-fb-gallery #mq-producao.min .d-hide{left:calc(118*var(--u))}
 .tvsg-fb-gallery #mq-producao .mq-head{display:block;margin:0 0 clamp(8px,1vw,14px)}.tvsg-fb-gallery #mq-producao .mq-head>div:first-child{display:none}.tvsg-fb-gallery #mq-producao .mq-head .mq-row{width:100%;margin:0}
 .tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar{display:flex;justify-content:space-between;gap:8px;margin:0;padding:0;background:none;border:0}.tvsg-fb-gallery #mq-producao .tvsg-fb-search-box{flex:0 1 320px;min-width:0;max-width:none;margin:0}.tvsg-fb-gallery #mq-producao .tvsg-fb-search-box input{width:100%;padding:0 12px!important}
-.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar :is(input,select),.tvsg-fb-gallery #mq-producao .d-top3 select{height:32px!important;min-height:0!important;margin:0;border:1px solid #dcdee3!important;border-radius:8px!important;background-color:#fff!important;color:#111827!important;font-size:clamp(12px,11.6px + .12vw,13px)}
-.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar select,.tvsg-fb-gallery #mq-producao .d-top3 select{width:auto;flex:none;appearance:none;padding:0 40px 0 12px!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23374151' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") right 10px center/12px 8px no-repeat!important}
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar :is(input,select),.tvsg-fb-gallery #mq-producao .d-top3 :is(select,.d-cat){height:32px!important;min-height:0!important;margin:0;border:1px solid #dcdee3!important;border-radius:8px!important;background-color:#fff!important;color:#111827!important;font-size:clamp(12px,11.6px + .12vw,13px)}
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar select,.tvsg-fb-gallery #mq-producao .d-top3 :is(select,.d-cat){width:auto;flex:none;appearance:none;padding:0 40px 0 12px!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23374151' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") right 10px center/12px 8px no-repeat!important}
 .tvsg-fb-gallery #mq-producao .mq-table{overflow-x:auto;border:0;border-radius:12px;background:#fff}.tvsg-fb-gallery #mq-producao .mq-table table{width:100%;min-width:560px;margin:0;border:0;font:13px Montserrat,sans-serif}
 .tvsg-fb-gallery #mq-producao .mq-table th,.tvsg-fb-gallery #mq-producao .mq-table td{padding:10px 14px;border:0!important;text-align:left;white-space:nowrap;vertical-align:middle;max-width:320px;overflow:hidden;text-overflow:ellipsis}
 .tvsg-fb-gallery #mq-producao .mq-table thead th{font-size:14px;color:#111827;background:#fff!important;border-bottom:1px solid #e5e7eb!important}
@@ -131,11 +131,11 @@ body:has(#mq-producao.on) .mq-dashwrap{overflow:hidden}
 .tvsg-fb-gallery #mq-producao .d-vid{background:#fff;border:1px solid #e3e6ec;border-radius:8px;overflow:hidden;min-width:0;transition:transform .2s,box-shadow .2s}.tvsg-fb-gallery #mq-producao .d-vid:hover{transform:translateY(-3px);box-shadow:0 10px 22px rgba(15,23,42,.13)}
 .tvsg-fb-gallery #mq-producao .d-vid a{display:block;aspect-ratio:16/9;background:#1c2e5c}.tvsg-fb-gallery #mq-producao .d-vid img{display:block;width:100%;height:100%;object-fit:cover}
 .tvsg-fb-gallery #mq-producao .d-vid>div{display:flex;gap:8px;align-items:flex-start;padding:10px 12px}.tvsg-fb-gallery #mq-producao .d-vid>div>div{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
-.tvsg-fb-gallery #mq-producao .d-vid b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(13px,12.4px + .15vw,15px);line-height:1.3;min-height:2.6em;color:#111827}.tvsg-fb-gallery #mq-producao .d-vid small{font-size:11px;color:#6b7280}
+.tvsg-fb-gallery #mq-producao .d-vid b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:clamp(12px,11.4px + .15vw,14px);line-height:1.3;color:#111827}.tvsg-fb-gallery #mq-producao .d-vid small{font-size:11px;color:#6b7280}
 .tvsg-fb-gallery #mq-producao .d-vid .mq-dots{flex:none;width:30px;height:28px!important;min-height:0!important;padding:0!important;margin:0;border:1px solid #dcdee3;border-radius:8px;background:#fff;color:#111827}
 @media(prefers-reduced-motion:no-preference){.tvsg-fb-gallery #mq-producao.anim .d-vid{animation:mqEntra .45s ease-out backwards}}
-.tvsg-fb-gallery #mq-producao .d-leitor{width:min(880px,calc(100vw - 24px));max-width:none;padding:0;border:0;border-radius:12px;overflow:hidden;background:#000;color:#fff}.tvsg-fb-gallery #mq-producao .d-leitor::backdrop{background:rgba(0,0,0,.5)}
-.tvsg-fb-gallery #mq-producao .d-leitor>div:first-child{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;background:#1c2e5c}.tvsg-fb-gallery #mq-producao .d-leitor b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(13px,12.4px + .15vw,15px)}
+.tvsg-fb-gallery #mq-producao .d-leitor{width:min(1280px,calc(100vw - 24px),calc((100dvh - 80px) * 16 / 9));max-height:none;max-width:none;padding:0;border:0;border-radius:12px;overflow:hidden;background:#000;color:#fff}.tvsg-fb-gallery #mq-producao .d-leitor::backdrop{background:rgba(0,0,0,.88)}
+.tvsg-fb-gallery #mq-producao .d-leitor>div:first-child{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 14px;background:#101b38}.tvsg-fb-gallery #mq-producao .d-leitor b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(13px,12.4px + .15vw,15px)}
 .tvsg-fb-gallery #mq-producao .d-leitor button{flex:none;width:32px;height:32px!important;min-height:0!important;padding:0!important;margin:0;border:0;border-radius:8px;background:rgba(255,255,255,.12);color:#fff;font-size:20px;line-height:1;cursor:pointer}
 .tvsg-fb-gallery #mq-producao .d-leitor>div:last-child{aspect-ratio:16/9}.tvsg-fb-gallery #mq-producao .d-leitor iframe{display:block;width:100%;height:100%;border:0}
 @media(min-width:901px){.tvsg-fb-gallery #mq-producao.on{transform:scale(1.035)}}
@@ -437,10 +437,10 @@ body:has(#mq-producao.on) .mq-dashwrap{overflow:hidden}
 @media(prefers-reduced-motion:no-preference){.tvsg-fb-gallery #mq-producao .mq-side>.d-fly:popover-open{animation:mqCortina .35s ease-out .35s backwards}}
 @keyframes mqCortina{from{clip-path:inset(0 -40px calc(100% - 46px) -40px round 8px)}to{clip-path:inset(0 -40px -40px -40px round 8px)}}
 .tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar .tvsg-fb-search-box[hidden]{display:none!important}
-.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar .d-cat{flex:none;width:auto;min-width:185px;height:36px!important;min-height:0!important;margin:0;padding:0 40px 0 12px!important;border:1px solid #dcdee3!important;border-radius:7px!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23374151' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") right 10px center/12px 8px no-repeat!important;color:#111827!important;font:600 clamp(12px,11.6px + .12vw,13px) Montserrat,sans-serif;text-align:left;white-space:nowrap;cursor:pointer}
-.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar .d-cat[hidden]{display:none!important}
-@media(min-width:901px){.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar .d-cat{margin-right:auto!important}}
-@media(max-width:900px){.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar .d-cat{width:100%}}
+.tvsg-fb-gallery #mq-producao .d-cat{flex:none;width:auto;min-width:185px;height:36px!important;min-height:0!important;margin:0;padding:0 40px 0 12px!important;border:1px solid #dcdee3!important;border-radius:7px!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23374151' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") right 10px center/12px 8px no-repeat!important;color:#111827!important;font:600 clamp(12px,11.6px + .12vw,13px) Montserrat,sans-serif;text-align:left;white-space:nowrap;cursor:pointer}
+.tvsg-fb-gallery #mq-producao .d-cat[hidden]{display:none!important}
+@media(min-width:901px){.tvsg-fb-gallery #mq-producao .d-cat{margin-right:auto!important}}
+@media(max-width:900px){.tvsg-fb-gallery #mq-producao .d-cat{width:100%}}
 /* Popup do selector: igual aos submenus da barra lateral (fundo, margens, linha amarela e entrada) */
 #mq-menu.sub{min-width:0;width:max-content;padding:8px 0!important;border:0;background:#1c2e5c;box-shadow:0 10px 30px rgba(0,0,0,.4)}
 .tvsg-fb-gallery #mq-menu.sub button{height:30px!important;min-height:0!important;padding:0 15px!important;border-radius:0;background:transparent!important;font:500 13px/1.2 Montserrat,sans-serif}
@@ -451,3 +451,204 @@ body:has(#mq-producao.on) .mq-dashwrap{overflow:hidden}
 @media(min-width:901px){.tvsg-fb-gallery #mq-producao .mq-main>*{zoom:var(--z,1)}}
 /* Ecrã grande: o e-mail da conta lê-se e fica um pouco mais perto do nome */
 @media(min-width:1440px) and (min-height:850px){.tvsg-fb-gallery #mq-producao .d-me small{font-size:min(calc(9.4*var(--u)),13px);top:calc(27*var(--u))}}
+/* Popup de um selector: igual ao dos submenus, em fundo branco e com a largura do selector */
+#mq-menu.sub.branco{background:#fff;box-shadow:0 4px 10px rgba(28,46,92,.22);clip-path:inset(0 -40px -40px -40px)}
+#mq-menu.sub.branco::before{height:4px;background:#e5a93c}
+.tvsg-fb-gallery #mq-menu.sub.branco button{color:#1c2e5c}
+/* Separadores de Casos do Dia: a secção é uma moldura, sem a margem interior que os outros separadores compensam */
+.tvsg-fb-gallery #mq-producao .d-abas.d-caso{margin:0;padding:18px 24px 0}
+@media(max-width:900px){.tvsg-fb-gallery #mq-producao .d-abas.d-caso{margin:0;padding:10px 16px 0}.tvsg-fb-gallery #mq-producao .d-abas.d-caso button{flex:0 0 auto;padding:0 12px}}
+/* Saída: o popup recolhe até à linha amarela, com as letras a dissolver; depois a linha fecha para o centro */
+@keyframes mqSaida{0%{clip-path:inset(0 -40px -40px -40px)}49.9%{clip-path:inset(0 -40px calc(100% - 4px) -40px)}50%{clip-path:inset(0 15px calc(100% - 4px) 15px);animation-timing-function:ease-in}100%{clip-path:inset(0 50% calc(100% - 4px) 50%)}}
+@media(prefers-reduced-motion:no-preference){#mq-menu.sub.branco:not(:popover-open){animation:mqSaida .7s forwards;transition:overlay .7s allow-discrete,display .7s allow-discrete}#mq-menu.sub.branco:not(:popover-open)::before{scale:0 1;transition:scale .35s ease-in .35s}#mq-menu.sub.branco:not(:popover-open) button{opacity:0;transition:opacity .3s ease-out}}
+/* Entrada: o mesmo ao contrário. A linha abre do centro com o popup, depois o popup desce e as letras aparecem */
+@keyframes mqEntrada{0%{clip-path:inset(0 50% calc(100% - 4px) 50%);animation-timing-function:ease-out}49.9%{clip-path:inset(0 15px calc(100% - 4px) 15px)}50%{clip-path:inset(0 -40px calc(100% - 4px) -40px);animation-timing-function:ease-out}100%{clip-path:inset(0 -40px -40px -40px)}}
+@keyframes mqLetras{from{opacity:0}}
+@media(prefers-reduced-motion:no-preference){#mq-menu.sub.branco:popover-open{animation:mqEntrada .7s linear backwards}#mq-menu.sub.branco:popover-open button{animation:mqLetras .3s ease-out .4s backwards}}
+
+/* Todos os separadores: 33px de altura e letra de 13px (Silva, 30/12/2026) */
+.tvsg-fb-gallery #mq-producao .d-abas button{height:33px!important;min-height:33px!important;font-size:13px!important}
+
+/* Selector de programas, na mesma linha dos separadores e com a mesma altura */
+.tvsg-fb-gallery #mq-producao .d-abas select.d-programa{display:none}
+.tvsg-fb-gallery #mq-producao .d-abas button.d-cat.d-cat{flex:0 0 auto;margin:-6px 0 6px auto!important;border:1px solid #ccd0d4!important;border-radius:6px!important;background-color:#fff!important;color:#1c2e5c!important;-webkit-text-stroke:0!important}
+.tvsg-fb-gallery #mq-producao .d-abas button.d-cat[hidden]{display:none!important}
+
+/* Janelas com formulários: a mesma sombra dos popups (Silva, 30/12/2026) */
+.tvsg-fb-gallery #mq-producao dialog{box-shadow:0 4px 10px rgba(28,46,92,.22)!important}
+
+/* Produção: selector de programas à esquerda, subprogramas em botões à direita, como os de «Magia do Amor» */
+.tvsg-fb-gallery #mq-producao .d-abas button.d-cat.d-cat{margin:0!important}
+.tvsg-fb-gallery #mq-producao .d-abas button[role=tab]{margin:0 0 0 8px!important;padding:0 14px!important;border:1px solid #d1d5db!important;border-radius:6px!important;background:#fff!important;color:#1c2e5c!important;-webkit-text-stroke:0!important;font-weight:600!important}
+.tvsg-fb-gallery #mq-producao .d-abas .d-cat+button[role=tab]{margin-left:auto!important}
+.tvsg-fb-gallery #mq-producao .d-abas button[role=tab][aria-selected=true]{border-color:#1c2e5c!important;background:#1c2e5c!important;color:#fff!important}
+.tvsg-fb-gallery #mq-producao .d-progbar{display:contents}
+.tvsg-fb-gallery #mq-producao .d-progbar[hidden],.tvsg-fb-gallery #mq-producao .d-progbar select.d-programa{display:none}
+.tvsg-fb-gallery #mq-producao .d-progbar button.d-cat.d-cat{margin:0!important}
+/* Sem a barra branca em todas as páginas do submenu (Silva, 30/12/2026) */
+.tvsg-fb-gallery #mq-producao .d-abas.d-abas{background:none;margin:0 0 16px;padding:0}
+.tvsg-fb-gallery #mq-producao .d-abas.d-caso{margin:0;padding:18px 24px 0}
+.tvsg-fb-gallery #mq-producao .d-abas.d-caso button:first-child{margin-left:0!important}
+@media(max-width:900px){.tvsg-fb-gallery #mq-producao .d-abas.d-abas{margin:0 0 10px;padding:0}.tvsg-fb-gallery #mq-producao .d-abas.d-caso{margin:0;padding:10px 16px 0}}
+/* Filtro Categoria → Programa → Subprograma: larguras fixas, a de cada um pelo nome mais longo */
+.tvsg-fb-gallery #mq-producao .d-abas{gap:10px}
+.tvsg-fb-gallery #mq-producao select.d-f-cat+button.d-cat.d-cat{width:155px!important;min-width:155px!important}
+.tvsg-fb-gallery #mq-producao select.d-f-prog+button.d-cat.d-cat{width:245px!important;min-width:245px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tvsg-fb-gallery #mq-producao select.d-f-sub+button.d-cat.d-cat{width:185px!important;min-width:185px!important}
+@media(max-width:900px){.tvsg-fb-gallery #mq-producao .d-abas:not(.d-caso){flex-wrap:wrap}
+.tvsg-fb-gallery #mq-producao select.d-programa+button.d-cat.d-cat.d-cat{width:100%!important;min-width:0!important}}
+
+/* Campos de pesquisa sem contorno à volta quando seleccionados (Silva, 30/12/2026) */
+input:is([type=search],[placeholder^="Pesquis"],[placeholder^="Procur"]):is(:focus,:focus-visible){outline:0!important;box-shadow:none!important}
+/* Produção numa só linha: pesquisa, categoria, programa, subprograma e estado */
+.tvsg-fb-gallery #mq-producao .d-abas:not(.d-caso){display:none!important}
+@media(min-width:901px){.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(.d-progbar:not([hidden])){flex-wrap:wrap;gap:10px}
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(.d-progbar:not([hidden])) .tvsg-fb-search-box{flex:1 1 140px!important;min-width:140px!important;max-width:300px!important;width:auto!important}}
+@media(min-width:901px){.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(.d-progbar:not([hidden]))>button.d-cat{width:165px!important;min-width:165px!important}}
+/* Adicionar programa ou subprograma: no fim da linha, como o «Adicionar vídeo» */
+.tvsg-fb-gallery #mq-producao .d-novoprog{flex:none;margin:0;height:36px!important;min-height:0!important;padding:0 16px!important;border:0;border-radius:7px!important;background:#1c2e5c;color:#fff;font:700 13px Montserrat,sans-serif;text-transform:none;white-space:nowrap;cursor:pointer}
+.tvsg-fb-gallery #mq-producao .d-novoprog[hidden],.tvsg-fb-gallery #mq-producao .d-novo form>label[hidden]{display:none!important}
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar>.d-subacoes{flex:none;width:36px!important;height:36px!important;min-height:0!important;margin:0;padding:0!important}
+.tvsg-fb-gallery #mq-producao .d-subacoes[hidden]{display:none!important}
+.tvsg-fb-gallery #mq-producao .d-novo .d-lado{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tvsg-fb-gallery #mq-producao .d-novo .d-lado>label{display:flex;flex-direction:column;gap:4px;margin:0;min-width:0;font-size:12px;font-weight:700}
+.tvsg-fb-gallery #mq-producao .d-novo .d-lado{margin:0;padding:0;border:0;background:none!important;box-shadow:none}
+@media(max-width:400px){.tvsg-fb-gallery #mq-producao .d-novo .d-lado select{font-size:11px!important;padding:0 24px 0 8px!important;background-position:right 8px center!important}}
+
+/* Popups dos programas: o modelo dos popups com formulário do site (logótipo, etiqueta, título, campos, botão dourado) */
+.tvsg-fb-gallery #mq-producao .d-novo.d-prog{width:min(460px,calc(100vw - 24px))}
+.tvsg-fb-gallery #mq-producao .d-prog>div:first-child{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;padding:0;background:none;border:0}
+.tvsg-fb-gallery #mq-producao .d-prog .d-faixa{display:flex;align-items:center;gap:12px;padding:clamp(12px,2vw,16px) clamp(16px,3.4vw,28px);background:#060a14;border-bottom:1px solid rgba(255,255,255,.11)}
+.tvsg-fb-gallery #mq-producao .d-prog .d-faixa img{width:36px!important;height:36px!important;flex:none;border-radius:50%!important;object-fit:cover;border:1px solid rgba(255,255,255,.18)}
+.tvsg-fb-gallery #mq-producao .d-prog .d-faixa>span{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border-radius:3px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:#cbd5e1;font:700 10.5px Montserrat,sans-serif;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.tvsg-fb-gallery #mq-producao .d-prog .d-faixa>span::before{content:"";width:6px;height:6px;border-radius:50%;background:#e5a93c}
+.tvsg-fb-gallery #mq-producao .d-prog .d-faixa .d-x{margin-left:auto}
+.tvsg-fb-gallery #mq-producao .d-novo.d-prog form{padding:18px clamp(16px,3.4vw,28px) clamp(20px,3.4vw,28px)}
+.tvsg-fb-gallery #mq-producao .d-novo.d-prog form label,.tvsg-fb-gallery #mq-producao .d-novo.d-prog form label>span{color:#e2e8f0!important}
+.tvsg-fb-gallery #mq-producao .d-novo.d-prog form .d-ok{align-self:flex-start;width:auto!important;padding:0 22px!important}
+/* Topo: a descrição um pouco mais afastada do título do que na marca da barra lateral (Silva, 30/12/2026) */
+@media(min-width:901px){.tvsg-fb-gallery #mq-producao .d-sub{top:calc(82*var(--u))}
+.tvsg-fb-gallery #mq-producao .d-sub::before{height:calc(40px + 3*var(--u))}}
+@media(max-width:900px){.tvsg-fb-gallery #mq-producao .d-sub.d-sub{top:35px}}
+/* Popups dos programas: horário a um quarto e etiqueta menos apertada contra o campo */
+.tvsg-fb-gallery #mq-producao .d-novo .d-lado.d-nome{grid-template-columns:minmax(0,3fr) minmax(0,1fr)}
+.tvsg-fb-gallery #mq-producao .d-novo.d-prog form label{gap:8px}
+.tvsg-fb-gallery #mq-producao .d-novo.d-prog form{gap:16px}
+/* Popups dos programas: o Horário 5px mais largo do que o botão «Subir imagem» */
+.tvsg-fb-gallery #mq-producao .d-novo.d-prog .d-lado.d-nome{grid-template-columns:minmax(0,1fr) 115px}
+.tvsg-fb-gallery #mq-producao .d-novo.d-prog .d-img button{width:110px!important;padding:0!important;white-space:nowrap}
+/* Popups dos programas: o selector é o do painel, com o aspecto dos campos */
+.tvsg-fb-gallery #mq-producao .d-novo.d-prog form button.d-cat.d-cat{display:block!important;width:100%!important;min-width:0!important;height:36px!important;margin:0!important;padding:0 36px 0 12px!important;border:1px solid #334155!important;border-radius:5px!important;background:#0b111e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center!important;color:#e2e8f0!important;font:600 13px Montserrat,sans-serif!important;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.tvsg-fb-gallery #mq-producao .d-novo.d-prog form button.d-cat[hidden]{display:none!important}
+/* A lista do selector dentro de um popup é a mesma de fora: o popup estilizava-a como se fosse o seu cabeçalho */
+.tvsg-fb-gallery #mq-producao .d-novo>div#mq-menu.sub.branco{display:block;padding:8px 0!important;background:#fff;border:0;color:#1c2e5c}
+.tvsg-fb-gallery #mq-producao .d-novo>div#mq-menu.sub.branco:not(:popover-open){display:none}
+/* Filtros dos programas: o botão nunca faz linha própria; os selectores encolhem (Silva, 30/12/2026) */
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(.d-progbar:not([hidden])){flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;gap:8px!important}
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(.d-progbar:not([hidden])) button.d-cat.d-cat.d-cat{width:auto!important;min-width:0!important;max-width:165px;flex:0 1 165px!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(.d-progbar:not([hidden])) select.d-f-cat+button.d-cat.d-cat.d-cat{max-width:155px;flex-basis:155px!important}
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(.d-progbar:not([hidden])) select.d-f-prog+button.d-cat.d-cat.d-cat{max-width:245px;flex-basis:245px!important}
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(.d-progbar:not([hidden])) select.d-f-sub+button.d-cat.d-cat.d-cat{max-width:185px;flex-basis:185px!important}
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(.d-progbar:not([hidden])) button.d-cat.d-cat.d-cat[hidden]{display:none!important}
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(.d-progbar:not([hidden]))>.d-novoprog{margin-left:auto}
+/* No telemóvel os selectores vão um por linha e o botão fica ao lado do último */
+@media(max-width:700px){.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(.d-progbar:not([hidden])){flex-wrap:wrap!important}
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(.d-progbar:not([hidden])) .d-progbar button.d-cat.d-cat.d-cat{max-width:none!important;flex:1 1 100%!important}
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(.d-progbar:not([hidden]))>button.d-cat.d-cat.d-cat{max-width:none!important;flex:1 1 0!important}}
+/* «Voltar a …»: ícone menor e folga depois do texto, para nunca encostar ao fim do botão (Silva, 30/12/2026) */
+#mq-producao .d-ar .d-voltar.d-voltar.d-voltar svg{width:14px!important;height:14px!important;flex:none}
+#mq-producao .d-ar .d-voltar.d-voltar.d-voltar{padding:0 14px 0 10px!important}
+@media(max-width:900px){#mq-producao .d-ar .d-voltar.d-voltar.d-voltar{padding:0!important}}
+/* O texto dos filtros cabe inteiro: menos folga antes da seta (a seta continua a 12px da borda) */
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(.d-progbar:not([hidden])) button.d-cat.d-cat.d-cat{padding:0 30px 0 10px!important}
+@media(min-width:1000px){.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(.d-progbar:not([hidden])) select.d-f-cat+button.d-cat.d-cat.d-cat,.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(.d-progbar:not([hidden]))>button.d-cat.d-cat.d-cat{flex-shrink:0!important}}
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(.d-progbar:not([hidden])) .d-progbar button.d-cat.d-cat.d-cat{flex-grow:1!important}
+@media(max-width:700px){.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(.d-progbar:not([hidden])) .d-progbar select+button.d-cat.d-cat.d-cat.d-cat{max-width:none!important;flex:1 1 100%!important}
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(.d-progbar:not([hidden]))>select+button.d-cat.d-cat.d-cat.d-cat{max-width:none!important;flex:1 1 0!important}}
+/* Barra do topo: 1px e depois mais 2px abaixo do original, no ecrã maior e no menor (Silva, 30/12/2026); o mínimo impede letra ilegível */
+.tvsg-fb-gallery #mq-producao .d-logo.d-logo b{font-size:max(9px,calc(17*var(--u) - 3px))}
+.tvsg-fb-gallery #mq-producao .d-logo.d-logo small{font-size:max(10px,calc(9.8*var(--u)))}
+.tvsg-fb-gallery #mq-producao .d-top.d-top a{font-size:12px!important}
+@media(min-width:901px){.tvsg-fb-gallery #mq-producao .d-top.d-top a{font-size:calc(clamp(13px,14*var(--u),16px) - 1px)!important}
+.tvsg-fb-gallery #mq-producao .d-title.d-title{font-size:max(12px,calc(20*var(--u) - 3px))!important}
+.tvsg-fb-gallery #mq-producao .d-sub.d-sub.d-sub{font-size:max(11px,calc(12.5*var(--u)))!important}}
+@media(max-width:900px){.tvsg-fb-gallery #mq-producao .d-title.d-title{font-size:14px!important}
+.tvsg-fb-gallery #mq-producao:has(.d-abas:not([hidden])) .d-title.d-title{font-size:max(10px,calc(clamp(12px,4vw,17px) - 3px))!important}
+.tvsg-fb-gallery #mq-producao .d-sub.d-sub.d-sub{font-size:10px!important}}
+/* «Voltar a …» acaba na borda do painel branco, sem passar por baixo dele (Silva, 30/12/2026) */
+@media(min-width:901px){#mq-producao .d-ar:has(.d-voltar:not([hidden])){display:flex;flex-direction:column;align-items:flex-end}}
+/* Listas compridas dos selectores: só altura limitada e barra de rolagem; os efeitos não se mexem */
+#mq-menu.sub.branco .d-nomes{display:block;max-height:min(320px,calc(100dvh - 32px));overflow:auto;overscroll-behavior:contain}
+#mq-menu.sub.branco .d-nomes::-webkit-scrollbar{width:6px;height:3px}
+#mq-menu.sub.branco .d-nomes::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:3px}
+/* Texto dos selectores sem negrito */
+.tvsg-fb-gallery #mq-producao button.d-cat.d-cat.d-cat.d-cat,.tvsg-fb-gallery #mq-producao .d-novo.d-prog form button.d-cat.d-cat,.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar select.tvsg-fb-filter-bar,.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar select{font-weight:400!important}
+@media(min-width:901px){#mq-producao .d-ar .d-voltar.d-voltar.d-voltar{margin-left:0!important}}
+.tvsg-fb-gallery #mq-menu.sub.branco .d-nomes button{width:max-content!important;min-width:100%}
+.tvsg-fb-gallery #mq-producao dialog.d-novo.d-novo.d-novo :is(input,select,textarea,button.d-cat):is(:focus,:focus-visible){outline:0!important;box-shadow:none!important}
+.tvsg-fb-gallery #mq-producao .d-novo.d-prog fieldset{display:flex;flex-wrap:wrap;column-gap:8px!important;justify-content:space-between}
+.tvsg-fb-gallery #mq-producao .d-novo.d-prog fieldset label{gap:5px!important}
+.tvsg-fb-gallery #mq-producao select.d-vcat+button.d-cat.d-cat.d-cat{margin-right:0!important}
+.tvsg-fb-gallery #mq-producao .d-vid{position:relative}
+.tvsg-fb-gallery #mq-producao .d-vid>.d-mais.d-mais{position:absolute;top:6px;right:6px;z-index:1;display:flex;align-items:center;justify-content:center;width:28px!important;height:28px!important;border:0;border-radius:6px!important;background:rgba(6,10,20,.7);color:#fff}
+.tvsg-fb-gallery #mq-producao .d-novo.d-prog :is(fieldset,small,.d-img>button)[hidden]{display:none!important}
+.tvsg-fb-gallery #mq-producao .mq-cards.vids{grid-auto-rows:1fr;align-items:stretch!important}
+.tvsg-fb-gallery #mq-producao .d-redes{flex:1;min-width:0;display:flex;gap:18px;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.tvsg-fb-gallery #mq-producao .d-redes a{display:flex;align-items:baseline;gap:6px;color:#fff;text-decoration:none}
+.tvsg-fb-gallery #mq-producao .d-redes a:hover b{color:#e5a93c}
+.tvsg-fb-gallery #mq-producao .d-redes b{flex:none;overflow:visible;text-decoration:underline;text-underline-offset:3px}
+.tvsg-fb-gallery #mq-producao .d-redes small{font-size:12px;color:#cbd5e1}
+/* Ligação do YouTube no leitor: o ícone de abrir fora, o mesmo do «Ver site» */
+.tvsg-fb-gallery #mq-producao .d-redes a[href*="youtu"]{align-items:center}
+.tvsg-fb-gallery #mq-producao .d-redes a[href*="youtu"] b{order:-1}
+.tvsg-fb-gallery #mq-producao .d-redes a[href*="youtu"]::after{content:"";order:-1;flex:none;width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5'/%3E%3C/svg%3E") center/contain no-repeat}
+/* Vídeos em ecrãs menores: a pesquisa numa linha, os selectores e o botão por baixo, sem sair do ecrã */
+@media(max-width:900px){.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(>select.d-vcat+button.d-cat:not([hidden])){flex-wrap:wrap!important;gap:8px}
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(>select.d-vcat+button.d-cat:not([hidden])) .tvsg-fb-search-box{flex:1 1 100%!important}
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(>select.d-vcat+button.d-cat:not([hidden]))>button.d-cat.d-cat.d-cat{flex:1 1 150px!important;width:auto!important;min-width:0!important;margin:0!important}
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(>select.d-vcat+button.d-cat:not([hidden]))>.d-add{flex:1 1 150px!important;width:auto!important}}
+@media(max-width:420px){.tvsg-fb-gallery #mq-producao .d-novo.d-prog[aria-label$="vídeo"] .d-lado{grid-template-columns:minmax(0,1fr)!important}}
+/* Confirmação de eliminar vídeo: título, texto e botão na mesma margem */
+.tvsg-fb-gallery #mq-producao .d-novo.d-prog:has(>form>p+p+.d-ok)>div:first-child>b{display:block;padding:18px clamp(16px,3.4vw,28px) 0;font-size:16px;line-height:1.3}
+.tvsg-fb-gallery #mq-producao .d-novo.d-prog>form:has(>p+p+.d-ok){padding-top:10px!important;gap:10px!important}
+.tvsg-fb-gallery #mq-producao .d-novo.d-prog>form>p+p:empty{display:none}
+.tvsg-fb-gallery #mq-producao .d-novo.d-prog>form>p+p+.d-ok{margin-top:6px}
+/* Seta dos selectores da barra de filtros: mais pequena */
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar :is(select,button.d-cat.d-cat.d-cat.d-cat){background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6' viewBox='0 0 12 8' fill='none' stroke='%23374151' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E")!important;background-size:9px 6px!important}
+/* Linha entre a marca e o título: só a altura do texto, proporcional ao ecrã */
+@media(min-width:901px){.tvsg-fb-gallery #mq-producao .d-sub.d-sub::before{height:calc(32*var(--u));bottom:0}}
+/* Barra recolhida: avatar e ranhura à mesma altura da aberta, o «Voltar» só com a seta, e nada salta: tudo desliza */
+@media(min-width:901px){
+.tvsg-fb-gallery #mq-producao.min .d-me,.tvsg-fb-gallery #mq-producao.min .d-hide{bottom:max(calc(119*var(--u)),calc(73*var(--u) + 62px))}
+.tvsg-fb-gallery #mq-producao .d-me{transition:width .35s cubic-bezier(.4,0,.2,1),background-color .35s,box-shadow .35s}
+.tvsg-fb-gallery #mq-producao.min .d-me{width:calc(70*var(--u))}
+.tvsg-fb-gallery #mq-producao :is(.d-me,.d-logo) :is(b,small){transition:opacity .35s,transform .35s cubic-bezier(.4,0,.2,1),visibility .35s}
+.tvsg-fb-gallery #mq-producao.min :is(.d-me,.d-logo) :is(b,small){display:block;opacity:0;visibility:hidden;transform:translateX(-24px)}
+.tvsg-fb-gallery #mq-producao .d-ar.d-ar{transition:left .35s cubic-bezier(.4,0,.2,1),width .35s cubic-bezier(.4,0,.2,1),opacity .35s,transform .35s cubic-bezier(.4,0,.2,1),visibility .35s}
+.tvsg-fb-gallery #mq-producao.min .d-ar.d-ar{left:calc(70*var(--u));width:max(28px,calc(36*var(--u)))}
+.tvsg-fb-gallery #mq-producao.min .d-ar.d-ar:not(:has(.d-voltar:not([hidden]))){display:flex;opacity:0;visibility:hidden;transform:translateX(-24px)}
+.tvsg-fb-gallery #mq-producao .d-ar .d-voltar.d-voltar.d-voltar{max-width:200px;overflow:hidden;transition:max-width .35s cubic-bezier(.4,0,.2,1),padding .35s,border-radius .35s}
+.tvsg-fb-gallery #mq-producao.min .d-ar.d-ar .d-voltar.d-voltar.d-voltar{max-width:max(28px,calc(36*var(--u)));justify-content:flex-start;margin:0!important;padding:0 0 0 max(7px,calc(36*var(--u)/2 - 7px))!important;border-radius:6px!important;color:transparent!important}
+.tvsg-fb-gallery #mq-producao.min .d-ar .d-voltar svg{color:#1c2e5c}}
+/* Barra recolhida: avatar e «Voltar» ao meio da coluna dos ícones; a seta da ranhura troca sem saltar */
+@media(min-width:901px){
+.tvsg-fb-gallery #mq-producao .d-me{transition:left .35s cubic-bezier(.4,0,.2,1),width .35s cubic-bezier(.4,0,.2,1),background-color .35s,box-shadow .35s}
+.tvsg-fb-gallery #mq-producao.min .d-me{left:calc(59.3*var(--u))}
+.tvsg-fb-gallery #mq-producao .d-ar.d-ar{transition:left .35s cubic-bezier(.4,0,.2,1),width .35s cubic-bezier(.4,0,.2,1),padding .35s,opacity .35s,transform .35s cubic-bezier(.4,0,.2,1),visibility .35s}
+.tvsg-fb-gallery #mq-producao.min .d-ar.d-ar{padding-left:0;padding-right:0;left:calc(74.9*var(--u))}}
+.tvsg-fb-gallery #mq-producao .d-hide>svg:is(.d-in,.d-out){display:block;transition:opacity .35s,rotate .35s cubic-bezier(.4,0,.2,1)}
+.tvsg-fb-gallery #mq-producao .d-hide>svg.d-out,.tvsg-fb-gallery #mq-producao.min .d-hide>svg.d-in{opacity:0;rotate:180deg}
+.tvsg-fb-gallery #mq-producao.min .d-hide>svg.d-out{opacity:1;rotate:0deg}
+@media(min-width:1700px) and (min-height:900px){.tvsg-fb-gallery #mq-producao.min .d-me{left:calc(59.3*var(--u) - 4px)}.tvsg-fb-gallery #mq-producao.min .d-ar.d-ar{left:calc(74.9*var(--u) - 3px)}}
+/* Secção ainda a abrir (sem altura própria): o cartão branco pára no limite de baixo, sem scroll */
+@media(min-width:901px){.tvsg-fb-gallery #mq-producao .d-content:has(iframe.d-real:not([hidden],.ecra,[style*="height"])){container-type:size}
+.tvsg-fb-gallery #mq-producao .d-content iframe.d-real:not([hidden],.ecra,[style*="height"]){height:calc(100cqh - 76*var(--u));min-height:0}}
+/* O menu encolhe junto com o painel branco: sem isto o recorte do item activo soltava-se antes (cortado pela largura final) */
+@media(min-width:901px){.tvsg-fb-gallery #mq-producao .mq-side{transition:width .35s cubic-bezier(.4,0,.2,1)}}
+/* «Voltar»: entra a deslizar para a esquerda e sai para a direita, por trás da borda do painel branco */
+@media(min-width:901px){.tvsg-fb-gallery #mq-producao:not(.min) .d-ar{clip-path:inset(-10px calc(-6*var(--u)) -10px -30px)}
+#mq-producao .d-ar .d-voltar.d-voltar.d-voltar{transition:translate .35s cubic-bezier(.4,0,.2,1),opacity .35s,display .35s allow-discrete,max-width .35s cubic-bezier(.4,0,.2,1),padding .35s,border-radius .35s!important}
+#mq-producao .d-ar .d-voltar.d-voltar.d-voltar[hidden]{translate:100% 0;opacity:0;position:absolute;top:0;right:calc(-6*var(--u))}
+@starting-style{#mq-producao .d-ar .d-voltar.d-voltar.d-voltar:not([hidden]){translate:100% 0;opacity:0}}}
+/* Ícone do «Ver o site» maior (Silva, 30/12/2026) */
+.tvsg-fb-gallery #mq-producao .d-top.d-top a svg{width:calc(18*var(--u));height:calc(18*var(--u));min-width:15px;min-height:15px}

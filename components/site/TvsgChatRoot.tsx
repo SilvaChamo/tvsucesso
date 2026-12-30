@@ -1,4 +1,5 @@
 import TvsgChatPanel from "./TvsgChatPanel";
+import TvsgChatLigacao from "./TvsgChatLigacao";
 
 export default function TvsgChatRoot() {
   return (
@@ -68,6 +69,7 @@ export default function TvsgChatRoot() {
       {" "}
       {" "}
       <TvsgChatPanel />
+      <TvsgChatLigacao />
       {" "}
     </div>
   );
