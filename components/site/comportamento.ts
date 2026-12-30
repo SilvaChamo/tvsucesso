@@ -2792,6 +2792,7 @@ export default function arrancar() {
         if (!m) return;
         if (innerWidth < 901) {
           (f as any).style.removeProperty("height");
+      let antes: { f: Element; topo: number } | null = null; // deslocamento guardado enquanto há um popup
           return;
         }
         if (d.querySelector(".ecra-inteiro")) {
@@ -2807,7 +2808,11 @@ export default function arrancar() {
         // a carregar: a altura fica como está (encolhia e voltava a crescer: o painel piscava)
         if (d.querySelector(".gira")) return;
         const cabe = Math.floor(p.querySelector(".d-content")!.clientHeight - 76 * Math.min(innerWidth / 1366, innerHeight / 768)),
-          /* no editor a moldura não cresce: é o deslocamento dentro dela que prende a coluna da direita */ h = d.querySelector("dialog[open],.fixed.inset-0,.editor-noticia") ? cabe : Math.max(cabe, Math.ceil(d.body.getBoundingClientRect().height));
+          popup = d.querySelector("dialog[open],.fixed.inset-0"),
+          h = popup ? cabe : Math.max(cabe, Math.ceil(d.body.getBoundingClientRect().height)),
+          area = p.querySelector(".d-content") as HTMLElement;
+        // com um popup aberto a moldura encolhe (para ele ficar à vista); ao fechar volta-se ao mesmo ponto
+        if (popup && !antes) antes = { f, topo: area.scrollTop };
         if ((f as any).style.height !== h + "px") (f as any).style.setProperty("height", h + "px", "important");
       }, 150);
     })();
@@ -2816,6 +2821,10 @@ export default function arrancar() {
   {
     /* Spinner só enquanto se espera: pela sessão ou pela secção do painel */
     (() => {
+        if (!popup && antes) {
+          if (antes.f === f) area.scrollTop = antes.topo;
+          antes = null;
+        }
       const g = document.createElement("span");
       g.className = "gira";
       g.setAttribute("role", "status");

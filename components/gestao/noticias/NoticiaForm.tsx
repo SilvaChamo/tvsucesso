@@ -129,12 +129,34 @@ export default function NoticiaForm({ noticia, categoriasUsadas, seccao = "Notí
   // Em duas colunas, a mais curta fica fixa enquanto a outra corre; se não couber na janela, prende pelo fundo
   useEffect(() => {
     const colunas = [...(formRef.current?.children ?? [])] as HTMLElement[];
-    const prender = () => colunas.forEach((c) => (c.style.top = `${Math.min(18, window.innerHeight - c.offsetHeight - 18)}px`));
+    // No painel a moldura tem a altura do conteúdo e quem corre é a página de fora, onde o «sticky»
+    // de dentro não actua: faz-se a mesma conta com o deslocamento dela (margem, para não prender os popups)
+    const moldura = window.frameElement;
+    const area = moldura?.closest(".d-content");
+    const prender = () => {
+      const a = area?.getBoundingClientRect();
+      // a moldura está ampliada: as medidas de fora passam à escala de dentro
+      const k = a ? moldura!.getBoundingClientRect().width / window.innerWidth : 1;
+      const alto = a ? (Math.min(a.bottom, window.parent.innerHeight) - a.top) / k : window.innerHeight;
+      colunas.forEach((c) => {
+        const topo = Math.min(18, alto - c.offsetHeight - 18);
+        c.style.top = `${topo}px`;
+        if (!a) return;
+        const linha = c.parentElement!;
+        const y = (moldura!.getBoundingClientRect().top - a.top) / k + linha.getBoundingClientRect().top;
+        // em ecrãs estreitos a moldura não cresce: corre por dentro e o «sticky» chega
+        const cresceu = document.documentElement.scrollHeight <= window.innerHeight + 1;
+        const d = cresceu && getComputedStyle(c).position === "sticky" ? Math.max(0, Math.min(topo - y, linha.offsetHeight - c.offsetHeight)) : 0;
+        c.style.marginTop = d ? `${d}px` : "";
+      });
+    };
+    area?.addEventListener("scroll", prender);
     const obs = new ResizeObserver(prender);
     colunas.forEach((c) => obs.observe(c));
     window.addEventListener("resize", prender);
     return () => {
       obs.disconnect();
+      area?.removeEventListener("scroll", prender);
       window.removeEventListener("resize", prender);
     };
   }, []);
