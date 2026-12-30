@@ -137,16 +137,6 @@ export default function MqEntretenimento() {
           </div>
           {" "}
         </article>
-      </div>
-      <div className="mq-sec">
-        <h2>
-          {"Batidas"}
-        </h2>
-        <a href="#batidas" data-live="batidas" aria-label="Ver em directo: Batidas">
-          {"Ver em directo"}
-        </a>
-      </div>
-      <div className="tvsg-fb-grid">
         <article className="tvsg-fb-card is-video" role="button" tabIndex={0} data-program="batidas" data-tvsg-fb-video={"{\"title\": \"BATIDAS |EDIÇÃO DE QUINTA-FEIRA |24|12|2026\", \"url\": \"https://www.facebook.com/tvsucessoofficial/videos/1180261294365289/\"}"}>
           <div className="tvsg-fb-thumb-wrap">
             <img loading="lazy" decoding="async" className="tvsg-fb-thumb" alt="BATIDAS |EDIÇÃO DE QUINTA-FEIRA |24|12|2026" src="/maquete-ficheiros/52c63d7cb8d5.jpg" />
@@ -201,60 +191,7 @@ export default function MqEntretenimento() {
             </div>
           </div>
         </article>
-      </div>
-      <div className="mq-sec">
-        <h2>
-          {"Terapia de Amor"}
-        </h2>
-        <a href="#terapia" data-go="terapia" aria-label="Quero participar: Terapia de Amor">
-          {"Quero participar"}
-        </a>
-      </div>
-      <div className="tvsg-fb-grid" data-sub="terapia">
-        <article className="tvsg-fb-card" data-program="moçambique em concerto">
-          <div className="tvsg-fb-thumb-wrap mq-sil" />
-          <div className="tvsg-fb-meta">
-            <h3 className="tvsg-fb-title">
-              {"Terapia de Amor: programa anterior (exemplo 1)"}
-            </h3>
-            <div className="tvsg-fb-subtitle">
-              {"Terapia de Amor"}
-            </div>
-          </div>
-        </article>
-        <article className="tvsg-fb-card" data-program="moçambique em concerto">
-          <div className="tvsg-fb-thumb-wrap mq-sil" />
-          <div className="tvsg-fb-meta">
-            <h3 className="tvsg-fb-title">
-              {"Terapia de Amor: programa anterior (exemplo 2)"}
-            </h3>
-            <div className="tvsg-fb-subtitle">
-              {"Terapia de Amor"}
-            </div>
-          </div>
-        </article>
-        <article className="tvsg-fb-card" data-program="moçambique em concerto">
-          <div className="tvsg-fb-thumb-wrap mq-sil" />
-          <div className="tvsg-fb-meta">
-            <h3 className="tvsg-fb-title">
-              {"Terapia de Amor: programa anterior (exemplo 3)"}
-            </h3>
-            <div className="tvsg-fb-subtitle">
-              {"Terapia de Amor"}
-            </div>
-          </div>
-        </article>
-      </div>
-      <div className="mq-sec">
-        <h2>
-          {"Porta da Esperança"}
-        </h2>
-        <a href="#porta" data-go="porta" aria-label="Enviar carta: Porta da Esperança">
-          {"Enviar carta"}
-        </a>
-      </div>
-      <div className="tvsg-fb-grid" data-sub="porta">
-        <article className="tvsg-fb-card is-video" role="button" tabIndex={0} data-tvsg-fb-video={"{\"title\": \"A história de Amélia na Porta da Esperança\", \"url\": \"https://www.facebook.com/tvsucessoofficial/videos/972842836188009/\"}"} data-program="moçambique em concerto">
+        <article data-sub="porta" className="tvsg-fb-card is-video" role="button" tabIndex={0} data-tvsg-fb-video={"{\"title\": \"A história de Amélia na Porta da Esperança\", \"url\": \"https://www.facebook.com/tvsucessoofficial/videos/972842836188009/\"}"} data-program="moçambique em concerto">
           <div className="tvsg-fb-thumb-wrap">
             <img loading="lazy" decoding="async" className="tvsg-fb-thumb" alt="A história de Amélia na Porta da Esperança" src="/maquete-ficheiros/32716cd06583.avif" />
             <span className="tvsg-fb-play-btn" aria-hidden="true">
@@ -272,7 +209,7 @@ export default function MqEntretenimento() {
             </div>
           </div>
         </article>
-        <article className="tvsg-fb-card is-video" role="button" tabIndex={0} data-tvsg-fb-video={"{\"title\": \"O que Moçambique em Concerto realizou este ano na Porta da Esperança\", \"url\": \"https://www.facebook.com/tvsucessoofficial/videos/1619646236860395/\"}"} data-program="moçambique em concerto">
+        <article data-sub="porta" className="tvsg-fb-card is-video" role="button" tabIndex={0} data-tvsg-fb-video={"{\"title\": \"O que Moçambique em Concerto realizou este ano na Porta da Esperança\", \"url\": \"https://www.facebook.com/tvsucessoofficial/videos/1619646236860395/\"}"} data-program="moçambique em concerto">
           <div className="tvsg-fb-thumb-wrap">
             <img loading="lazy" decoding="async" className="tvsg-fb-thumb" alt="O que Moçambique em Concerto realizou este ano na Porta da Esperança" src="/maquete-ficheiros/8d8b9ce54117.jpg" />
             <span className="tvsg-fb-play-btn" aria-hidden="true">
@@ -290,7 +227,7 @@ export default function MqEntretenimento() {
             </div>
           </div>
         </article>
-        <article className="tvsg-fb-card is-video" role="button" tabIndex={0} data-tvsg-fb-video={"{\"title\": \"O sr. João realiza o sonho de abrir um negócio\", \"url\": \"https://www.facebook.com/tvsucessoofficial/videos/997950527010573/\"}"} data-program="moçambique em concerto">
+        <article data-sub="porta" className="tvsg-fb-card is-video" role="button" tabIndex={0} data-tvsg-fb-video={"{\"title\": \"O sr. João realiza o sonho de abrir um negócio\", \"url\": \"https://www.facebook.com/tvsucessoofficial/videos/997950527010573/\"}"} data-program="moçambique em concerto">
           <div className="tvsg-fb-thumb-wrap">
             <img loading="lazy" decoding="async" className="tvsg-fb-thumb" alt="O sr. João realiza o sonho de abrir um negócio" src="/maquete-ficheiros/e189426d0f6f.avif" />
             <span className="tvsg-fb-play-btn" aria-hidden="true">

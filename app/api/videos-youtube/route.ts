@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { pedirSuperAdmin } from "@/lib/gestao-api-auth";
+import base from "@/lib/programas.json";
 
 export const dynamic = "force-dynamic";
 
@@ -51,7 +52,21 @@ async function procurar(q: string): Promise<Video[]> {
 let guardado: { ate: number; dados: { recentes: Video[]; arquivo: Video[] } } | null = null;
 
 /** Vídeos do canal da TV no YouTube; fica uma hora em memória */
-export async function GET() {
+// o site público pede os vídeos de um programa: só nomes da grelha, guardados uma hora
+const guardados = new Map<string, { ate: number; lista: Video[] }>();
+const simples = (t: string) => " " + t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim() + " ";
+async function doPrograma(nome: string) {
+  let g = guardados.get(nome);
+  if (!g || g.ate < Date.now()) {
+    const lista = (await procurar(nome)).filter((v) => simples(v.titulo).includes(simples(nome))).slice(0, 12);
+    guardados.set(nome, (g = { ate: Date.now() + (lista.length ? 3600000 : 60000), lista }));
+  }
+  return g.lista.map((v) => ({ ...v, programa: nome }));
+}
+
+export async function GET(req: Request) {
+  const nomes = new URL(req.url).searchParams.getAll("programa").filter((n) => base.some((p) => p.nome === n)).slice(0, 30);
+  if (nomes.length) return NextResponse.json({ videos: (await Promise.all(nomes.map(doPrograma))).flat() });
   if (!(await pedirSuperAdmin())) return NextResponse.json({ error: "Inicie a sessão" }, { status: 401 });
   if (!guardado || Date.now() > guardado.ate) {
     const [novos, ...achados] = await Promise.all([recentes(), ...PROCURAR.map(procurar)]);

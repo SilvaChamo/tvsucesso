@@ -7107,3 +7107,45 @@ body.tvsg-theater-active .tvsg-topbar-strip {
 .tvsg-chat-tabs .tvsg-chat-tab.tvsg-chat-tab,.tvsg-iw-dlg-tabs .tvsg-iw-dlg-tab.tvsg-iw-dlg-tab{height:33px!important;min-height:33px!important;padding-top:0!important;padding-bottom:0!important;font-size:13px!important;white-space:nowrap}
 @media (max-width:380px){.tvsg-chat-tabs .tvsg-chat-tab.tvsg-chat-tab{min-width:0!important;flex:1 1 auto!important;padding-left:2px!important;padding-right:2px!important;gap:4px!important;white-space:nowrap}}
 @media (max-width:380px){.tvsg-chat-root .tvsg-chat-tabs-wrap{padding-left:6px!important;padding-right:6px!important}.tvsg-chat-root .tvsg-chat-tabs{padding-left:2px!important;padding-right:2px!important;gap:2px!important}}
+.tvsg-fb-gallery .mq-top .mq-progsel{padding-right:32px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='6' viewBox='0 0 12 8' fill='none' stroke='%23cbd5e1' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 12px center!important}
+.tvsg-fb-gallery .mq-top .mq-progsel:not(.is-active){border-color:rgba(255,255,255,.35)!important}
+.tvsg-fb-gallery .mq-top .mq-progsel{display:inline-flex!important;align-items:center;gap:10px;padding-right:12px!important}
+.tvsg-fb-gallery .mq-top .mq-progsel::after{content:"";flex:none;width:9px;height:6px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") center/contain no-repeat}
+.tvsg-fb-gallery #mq-entretenimento.on{min-height:100vh}
+@media (max-width:600px){.tvsg-fb-gallery .mq-top .tvsg-fb-filters{flex-wrap:wrap!important;max-width:100%}}
+.tvsg-fb-gallery #mq-entretenimento .mq-nada{grid-column:1/-1;color:#cbd5e1;font-size:13px;text-align:center;padding:24px 0}
+/* Selectores fora do painel: menu escuro com linha amarela e a mesma entrada e saída dos do painel */
+.tvsg-fb-gallery .mq-progs{position:fixed;inset:auto;margin:0;padding:8px 0;box-sizing:border-box;max-width:calc(100vw - 16px);overflow:visible;border:1px solid rgba(148,163,184,.35);border-radius:8px;background:#0f1729;box-shadow:0 10px 30px rgba(0,0,0,.4);clip-path:inset(0 -40px -40px -40px)}
+.tvsg-fb-gallery .mq-progs::before{content:"";position:absolute;top:0;left:15px;right:15px;height:3px;border-radius:3px;background:#e5a93c}
+.tvsg-fb-gallery .mq-progs .mq-nomes{max-height:min(330px,60vh);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#475569 transparent}
+.tvsg-fb-gallery .mq-progs .mq-subpill{display:block;width:100%;height:30px;margin:0;padding:0 12px;border:0;background:none;color:#e2e8f0;font:500 12px/1.2 Montserrat,sans-serif;text-align:left;white-space:nowrap;cursor:pointer}
+.tvsg-fb-gallery .mq-progs .mq-subpill:is(:hover,:focus-visible,.is-active){color:#e5a93c}
+@media(prefers-reduced-motion:no-preference){
+.tvsg-fb-gallery .mq-progs:popover-open{animation:mqEntrada .7s linear backwards}
+.tvsg-fb-gallery .mq-progs:popover-open .mq-subpill{animation:mqLetras .3s ease-out .4s backwards}
+.tvsg-fb-gallery .mq-progs:not(:popover-open){animation:mqSaida .7s forwards;transition:overlay .7s allow-discrete,display .7s allow-discrete}
+.tvsg-fb-gallery .mq-progs:not(:popover-open)::before{scale:0 1;transition:scale .35s ease-in .35s}
+.tvsg-fb-gallery .mq-progs:not(:popover-open) .mq-subpill{opacity:0;transition:opacity .3s ease-out}
+}
+/* Paginação dos vídeos */
+.tvsg-fb-gallery #mq-entretenimento .mq-pag{display:flex;justify-content:center;align-items:center;gap:10px;margin:20px 0;color:#cbd5e1;font:600 13px Montserrat,sans-serif}
+.tvsg-fb-gallery #mq-entretenimento .mq-pag:empty{display:none}
+.tvsg-fb-gallery #mq-entretenimento .mq-pag button{display:flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:0;margin:0;padding:0;border:1px solid rgba(255,255,255,.35);border-radius:6px;background:transparent;color:#fff;font:600 18px/1 Montserrat,sans-serif;cursor:pointer}
+.tvsg-fb-gallery #mq-entretenimento .mq-pag button:disabled{opacity:.3;cursor:default}
+.tvsg-fb-gallery .mq-top .mq-parts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-left:auto}
+.tvsg-fb-gallery .mq-top .mq-parts a.mq-next{margin-left:0;white-space:nowrap}
+.tvsg-fb-gallery .mq-top .mq-progsel{justify-content:space-between}
+.tvsg-fb-gallery .mq-top .mq-btn-cats{min-width:177px}
+.tvsg-fb-gallery .mq-top .mq-btn-progs{min-width:182px}
+/* Menu do topo: centrado na janela; a linha do item activo só tem a largura das letras e entra da esquerda */
+@media(min-width:1025px){
+header .elementor-nav-menu--main ul.elementor-nav-menu{justify-content:center!important;padding-left:39px!important}
+header .elementor-nav-menu--main ul.elementor-nav-menu>li:first-child{margin-left:0!important}
+}
+header .elementor-nav-menu--main a.elementor-item::after{left:20px!important;right:20px!important;width:auto!important;transform-origin:left;scale:0 1;transition:scale .35s ease-out}
+header .elementor-nav-menu--main a.elementor-item:is(:hover,:focus-visible,.elementor-item-active)::after{scale:1 1}
+@media(prefers-reduced-motion:no-preference){header .elementor-nav-menu--main a.elementor-item.elementor-item-active::after{animation:mqLinhaEsq .5s ease-out .2s backwards}}
+@keyframes mqLinhaEsq{from{scale:0 1}}
+@media(min-width:1025px){header .elementor-nav-menu--main ul.elementor-nav-menu{margin-left:auto!important;margin-right:auto!important}}
+/* Todos os formulários: o campo seleccionado fica com a linha amarela à volta (Silva, 30/12/2026) */
+html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea):focus:focus:focus{outline:0!important;box-shadow:none!important;border-color:#e5a93c!important}

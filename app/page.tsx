@@ -30,6 +30,8 @@ export default function Pagina() {
       <link rel="preconnect" href="https://static.xx.fbcdn.net" />
       <style dangerouslySetInnerHTML={{ __html: GIRA_CSS }} />
       {/* Nada se vê até o comportamento ligar, como no original; o <Arranque /> tira-o */}
+      {/* o fundo é escuro desde o primeiro instante: sem clarão branco enquanto o resto não chega */}
+      <style>{"html,body{background-color:#000!important}"}</style>
       <style id="mq-espera">{"body{visibility:hidden}"}</style>
       {/* Antes de o navegador pintar: as classes da página e a sessão já conhecida */}
       <script dangerouslySetInnerHTML={{ __html: "document.body.className=\"wp-singular page-template-default page page-id-4240 wp-embed-responsive wp-theme-hello-elementor hello-elementor-default elementor-default elementor-kit-41 elementor-page elementor-page-4240\";if(localStorage.getItem(\"mqSessao\"))document.documentElement.classList.add(\"sessao\")" }} />

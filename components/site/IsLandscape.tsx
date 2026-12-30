@@ -9,16 +9,28 @@ export default function IsLandscape() {
           <button type="button" className="tvsg-fb-filter-btn is-active mq-pill">
             {"Todos"}
           </button>
-          <button type="button" className="tvsg-fb-filter-btn mq-pill" data-p="moçambique em concerto">
-            {"Moçambique em Concerto"}
+          {/* categorias e programas, como no painel */}
+          <button type="button" className="tvsg-fb-filter-btn mq-progsel mq-btn-cats" aria-haspopup="menu" {...{ popovertarget: "mq-cats" }}>
+            {"Todas as categorias"}
           </button>
-          <button type="button" className="tvsg-fb-filter-btn mq-pill" data-p="batidas">
-            {"Batidas"}
+          <div id="mq-cats" className="mq-progs" {...{ popover: "auto" }} />
+          <button type="button" className="tvsg-fb-filter-btn mq-progsel mq-btn-progs" aria-haspopup="menu" {...{ popovertarget: "mq-progs" }}>
+            {"Todos os programas"}
           </button>
+          <div id="mq-progs" className="mq-progs" {...{ popover: "auto" }} />
         </div>
-        <a className="mq-next" href="#perfis" data-go="perfis">
-          {"Ver participantes do próximo programa"}
-        </a>
+        {/* cada programa em que se pode participar tem o seu botão */}
+        <div className="mq-parts">
+          <a className="mq-next" href="#perfis" data-go="perfis" data-part="Magia do Amor">
+            {"Ver participantes do próximo programa"}
+          </a>
+          <a className="mq-next" href="#terapia" data-go="terapia" data-part="Terapia de Amor">
+            {"Quero participar"}
+          </a>
+          <a className="mq-next" href="#porta" data-go="porta" data-part="Porta da Esperança">
+            {"Enviar carta"}
+          </a>
+        </div>
         <a className="mq-next mq-now" href="#magia" data-live="magia" style={{display: "none"}}>
           {"Ver em directo"}
         </a>

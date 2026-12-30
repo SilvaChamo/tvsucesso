@@ -1096,3 +1096,5 @@ html body .estatisticas.estatisticas.estatisticas.estatisticas :is(button:not(.s
 
 /* Campos de pesquisa sem contorno à volta quando seleccionados (Silva, 30/12/2026) */
 input:is([type=search],[placeholder^="Pesquis"],[placeholder^="Procur"]):is(:focus,:focus-visible){outline:0!important;box-shadow:none!important}
+/* Todos os formulários: o campo seleccionado fica com a linha amarela à volta (Silva, 30/12/2026) */
+html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea):focus:focus:focus{outline:0!important;box-shadow:none!important;border-color:#e5a93c!important}
