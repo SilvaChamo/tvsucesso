@@ -49,10 +49,10 @@ export default function MqDashwrap() {
         {" "}
         <div id="d-conta" popover="">
           <b>
-            {"Silva Chamo"}
+            {""}
           </b>
           <small>
-            {"silva.chamo@gmail.com"}
+            {""}
           </small>
           <a href="#producao/perfil" data-sec="perfil">
             {"Configuração da conta"}
@@ -219,13 +219,13 @@ export default function MqDashwrap() {
         {" "}
         <div className="d-me">
           <i>
-            {"SC"}
+            {""}
           </i>
           <b>
-            {"Silva Chamo"}
+            {""}
           </b>
           <small>
-            {"silva.chamo@gmail.com"}
+            {""}
           </small>
         </div>
         {" "}

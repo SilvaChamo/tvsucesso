@@ -1,9 +1,12 @@
 // Comportamento da página principal e do painel da produção (antes dentro do HTML). Corre uma vez, depois de a marcação existir
 import { GIRA_HTML } from "@/components/Spinner";
+import { prepareImage } from "@/lib/client-image";
 import { emissaoAgora, proximaEmissao } from "@/lib/grelha";
 
 /* Secções que se abrem pelo submenu de Notícias */
-const DENTRO = ["opiniao", "comentarios"];
+const DENTRO = ["opiniao", "comentarios", "newsletter"];
+// quanto o conteúdo do painel aumenta nos ecrãs maiores que o de referência
+const escala = () => (innerWidth < 901 ? 1 : Math.max(1, Math.min(1.1, (3 + Math.min(innerWidth / 1366, innerHeight / 768)) / 4)));
 declare const FB: any;
 declare global {
   interface Window {
@@ -11,6 +14,9 @@ declare global {
   }
 }
 const aoCarregar = (f: () => void) => (document.readyState === "complete" ? setTimeout(f) : addEventListener("load", f));
+
+// Os géneros escritos nos cartões dos programas; um género novo aparece em «Outros»
+const GENEROS = ["Notícias", "Debate", "Novela", "Filme", "Documentário", "Música", "Entretenimento", "Magazine", "Desporto", "Infantil", "Religioso", "Outros"];
 
 export default function arrancar() {
   const $ = (s?: any) => [...document.querySelectorAll(s)];
@@ -420,12 +426,13 @@ export default function arrancar() {
     }
     if ((e.target as any)!.closest(".mq-ok")) {
       keep({ ...mine, ok: true });
-      window.mqPanel.presence(true);
+      window.mqPanel.presence(true, mine.id);
       return showMine();
     }
     if ((e.target as any)!.closest(".mq-quit")) {
+      const id = mine?.id;
       keep(null);
-      window.mqPanel.presence(false);
+      window.mqPanel.presence(false, id);
       return showMine(true);
     }
     const t = (e.target as any)!.closest("[data-go],.mq-eye,a");
@@ -443,14 +450,36 @@ export default function arrancar() {
     if (t.dataset.cand) cand = t.dataset.cand;
     if (!go(t.dataset.go)) scrollTo(0, 0);
   });
-  document.addEventListener("submit", (e) => {
+  // hora a que se começou a preencher (protecção contra robôs)
+  for (const t of ["focusin", "input", "pointerdown"])
+    document.addEventListener(t, (e) => {
+      const f = (e.target as any)!.closest?.(".mq-send");
+      if (f) f.dataset.ts ||= String(Date.now());
+    });
+  document.addEventListener("submit", async (e) => {
     const f = (e.target as any)!.closest(".mq-send");
     if (!f) return;
     e.preventDefault();
-    // shortcut: protótipo, nada é enviado; na versão real o pedido vai para o painel da produção
-    window.mqPanel.add(f);
-    if (asking && f.closest("#mq-inscricao")) {
-      keep({ cand: asking });
+    const botao = f.querySelector("[type=submit]"),
+      par = f.closest("#mq-inscricao") ? asking : null;
+    if (botao.disabled) return;
+    botao.disabled = true;
+    f.querySelector(".mq-erro")?.remove();
+    let id: string | undefined;
+    try {
+      id = await window.mqPanel.add(f, par);
+    } catch (x: any) {
+      const p = document.createElement("p");
+      p.className = "mq-done mq-erro mq-full";
+      p.setAttribute("role", "alert");
+      p.textContent = x instanceof TypeError ? "Sem ligação. Tente de novo" : x.message;
+      return f.append(p);
+    } finally {
+      botao.disabled = false;
+    }
+    delete f.dataset.ts;
+    if (par) {
+      keep({ cand: par, id });
       f.closest("dialog").close();
       go("ele");
       return scrollTo(0, 0);
@@ -472,7 +501,8 @@ export default function arrancar() {
       }
       f?.reset();
       if (f) f.hidden = false;
-      d.querySelector(".mq-done")?.remove();
+      d.querySelectorAll(".mq-done").forEach((x?: any) => x.remove());
+      delete f?.dataset.ts;
     });
   });
   (document.querySelector(".mq-job-type") as any)!.form.addEventListener("change", (e?: any) => {
@@ -559,7 +589,8 @@ export default function arrancar() {
     db = db || seed();
     const save = () => {
       try {
-        localStorage.setItem("mqPainel", JSON.stringify(db));
+        // o que veio do servidor (contactos, cartas) não fica guardado no navegador
+        localStorage.setItem("mqPainel", JSON.stringify(db, (_k, v) => (Array.isArray(v) ? v.filter((r?: any) => !r?.sid) : v)));
       } catch (e) {}
     };
     const frase = (t?: any) => {
@@ -696,7 +727,7 @@ export default function arrancar() {
         head: ["Programa", "Género", "Horário"],
         nocheck: true,
         all: "Todas as categorias",
-        states: ["Debates", "Notícias", "Reportagens", "Novelas", "Filmes", "Entretenimento", "Orações", "Outros"],
+        states: GENEROS,
         cells: (r?: any) => [r.nome, r.genero, r.horario],
         rows: () => programas,
         acts: (r?: any) => [
@@ -708,15 +739,8 @@ export default function arrancar() {
       },
     };
     let row: any;
-    // Categoria de um programa: vem do género; as excepções vêm da descrição (A Nossa Hora é debate em estúdio)
-    const categoria = (r: any) =>
-      /^(casos-do-dia|cidadao-reporter)$/.test(r.id)
-        ? "Reportagens"
-        : r.id == "a-nossa-hora"
-        ? "Debates"
-        : ({ debate: "Debates", "notícias": "Notícias", reportagem: "Reportagens", reportagens: "Reportagens", novela: "Novelas", filme: "Filmes", "documentário": "Filmes", entretenimento: "Entretenimento", "música": "Entretenimento", infantil: "Entretenimento", desporto: "Notícias", religioso: "Orações" } as any)[
-            String(r.genero).trim().toLocaleLowerCase("pt")
-          ] || "Outros";
+    // A categoria de um programa é o género escrito no cartão
+    const categoria = (r: any) => GENEROS.find((g) => g.toLocaleLowerCase("pt") == String(r.genero).trim().toLocaleLowerCase("pt")) || "Outros";
     const rows = () => ((SECS as any)[sec].rows ? (SECS as any)[sec].rows() : db[sec]);
     const stateKey = () => (SECS as any)[sec].key || "estado";
     // leitor em popup; ao fechar, o iframe sai e o som pára
@@ -1884,7 +1908,9 @@ export default function arrancar() {
         canto.append(volta);
       }
       if (volta) {
-        volta.textContent = sec == "reportagens" ? "Voltar a Vídeos" : DENTRO.includes(sec) ? "Voltar a Notícias" : "Voltar a Programação";
+        // a mesma seta dos botões «Voltar» das subpáginas (useVoltar)
+        volta.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>';
+        volta.append(sec == "reportagens" ? "Voltar a Vídeos" : DENTRO.includes(sec) ? "Voltar a Notícias" : "Voltar a Programação");
         volta.hidden = !aba && sec != "reportagens" && !DENTRO.includes(sec);
         volta.dataset.sec = sec;
       }
@@ -1897,6 +1923,7 @@ export default function arrancar() {
         quem = null;
         s!.dataset.anim = sec;
         queueMicrotask(animar);
+        queueMicrotask(receber);
       }
       queueMicrotask(() => {
         indicar();
@@ -1955,64 +1982,78 @@ export default function arrancar() {
     }
     window.mqPanel = {
       open: () => open(sec),
-      // cada formulário do site entra na secção respectiva; a senha nunca é guardada
-      add(form?: any) {
-        const v = {};
-        form.querySelectorAll(".mq-field").forEach((l?: any) => {
+      // cada formulário do site vai para a produção; a senha nunca é enviada
+      async add(form?: any, par?: any) {
+        const campos: Record<string, string> = {},
+          ficheiros: File[] = [];
+        for (const l of form.querySelectorAll(".mq-field") as any) {
           const i = l.querySelector("input,select,textarea"),
             k = l.querySelector("span")?.textContent.trim();
-          if (!i || i.type == "password" || i.disabled) return;
-          (v as any)[k] = i.type == "file" ? [...i.files].map((f) => f.name).join(", ") : i.value.trim();
-        });
-        const pop = form.closest("dialog").id,
-          name = (v as any)["Nome completo"] || (v as any)["Nome"],
-          age = (v as any)["Idade"],
-          tel = (v as any)["Telefone (só a produção vê)"] || "Sem telefone";
-        if (asking && pop == "mq-inscricao") {
-          const d = (FICHA as any)[asking],
-            nome = (name || "Candidato sem nome") + (age ? ", " + age : "");
-          db.interesses = db.interesses.filter((r?: any) => r.id != "meu");
-          db.interesses.unshift({
-            id: "meu",
-            nome,
-            tel,
-            par: (CANDS as any)[asking].t.replace(" anos", ""),
-            parTel: "84 000 010" + (Object.keys(FICHA).indexOf(asking) + 1),
-            pres: "Por confirmar",
-            res: "—",
-          });
-        } else if (name) {
-          if (pop == "mq-inscricao")
-            db.candidaturas.unshift({
-              nome: name,
-              tel,
-              idade: age ? age + " anos" : "—",
-              onde: (v as any)["Onde mora"] || "—",
-              estado: "Por aprovar",
-              ficha: Object.entries(v).filter(
-                ([k, x]) => x && !["Nome completo", "Idade", "Onde mora", "Telefone (só a produção vê)", "O que procura"].includes(k),
-              ),
-              texto: (v as any)["O que procura"] || "",
-            });
-          else
-            db[pop == "mq-porta" ? "cartas" : "pedidos"].unshift({
-              nome: name + (age ? ", " + age : ""),
-              tel,
-              onde: (v as any)["Cidade ou bairro"] || "—",
-              texto: (v as any)["A sua carta"] || (v as any)["O seu problema"] || "",
-              ficha: (v as any)["Fotografias ou documentos (opcional, até 4)"] ? [["Anexos", (v as any)["Fotografias ou documentos (opcional, até 4)"]]] : [],
-              estado: "Por ler",
-            });
+          if (!i || i.type == "password" || i.disabled) continue;
+          if (i.type == "file") for (const x of i.files) ficheiros.push(await prepareImage(x, 1600, 0.8));
+          else campos[k] = i.value.trim();
         }
-        save();
+        const pop = form.closest("dialog").id,
+          corpo = new FormData();
+        corpo.set(
+          "dados",
+          JSON.stringify({
+            tipo: par ? "interesse" : pop == "mq-inscricao" ? "inscricao" : pop == "mq-porta" ? "porta" : "terapia",
+            campos,
+            _ts: form.dataset.ts || Date.now(),
+            ...(par ? { par: (CANDS as any)[par].t.replace(" anos", ""), parTel: "84 000 010" + (Object.keys(FICHA).indexOf(par) + 1) } : {}),
+          }),
+        );
+        ficheiros.forEach((x) => corpo.append("ficheiros", x));
+        const r = await fetch("/api/participacoes", { method: "POST", body: corpo }),
+          j = await r.json().catch(() => ({}));
+        if (!r.ok) throw new Error(j.error || "Não foi possível enviar. Tente mais tarde");
+        return j.id as string | undefined;
       },
-      presence(state?: any) {
-        db.interesses = state
-          ? db.interesses.map((r?: any) => (r.id == "meu" ? { ...r, pres: "Confirmada" } : r))
-          : db.interesses.filter((r?: any) => r.id != "meu");
-        save();
+      presence(state?: any, id?: string) {
+        if (!id) return;
+        void fetch("/api/participacoes", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, presente: !!state }) });
       },
+      receber: () => receber(),
     };
+    // o que o site recebeu junta-se aos registos do painel (só com sessão)
+    async function receber() {
+      const r = await fetch("/api/admin/participacoes", { cache: "no-store" }).catch(() => null);
+      if (!r?.ok) return;
+      const { items } = await r.json();
+      for (const k of ["candidaturas", "cartas", "pedidos", "interesses"]) db[k] = db[k].filter((x?: any) => !x.sid);
+      for (const x of [...items].reverse()) {
+        const c = x.dados.campos,
+          nome = c["Nome completo"] || c["Nome"],
+          idade = c["Idade"],
+          base = { sid: x.id, anexos: x.dados.anexos || [], tel: c["Telefone (só a produção vê)"], idade: idade + " anos" },
+          fora = ["Nome completo", "Nome", "Idade", "Onde mora", "Cidade ou bairro", "Telefone (só a produção vê)", "O que procura", "A sua carta", "O seu problema"],
+          ficha = Object.entries(c).filter(([k, v]) => v && !fora.includes(k));
+        if (x.tipo == "interesse") db.interesses.unshift({ ...base, nome: nome + ", " + idade, par: x.dados.par, parTel: x.dados.parTel, pres: x.estado, res: x.resultado });
+        else
+          db[x.tipo == "inscricao" ? "candidaturas" : x.tipo == "porta" ? "cartas" : "pedidos"].unshift({
+            ...base,
+            nome: x.tipo == "inscricao" ? nome : nome + ", " + idade,
+            onde: c["Onde mora"] || c["Cidade ou bairro"] || "—",
+            texto: c["O que procura"] || c["A sua carta"] || c["O seu problema"] || "",
+            estado: x.estado,
+            ficha,
+          });
+      }
+      if (sec == "dashboard") s!.querySelector(".mq-cards")!.replaceChildren(...stats());
+      else if (["candidaturas", "cartas", "pedidos", "interesses", "participantes"].includes(sec)) draw();
+    }
+    // grava no servidor o que se fez num registo vindo do site
+    function gravar(x: any, apagar?: boolean) {
+      if (!x?.sid) return;
+      void fetch("/api/admin/participacoes", {
+        method: apagar ? "DELETE" : "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: x.sid, estado: x.pres ?? x.estado, resultado: x.res }),
+      }).then((r) => {
+        if (!r.ok) void receber();
+      });
+    }
     const hide = s!.querySelector(".d-hide"),
       fold = (on?: any) => {
         s!.classList.toggle("min", on);
@@ -2065,7 +2106,7 @@ export default function arrancar() {
       s!.classList.toggle("conta", ["perfil", "senha"].includes(sec));
       // moldura nova já nasce com a altura do ecrã (senão encolhia 25px: piscava)
       if (f && !(f as any).style.height && innerWidth >= 901)
-        (f as any).style.setProperty("height", Math.floor(s!.querySelector(".d-content")!.clientHeight - 76 * Math.min(innerWidth / 1366, innerHeight / 768)) + "px", "important");
+        (f as any).style.setProperty("height", Math.floor((s!.querySelector(".d-content")!.clientHeight - 76 * Math.min(innerWidth / 1366, innerHeight / 768)) / escala()) + "px", "important");
       if (f) {
         (f as any).dataset.vista = "1";
         if (voltou) (f as any).contentWindow.dispatchEvent(new Event("mq-mostrar"));
@@ -2075,6 +2116,9 @@ export default function arrancar() {
         setTimeout(() => ["noticias", "arquivo", "redes"].forEach(criar), 2000);
       }
     };
+    const ampliar = () => (s as HTMLElement).style.setProperty("--z", String(escala()));
+    ampliar();
+    addEventListener("resize", ampliar);
     const icCand = s!.querySelector(".mq-side [data-sec=candidaturas] .d-ic")!.cloneNode(true);
     {
       const n = s!.querySelector(".mq-side"),
@@ -2291,6 +2335,7 @@ export default function arrancar() {
       pendentes: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7v5l3 2",
       opiniao: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z",
       comentarios: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+      newsletter: "M3 5h18v14H3zM3 7l9 6 9-6",
       categorias: "M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
       etiquetas: "M3 12V4h8l10 10-8 8zM7.5 8h.01",
       email: "M3 5h18v14H3zM3 7l9 6 9-6",
@@ -2346,6 +2391,7 @@ export default function arrancar() {
       ["pendentes", "Notícias pendentes"],
       ["opiniao", "Opinião"],
       ["comentarios", "Comentários"],
+      ["newsletter", "Newsletter"],
       ["categorias", "Categorias"],
       ["etiquetas", "Etiquetas"],
       ["email", "Notícias por e-mail"],
@@ -2507,12 +2553,23 @@ export default function arrancar() {
             return p;
           }),
           el("p", row.texto || "Sem texto", "mq-letter"),
+          ...(row.anexos || []).map((nome: string, n: number) => {
+            const p = el("p"),
+              a = el("a", nome);
+            a.href = "/api/admin/participacoes?id=" + row.sid + "&n=" + n;
+            a.target = "_blank";
+            a.dataset.go = "";
+            a.onclick = (e: Event) => (e.stopPropagation(), e.preventDefault(), window.open(a.href, "_blank", "noopener"));
+            p.append(a);
+            return p;
+          }),
         );
         (read as any)!.showModal();
         read!.focus();
       } else if (k == "pres") row.pres = row.pres == "Confirmada" ? "Por confirmar" : "Confirmada";
       else if (sec == "interesses") row.res = k;
       else row.estado = k;
+      gravar(row, k == "del");
       save();
       draw();
     });
@@ -2604,6 +2661,13 @@ export default function arrancar() {
           void fetch("/api/perfil", { cache: "no-store" })
             .then((r) => (r.ok ? r.json() : null))
             .then((c) => {
+              if (c?.email) {
+                const nome = [c.first_name, c.last_name].filter(Boolean).join(" ") || c.email.split("@")[0];
+                document.querySelectorAll("#d-conta>b,#mq-producao .d-me b").forEach((x) => (x.textContent = nome));
+                document.querySelectorAll("#d-conta>small,#mq-producao .d-me small").forEach((x) => (x.textContent = c.email));
+                const i = document.querySelector("#mq-producao .d-me i");
+                if (i) i.textContent = nome.split(/\s+/).map((p: string) => p[0]).slice(0, 2).join("").toUpperCase();
+              }
               [c?.foto, c?.gravatar].filter(Boolean).reduceRight(
                 (senao: () => void, src: string) => () => {
                   const img = new Image();
@@ -2773,11 +2837,11 @@ export default function arrancar() {
       prog.title = "Programação";
       prog.querySelector("span")!.textContent = "Programação";
       nav!.prepend(
-        ...["dashboard", "noticias", "galeria", "denuncias", "programas", "videos", "newsletter", "subscricoes", "redes", "arquivo", "estatisticas", "utilizadores"]
+        ...["dashboard", "noticias", "galeria", "denuncias", "programas", "videos", "subscricoes", "redes", "arquivo", "estatisticas", "utilizadores"]
           .map((k) => nav!.querySelector(`:scope>button[data-sec=${k}]`))
           .filter((b): b is Element => !!b),
       );
-      // Opinião e Comentários vivem no submenu de Notícias: o botão antigo fica lá dentro, escondido (título e ícone vêm dele)
+      // Opinião, Comentários e Newsletter vivem no submenu de Notícias: o botão antigo fica lá dentro, escondido (título e ícone vêm dele)
       DENTRO.forEach((k) => {
         const b = nav!.querySelector(`:scope>button[data-sec=${k}]`);
         if (b) nav!.querySelector(":scope>.d-nsub")?.append(b);
@@ -2814,7 +2878,7 @@ export default function arrancar() {
         }
         // a carregar: a altura fica como está (encolhia e voltava a crescer: o painel piscava)
         if (d.querySelector(".gira")) return;
-        const cabe = Math.floor(p.querySelector(".d-content")!.clientHeight - 76 * Math.min(innerWidth / 1366, innerHeight / 768)),
+        const cabe = Math.floor((p.querySelector(".d-content")!.clientHeight - 76 * Math.min(innerWidth / 1366, innerHeight / 768)) / escala()),
           popup = d.querySelector("dialog[open],.fixed.inset-0"),
           h = popup ? cabe : Math.max(cabe, Math.ceil(d.body.getBoundingClientRect().height)),
           area = p.querySelector(".d-content") as HTMLElement;

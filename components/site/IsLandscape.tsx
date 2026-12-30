@@ -239,13 +239,13 @@ export default function IsLandscape() {
             <span>
               {"Nome completo"}
             </span>
-            <input maxLength={40} type="text" className="tvsg-fb-search-input" placeholder="O seu nome completo" />
+            <input maxLength={40} type="text" className="tvsg-fb-search-input" placeholder="O seu nome completo" required />
           </label>
           <label className="mq-field">
             <span>
               {"Idade"}
             </span>
-            <input min="18" max="99" type="number" className="tvsg-fb-search-input" placeholder="Mínimo 18 anos" />
+            <input min="18" max="99" type="number" className="tvsg-fb-search-input" placeholder="Mínimo 18 anos" required />
           </label>
           <label className="mq-field">
             <span>
@@ -331,7 +331,7 @@ export default function IsLandscape() {
             <span>
               {"Telefone (só a produção vê)"}
             </span>
-            <input maxLength={20} type="tel" className="tvsg-fb-search-input" placeholder="Número de telefone" />
+            <input maxLength={20} type="tel" className="tvsg-fb-search-input" placeholder="Número de telefone" required />
           </label>
           <label className="mq-field">
             <span>
@@ -372,11 +372,11 @@ export default function IsLandscape() {
             <textarea maxLength={120} className="tvsg-fb-search-input" rows={4} placeholder="Descreva quem procura e o que não aceita" />
           </label>
           <label className="mq-check mq-full">
-            <input type="checkbox" />
+            <input type="checkbox" required />
             {"Tenho 18 anos ou mais"}
           </label>
           <label className="mq-check mq-full">
-            <input type="checkbox" />
+            <input type="checkbox" required />
             {"Autorizo o uso do meu nome e imagem no programa"}
           </label>
           <div className="mq-full mq-row">

@@ -1,6 +1,6 @@
 /* Estilos só do painel da produção: carregados apenas por quem o abre */
 body:has(#mq-producao.on){overflow:hidden}
-body:has(#mq-producao.on) .mq-dashwrap{display:block;position:fixed;inset:0;z-index:2147483000;background:#000;margin:0;--u:min(100vw/1366,100vh/768);--us:min(var(--u),1px);--p:min(36*var(--us),(100vh - 159*var(--u) - max(119*var(--u),73*var(--u) + 62px) - 5px - 38*var(--us))/11);font-family:Montserrat,sans-serif}
+body:has(#mq-producao.on) .mq-dashwrap{display:block;position:fixed;inset:0;z-index:2147483000;background:#000;margin:0;--u:min(100vw/1366,100vh/768);--us:min(var(--u),calc(var(--u)*.25 + .75px),1.1px);--p:min(40*var(--us),(100vh - 159*var(--u) - max(119*var(--u),73*var(--u) + 62px) - 5px - 42*var(--us))/10);font-family:Montserrat,sans-serif}
 .tvsg-fb-gallery #mq-producao.on{display:block;position:absolute;inset:0;margin:0;padding:0}.tvsg-fb-gallery #mq-producao *{box-sizing:border-box}
 .tvsg-fb-gallery #mq-producao .d-frame{position:absolute;left:calc(51*var(--u));top:calc(40*var(--u));right:calc(224.8*var(--u));bottom:calc(39.7*var(--u));background:#1c2e5c;border-radius:calc(16.8*var(--u))}
 .tvsg-fb-gallery #mq-producao .d-red{position:absolute;right:calc(97.4*var(--u));top:calc(102*var(--u));width:calc(136.6*var(--u));height:calc(11*var(--u));background:#fbbe28;border-radius:calc(4*var(--u))}
@@ -13,7 +13,7 @@ body:has(#mq-producao.on) .mq-dashwrap{display:block;position:fixed;inset:0;z-in
 .tvsg-fb-gallery #mq-producao .d-round{position:absolute;top:calc(53*var(--u));width:calc(38.2*var(--u));height:calc(38.2*var(--u))!important;min-height:0;padding:0;border:1px solid #999;border-radius:50%;background:transparent;color:#d1d5db;cursor:pointer}.tvsg-fb-gallery #mq-producao .d-round svg{position:absolute;inset:-1px;width:calc(100% + 2px);height:calc(100% + 2px)}
 .tvsg-fb-gallery #mq-producao .d-user{right:calc(166*var(--u))}.tvsg-fb-gallery #mq-producao .d-off{right:calc(107.7*var(--u))}.tvsg-fb-gallery #mq-producao .d-round:hover{color:#fbbe28;background:transparent}
 .tvsg-fb-gallery #mq-producao .mq-side{position:absolute;left:0;top:0;width:0;height:0}
-.tvsg-fb-gallery #mq-producao .mq-side button{position:absolute;left:calc(68*var(--u));width:calc(190*var(--u));height:calc(38*var(--us))!important;min-height:0;margin:0;padding:0 0 0 calc(12*var(--u));display:flex;align-items:center;gap:calc(11*var(--us));border:0;border-radius:calc(10*var(--u)) 0 0 calc(10*var(--u));background:transparent;color:#e2e8f0;font:700 calc(14.5*var(--us))/1 Montserrat,sans-serif;text-align:left;text-transform:none;white-space:nowrap;cursor:pointer;box-shadow:none}
+.tvsg-fb-gallery #mq-producao .mq-side button{position:absolute;left:calc(68*var(--u));width:calc(190*var(--u));height:calc(42*var(--us))!important;min-height:0;margin:0;padding:0 0 0 calc(12*var(--u));display:flex;align-items:center;gap:calc(11*var(--us));border:0;border-radius:calc(10*var(--u)) 0 0 calc(10*var(--u));background:transparent;color:#e2e8f0;font:700 calc(14.5*var(--us))/1 Montserrat,sans-serif;text-align:left;text-transform:none;white-space:nowrap;cursor:pointer;box-shadow:none}
 .tvsg-fb-gallery #mq-producao .mq-side .d-ic{width:calc(22*var(--us));height:calc(22*var(--us));flex:none;margin:0}
 .tvsg-fb-gallery #mq-producao .mq-side button.is-active{background:#f0f1f3!important;color:#111827}.tvsg-fb-gallery #mq-producao .mq-side button:not(.is-active):hover{background:rgba(255,255,255,.08)}
 .tvsg-fb-gallery #mq-producao .mq-side button.is-active::before,.tvsg-fb-gallery #mq-producao .mq-side button.is-active::after{content:"";position:absolute;right:0;width:calc(10*var(--u));height:calc(10*var(--u))}
@@ -447,3 +447,7 @@ body:has(#mq-producao.on) .mq-dashwrap{overflow:hidden}
 .tvsg-fb-gallery #mq-menu.sub button:is(:hover,:focus-visible,[aria-current=true]){color:#e5a93c!important}
 #mq-menu.sub::before{content:"";position:absolute;top:0;left:15px;right:15px;height:3px;border-radius:3px;background:#e5a93c}
 @media(prefers-reduced-motion:no-preference){#mq-menu.sub:popover-open{animation:mqCortina .35s ease-out .35s backwards}#mq-menu.sub:popover-open::before{animation:mqLinha .35s ease-out}}
+/* Ecrãs maiores que o de referência (1366x768): o texto do conteúdo cresce com o resto do painel */
+@media(min-width:901px){.tvsg-fb-gallery #mq-producao .mq-main>*{zoom:var(--z,1)}}
+/* Ecrã grande: o e-mail da conta lê-se e fica um pouco mais perto do nome */
+@media(min-width:1440px) and (min-height:850px){.tvsg-fb-gallery #mq-producao .d-me small{font-size:min(calc(9.4*var(--u)),13px);top:calc(27*var(--u))}}
