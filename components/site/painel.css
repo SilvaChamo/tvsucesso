@@ -436,3 +436,5 @@ body:has(#mq-producao.on) .mq-dashwrap{overflow:hidden}
 /* Cortina: primeiro só o 1.º item e a linha; acabada a linha (.35s), desce o resto, sem esbater */
 @media(prefers-reduced-motion:no-preference){.tvsg-fb-gallery #mq-producao .mq-side>.d-fly:popover-open{animation:mqCortina .35s ease-out .35s backwards}}
 @keyframes mqCortina{from{clip-path:inset(0 -40px calc(100% - 46px) -40px round 8px)}to{clip-path:inset(0 -40px -40px -40px round 8px)}}
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar .tvsg-fb-search-box[hidden]{display:none!important}
+@media(min-width:901px){.tvsg-fb-gallery #mq-producao.pub:not(.semsel) .tvsg-fb-filter-bar:has(.tvsg-fb-search-box[hidden]) select{margin:0 auto 0 0!important}}

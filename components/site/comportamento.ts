@@ -695,6 +695,8 @@ export default function arrancar() {
         desc: "Programas do canal",
         head: ["Programa", "Género", "Horário"],
         nocheck: true,
+        all: "Todas as categorias",
+        states: ["Debates", "Notícias", "Reportagens", "Novelas", "Filmes", "Entretenimento", "Outros"],
         cells: (r?: any) => [r.nome, r.genero, r.horario],
         rows: () => programas,
         acts: (r?: any) => [
@@ -706,6 +708,15 @@ export default function arrancar() {
       },
     };
     let row: any;
+    // Categoria de um programa: vem do género; Casos do Dia e Cidadão Repórter são reportagens
+    const categoria = (r: any) =>
+      /^(casos-do-dia|cidadao-reporter)$/.test(r.id)
+        ? "Reportagens"
+        : /^(batidas|remember-the-time)$/.test(r.id)
+        ? "Entretenimento"
+        : ({ debate: "Debates", "notícias": "Notícias", reportagem: "Reportagens", reportagens: "Reportagens", novela: "Novelas", filme: "Filmes", entretenimento: "Entretenimento" } as any)[
+            String(r.genero).trim().toLocaleLowerCase("pt")
+          ] || "Outros";
     const rows = () => ((SECS as any)[sec].rows ? (SECS as any)[sec].rows() : db[sec]);
     const stateKey = () => (SECS as any)[sec].key || "estado";
     // leitor em popup; ao fechar, o iframe sai e o som pára
@@ -874,6 +885,7 @@ export default function arrancar() {
     }
     /* Programas: a lista vem do servidor; abrir, editar e eliminar em popups do modelo escuro */
     let programas: any[] = [];
+    s!.dataset.aLer = "programas";
     fetch("/api/programas", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : null))
       .then((j) => {
@@ -883,7 +895,8 @@ export default function arrancar() {
           if (sec == "programas") draw();
         }
       })
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => delete s!.dataset.aLer);
     const janela = (titulo?: any, corpo?: any) => {
       const d = el("dialog", null, "d-novo d-prog"),
         h = el("div"),
@@ -1059,13 +1072,14 @@ export default function arrancar() {
     }
     function grelha(g: HTMLElement, procura: string) {
       g.classList.add("grelha");
-      if (procura != procurado) {
-        procurado = procura;
+      const filtro = sel!.selectedIndex > 0 ? sel!.value : "";
+      if (procura + filtro != procurado) {
+        procurado = procura + filtro;
         pagina = 1;
       }
       const agora = new Date(new Date().toLocaleString("en-US", { timeZone: "Africa/Maputo" }));
       const achados = programas
-          .filter((r) => `${r.nome} ${r.genero} ${r.horario}`.toLocaleLowerCase("pt").includes(procura))
+          .filter((r) => `${r.nome} ${r.genero} ${r.horario}`.toLocaleLowerCase("pt").includes(procura) && (!filtro || categoria(r) == filtro))
           .map((r) => ({ r, e: proximaEmissao(r.horario, agora) }))
           .sort((a, b) => (a.e?.ordem ?? Infinity) - (b.e?.ordem ?? Infinity)),
         paginas = Math.max(1, Math.ceil(achados.length / 12));
@@ -1211,7 +1225,7 @@ export default function arrancar() {
             .map((v?: any) => (v && v.a != null ? v.a + " " + v.b : v))
             .join(" ")
             .toLocaleLowerCase("pt");
-        if (!text.includes(t) || (sel!.selectedIndex > 0 && r[stateKey()] != sel!.value)) return;
+        if (!text.includes(t) || (sel!.selectedIndex > 0 && (sec == "programas" ? categoria(r) : r[stateKey()]) != sel!.value)) return;
         const tr = el("tr"),
           first = el("td"),
           i = el("input");
@@ -1885,6 +1899,10 @@ export default function arrancar() {
       }
       (q as any)!.value = "";
       sel!.style.display = c.states ? "" : "none";
+      // Na programação o selector de categorias fica no lugar da pesquisa
+      const pesquisa = s!.querySelector<HTMLElement>(".tvsg-fb-search-box");
+      if (pesquisa) pesquisa.hidden = sec == "programas";
+      if (sec == "programas") (q as any).value = "";
       s!.classList.toggle("pub", ["videos", "reportagens", "programas"].includes(sec));
       moldura(sec);
       s!.classList.toggle("semsel", !c.states);
@@ -2763,15 +2781,16 @@ export default function arrancar() {
         const f = document.querySelector("#mq-producao iframe.d-real:not([hidden])"),
           doc = (f as any)?.contentDocument,
           dentro = doc?.querySelector(".gira") as HTMLElement | null,
+          aLer = location.hash.startsWith("#producao/programas") && !!document.querySelector("#mq-producao[data-a-ler]"),
           espera =
             location.hash.startsWith("#producao") &&
-            (!document.documentElement.classList.contains("sessao") ||
+            (aLer || !document.documentElement.classList.contains("sessao") ||
               !!(f && (f as any).offsetParent && (!doc?.querySelector(".painel,main") || !!dentro)));
         /* o da página de dentro recomeçava a rodar noutro sítio: via-se o spinner a duplicar */
         // «important»: a animação que o mostra passava por cima de um estilo normal
         if (dentro) dentro.style.setProperty("visibility", "hidden", "important");
         if (espera !== g.isConnected) espera ? document.body.append(g) : g.remove();
-        const a = espera && f && (f as any).offsetParent && f.closest(".d-content");
+        const a = espera && (f && (f as any).offsetParent ? f.closest(".d-content") : aLer && document.querySelector("#mq-producao .d-content"));
         if (a) {
           const r = a.getBoundingClientRect();
           g.style.left = r.left + r.width / 2 + "px";
