@@ -7,6 +7,7 @@ import MediaGalleryView, { type MediaSource } from '@/components/gestao/arquivo/
 import { useAuth } from '@/lib/arquivo-conta';
 import { type FolderInfo } from '@/components/gestao/arquivo/ArquivoFolders';
 import MobileSelect from '@/components/gestao/arquivo/MobileSelect';
+import Spinner from '@/components/Spinner';
 
 const TABS: { id: MediaSource; label: string; short: string }[] = [
   { id: 'galeria', label: 'Galeria', short: 'Galeria' },
@@ -24,6 +25,7 @@ function GaleriaInner({ initialSource = 'galeria', initialPasta = '', embedded, 
   const pickId = params.get('escolher');
   const [source, setSource] = useState<MediaSource>(initialSource);
   const [folders, setFolders] = useState<FolderInfo[]>([]);
+  const [pastasLidas, setPastasLidas] = useState(false);
   const [pasta, setPasta] = useState(initialPasta);
   const [zips, setZips] = useState<{ path: string; label: string }[]>([]);
   const [reloadKey, setReloadKey] = useState(0);
@@ -39,7 +41,8 @@ function GaleriaInner({ initialSource = 'galeria', initialPasta = '', embedded, 
     fetch('/api/admin/arquivo', { credentials: 'include', cache: 'no-store' })
       .then((r) => r.json())
       .then((b) => setFolders(b.folders ?? []))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setPastasLidas(true));
   }, [source, folders.length]);
 
   // Zips de fotos partilhadas: aparecem no selector de tipo da galeria; escolher um descompacta-o e mostra as fotos.
@@ -114,6 +117,7 @@ function GaleriaInner({ initialSource = 'galeria', initialPasta = '', embedded, 
 
   return (
     <>
+      {source === 'arquivo' && !pastasLidas && <Spinner />}
       {pick && (
         <div className="flex items-center justify-between gap-3 bg-[var(--cor-principal)] px-6 py-2 text-white">
           <span className="text-sm font-semibold">Escolher foto</span>

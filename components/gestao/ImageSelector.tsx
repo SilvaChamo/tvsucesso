@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { Check, FileText, ImageIcon, Upload, X } from "lucide-react";
 import { cmsError, listMediaBiblioteca, listMediaDocumentos, listMediaPasta, uploadMedia, type MediaFile } from "@/lib/cms";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
+import Spinner from '@/components/Spinner';
 
 function eImagemNome(nome: string, mime?: string | null) {
   if (mime?.startsWith("image/")) return true;
@@ -282,6 +283,7 @@ export default function ImageSelector({
             )}
             {tab === "arquivo" && !aberta ? null : loadingGaleria ? (
               <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2">
+                <Spinner />
                 {Array.from({ length: 12 }).map((_, i) => (
                   <div key={i} className="aspect-square bg-gray-200 animate-pulse" />
                 ))}

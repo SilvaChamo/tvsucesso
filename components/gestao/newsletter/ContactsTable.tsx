@@ -4,6 +4,7 @@ import { Fragment, useEffect, useState } from 'react';
 import { MailCheck, MessageSquare, Send, Trash2 } from 'lucide-react';
 import Paginacao from '@/components/gestao/Paginacao';
 import type { Contacto } from '@/lib/contactos';
+import Spinner from '@/components/Spinner';
 
 type Subscriber = { id: string; email: string; created_at: string };
 const PAGE_SIZE = 50;
@@ -78,6 +79,7 @@ export default function ContactsTable({ subscribers, search, onChange, setError 
 
   return (
     <>
+      {busy === 'load' && <Spinner />}
       {selected.length > 0 && (
         <div className="mb-3 flex items-center gap-2 overflow-x-auto whitespace-nowrap text-[13px]">
           <span className="text-[#50575e]">Seleccionados: {selected.length}</span>

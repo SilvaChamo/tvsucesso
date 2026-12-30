@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { BarChart3, Users, Globe, Search, Download, RefreshCw, FileText } from 'lucide-react';
 import { countryFlag, countryName } from '@/lib/country';
 import Paginacao from '@/components/gestao/Paginacao';
+import Spinner from '@/components/Spinner';
 
 type Period = { views: number; visitors: number };
 type Stats = {
@@ -76,6 +77,7 @@ export default function TrafegoPage() {
 
   return (
     <div className="w-full text-[#2c3338]">
+      {loading && !data && <Spinner />}
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <p className="text-sm text-gray-500">{now}</p>
         <div className="flex items-center gap-3">

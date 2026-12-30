@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { dataEmTexto, diasAte, type Exclusiva, type Pedido } from '@/lib/assinaturas-types';
 import { botao, caixa, contorno, titulo } from './estilo';
+import Spinner from '@/components/Spinner';
 
 type Estado = {
   user: { name: string; email: string; redaccao: boolean };
@@ -36,7 +37,7 @@ export default function AreaAssinante() {
     window.location.assign('/');
   }
 
-  if (!e) return <div className={caixa}><p className="text-sm text-navy-900/55">{erro || 'A carregar a sua área…'}</p></div>;
+  if (!e) return erro ? <div className={caixa}><p className="text-sm text-navy-900/55">{erro}</p></div> : <Spinner />;
 
   const sub = e.subscription;
   const activa = !!sub?.active;

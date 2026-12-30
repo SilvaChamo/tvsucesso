@@ -6,6 +6,7 @@ import AdminSelect from '@/components/gestao/noticias/AdminSelect';
 import { uploadToLibrary } from '@/components/gestao/noticias/ImageChooser';
 import { popup } from '@/lib/popup';
 import { AD_LETTER, AD_POSITIONS, AD_SLOTS, adMeasure, formatPrice, slotLabel } from '@/lib/newsletter-brand';
+import Spinner from '@/components/Spinner';
 
 type Ad = { id: string; slot: string; advertiser: string; image: string; link: string; active: boolean; createdAt: string };
 type Stat = { sent: number; clicks: number; people: number };
@@ -24,6 +25,7 @@ export default function NewsletterAds({ setNotice, setError }: { setNotice: (v: 
   const [image, setImage] = useState('');
   const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [aLer, setALer] = useState(true);
   const file = useRef<HTMLInputElement>(null);
 
   const load = useCallback(async () => {
@@ -35,6 +37,8 @@ export default function NewsletterAds({ setNotice, setError }: { setNotice: (v: 
       setPrices(Object.fromEntries(AD_SLOTS.map((s) => [s.key, d.prices[s.key] ? String(d.prices[s.key]) : ''])));
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Erro ao carregar a publicidade');
+    } finally {
+      setALer(false);
     }
   }, [setError]);
   useEffect(() => { load(); }, [load]);
@@ -83,6 +87,7 @@ export default function NewsletterAds({ setNotice, setError }: { setNotice: (v: 
 
   return (
     <div className="space-y-6">
+      {aLer && <Spinner />}
       <section>
         <h3 className="mb-1 text-[#1d2327]">Custo de cada espaço</h3>
         <p className="mb-3 text-[13px] text-[#50575e]">Em meticais (MT). Quem abre «Ver espaços de publicidade» vê estes valores; sem valor, aparece «Sob consulta».</p>

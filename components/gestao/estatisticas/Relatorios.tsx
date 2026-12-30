@@ -5,6 +5,7 @@ import { FileText, Download, Smartphone, Monitor, Tablet, Link2 } from 'lucide-r
 
 import { celula } from '@/lib/csv';
 import NewsletterReport from '@/components/gestao/newsletter/NewsletterReport';
+import Spinner from '@/components/Spinner';
 
 type Stats = {
   summary: { last7: { views: number; visitors: number }; last30: { views: number; visitors: number }; bounceRate: number; avgSessionSeconds: number; total: { views: number; visitors: number } };
@@ -46,6 +47,7 @@ export default function TrafegoRelatoriosPage() {
 
   return (
     <div className="text-[#2c3338]">
+      {!data && !error && <Spinner />}
       <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
         <span />
         <button onClick={download} disabled={!data} className="flex h-9 items-center gap-2 whitespace-nowrap px-4 bg-[#1C2E5C] text-white rounded-md hover:brightness-125 disabled:opacity-50">

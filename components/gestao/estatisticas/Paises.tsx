@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { Globe, Users, Search } from 'lucide-react';
 import { countryFlag, countryName } from '@/lib/country';
+import Spinner from '@/components/Spinner';
 
 type Row = { country: string; visitors: number };
 
@@ -26,6 +27,7 @@ export default function TrafegoPaisesPage() {
 
   return (
     <div className="text-[#2c3338]">
+      {!rows && !error && <Spinner />}
       {error && <div className="mb-6 rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{error}</div>}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">

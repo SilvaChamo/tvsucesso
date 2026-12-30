@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { precoEmTexto, type Pedido, type Plano } from '@/lib/assinaturas-types';
 import { botao, caixa, campo, contorno, titulo } from './estilo';
+import Spinner from '@/components/Spinner';
 
 type Estado = { user: { name: string; redaccao: boolean }; pedido: Pedido | null; plans: Plano[]; payment: string };
 
@@ -46,7 +47,7 @@ export default function Checkout({ planoId }: { planoId: string }) {
     }
   }
 
-  if (!e) return <div className={caixa}><p className="text-sm text-navy-900/55">{erro || 'A preparar o pagamento…'}</p></div>;
+  if (!e) return erro ? <div className={caixa}><p className="text-sm text-navy-900/55">{erro}</p></div> : <Spinner />;
 
   const plano = e.plans.find((p) => p.id === planoId)!;
   const pendente = e.pedido?.status === 'pendente' ? e.pedido : null;

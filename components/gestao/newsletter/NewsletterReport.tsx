@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { BarChart3, FileText, Mail, Users } from 'lucide-react';
+import Spinner from '@/components/Spinner';
 
 type Send = {
   at: string;
@@ -66,6 +67,7 @@ export default function NewsletterReport() {
 
   return (
     <section className="mb-8">
+      {sends === null && !error && <Spinner />}
       <h2 className="mb-1 text-lg font-normal text-[#2c3338]">Newsletters enviadas</h2>
       <p className="mb-4 text-[13px] text-[#50575e]">Quantas pessoas cada newsletter alcançou e quantas abriram as notícias que levava. A leitura conta uma vez por pessoa</p>
       {error && <p className="mb-4 border-l-4 border-[#d63638] bg-red-50 px-3 py-2 text-sm text-red-800">{error}</p>}
@@ -122,7 +124,6 @@ export default function NewsletterReport() {
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
-              {sends === null && !error && <tr><td colSpan={6} className="px-4 py-3 text-gray-500">A carregar…</td></tr>}
               {sends?.length === 0 && <tr><td colSpan={6} className="px-4 py-3 text-gray-500">Ainda não foi enviada nenhuma newsletter</td></tr>}
               {list.map((s) => (
                 <tr key={s.at} className="align-top">
