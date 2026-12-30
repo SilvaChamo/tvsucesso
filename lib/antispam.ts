@@ -1,12 +1,12 @@
 import { createHash } from 'crypto';
 import type { NextRequest } from 'next/server';
 import { tooManyAttempts } from '@/lib/rate-limit';
+import { HONEYPOT_FIELD, TIME_FIELD } from '@/lib/antispam-campos';
 
 /** Nomes dos campos que o componente AntiSpamFields junta a cada formulário. */
 // Nome sem sentido de propósito: com um nome como "empresa" o preenchimento automático do navegador enche o campo
 // escondido com a empresa do utilizador e o pedido de uma pessoa verdadeira era descartado como se fosse um robô.
-export const HONEYPOT_FIELD = 'ec_hp_k7q2';
-export const TIME_FIELD = '_ts';
+export { HONEYPOT_FIELD, TIME_FIELD };
 export const TURNSTILE_FIELD = 'cf-turnstile-response';
 
 const MIN_FILL_MS = 2000; // um humano demora mais do que isto a preencher um formulário
