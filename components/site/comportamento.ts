@@ -1,5 +1,9 @@
 // Comportamento da página principal e do painel da produção (antes dentro do HTML). Corre uma vez, depois de a marcação existir
+import { GIRA_HTML } from "@/components/Spinner";
 import { emissaoAgora, proximaEmissao } from "@/lib/grelha";
+
+/* Secções que se abrem pelo submenu de Notícias */
+const DENTRO = ["opiniao", "comentarios"];
 declare const FB: any;
 declare global {
   interface Window {
@@ -654,18 +658,38 @@ export default function arrancar() {
         cells: (r?: any) => [r.prog, r.titulo],
         rows: videos,
         key: "prog",
-        states: ["Magia do Amor", "Terapia de Amor", "Porta da Esperança", "Batidas"],
+        states: ["Magia do Amor", "Terapia de Amor", "Porta da Esperança", "Batidas", "Reportagens"],
         all: "Todos os programas",
         acts: (r?: any) => [["Ver no Facebook", "abrir"]],
+      },
+      reportagens: {
+        title: "Reportagens",
+        desc: "Reportagens em vídeo",
+        head: ["Programa", "Título"],
+        cells: (r?: any) => [r.prog, r.titulo],
+        rows: () => videos().filter((r?: any) => r.prog == "Reportagens"),
+        acts: (r?: any) => [["Ver no Facebook", "abrir"]],
+      },
+      denuncias: {
+        title: "Denúncias",
+        desc: "Pauta do dia para cobertura de reportagem",
+        head: ["Denunciante", "Assunto", "Estado"],
+        cells: (r?: any) => [two(r.nome, r.tel), r.assunto, r.estado],
+        rows: () => db.denuncias || [],
+        acts: () => [["Ver ficha", "ler"]],
       },
       redes: { title: "Redes sociais", desc: "Ligações e partilha das notícias", head: [], cells: () => [], rows: () => [] },
       perfil: { title: "Dados da conta", desc: "O seu email e nome", head: [], cells: () => [], rows: () => [] },
       senha: { title: "Mudar senha", desc: "Senha de entrada no painel", head: [], cells: () => [], rows: () => [] },
       utilizadores: { title: "Utilizadores", desc: "Contas com acesso à TV Sucesso", head: [], cells: () => [], rows: () => [] },
-      galeria: { title: "Galeria", desc: "Fotos das notícias e do site", head: [], cells: () => [], rows: () => [] },
+      galeria: { title: "Multimédia", desc: "Fotos das notícias e do site", head: [], cells: () => [], rows: () => [] },
       arquivo: { title: "Arquivo", desc: "Arquivo de fotos e ficheiros do site", head: [], cells: () => [], rows: () => [] },
       noticias: { title: "Notícias", desc: "Notícias do site da TV Sucesso", head: [], cells: () => [], rows: () => [] },
       opiniao: { title: "Opinião", desc: "Artigos de opinião do site da TV Sucesso", head: [], cells: () => [], rows: () => [] },
+      comentarios: { title: "Comentários", desc: "Comentários das notícias: só os aprovados aparecem no site", head: [], cells: () => [], rows: () => [] },
+      estatisticas: { title: "Estatísticas", desc: "Visitantes do site da TV Sucesso", head: [], cells: () => [], rows: () => [] },
+      newsletter: { title: "Newsletter", desc: "Subscritores, fila de notícias e envios", head: [], cells: () => [], rows: () => [] },
+      subscricoes: { title: "Subscritores", desc: "Pedidos, planos e notícias exclusivas", head: [], cells: () => [], rows: () => [] },
       programas: {
         title: "Programas e horários",
         desc: "Programas do canal",
@@ -1621,6 +1645,13 @@ export default function arrancar() {
         addEventListener("resize", indicar);
       }
       if (!(b as any).offsetWidth) return;
+      // o item escolhido fica sempre à vista
+      const alvo = b as HTMLElement;
+      if ((n as any).dataset.visto != alvo.dataset.sec && alvo.offsetHeight) {
+        (n as any).dataset.visto = alvo.dataset.sec;
+        if (alvo.offsetTop < n!.scrollTop) n!.scrollTop = alvo.offsetTop - 14;
+        else if (alvo.offsetTop + alvo.offsetHeight + 14 > n!.scrollTop + n!.clientHeight) n!.scrollTop = alvo.offsetTop + alvo.offsetHeight + 14 - n!.clientHeight;
+      }
       // posição sem contar com o efeito de entrada
       const x = (e: any): number => (e ? e.offsetLeft + x(e.offsetParent) : 0);
       // no computador o destaque acaba na borda do painel branco: se passar dela, a curva fica com um degrau
@@ -1629,7 +1660,7 @@ export default function arrancar() {
       Object.assign((i as any)!.style, {
         left: (b as any).offsetLeft + "px",
         // a posição exacta (offsetTop arredonda e deixava um degrau de 1px na linha do painel)
-        top: getComputedStyle(b).top == "auto" ? (b as any).offsetTop + "px" : getComputedStyle(b).top,
+        top: getComputedStyle(b).top == "auto" ? (b as any).offsetTop + "px" : parseFloat(getComputedStyle(b).top) + parseFloat(getComputedStyle(b).marginTop) + "px",
         width: largura + "px",
         height: (b as any).offsetHeight + "px",
       });
@@ -1652,8 +1683,68 @@ export default function arrancar() {
         );
       }
       fio.dataset.sec = sec;
+      rolagem();
       Object.assign(fio.style, { left: (b as HTMLElement).offsetLeft + "px", top: topo + "px", height: alto + "px" });
       if (!i!.classList.contains("ok")) requestAnimationFrame(() => i!.classList.add("ok"));
+    }
+    // o item escolhido prende-se na linha do primeiro: a lista desliza por baixo dele
+    function fixar(n: HTMLElement) {
+      const botoes = [...n.querySelectorAll<HTMLElement>(":scope>button")],
+        b = n.querySelector<HTMLElement>(":scope>button.is-active");
+      if (!b || !botoes.length) return null;
+      const primeiro = Math.min(...botoes.filter((x) => x.offsetHeight).map((x) => x.offsetTop)),
+        desce = Math.max(0, n.scrollTop + primeiro - b.offsetTop),
+        topo = b.offsetTop + desce - n.scrollTop,
+        fundo = topo + b.offsetHeight;
+      botoes.forEach((x) => {
+        const tapado = desce && x != b ? Math.min(x.offsetHeight, fundo - (x.offsetTop - n.scrollTop)) : 0;
+        x.style.translate = x == b && desce ? `0 ${desce}px` : "";
+        x.style.clipPath = tapado > 0 ? `inset(${tapado}px 0 0 0)` : "";
+      });
+      n.querySelectorAll<HTMLElement>(":scope>:is(.d-ind,.d-fio)").forEach((x) => (x.style.translate = desce ? `0 ${desce}px` : ""));
+      // preso no topo, o painel branco fica a direito nesse canto, como com o Dashboard escolhido
+      s!.classList.toggle("preso", desce > 0);
+      return [topo, fundo];
+    }
+    // barra de rolagem fina, por cima da margem do menu (a nativa cortava o destaque do item)
+    function rolagem() {
+      const n = s!.querySelector(".mq-side") as HTMLElement;
+      let t = s!.querySelector(".d-rola") as HTMLElement | null;
+      if (!t) {
+        t = el("i", null, "d-rola") as HTMLElement;
+        n.after(t);
+        n.addEventListener("scroll", () => {
+          fecharFly();
+          rolagem();
+        });
+        new ResizeObserver(rolagem).observe(n);
+        // a roda passa por aqui para o item preso ser acertado no mesmo quadro (senão tremia e saía do sítio)
+        n.addEventListener(
+          "wheel",
+          (e) => {
+            // os submenus rolam por si, e sem nada para rolar não há o que acertar
+            if ((e.target as Element).closest(".d-fly") || n.scrollHeight - n.clientHeight < 2) return;
+            e.preventDefault();
+            n.scrollTop += e.deltaMode ? e.deltaY * 20 : e.deltaY;
+            fecharFly();
+            rolagem();
+          },
+          { passive: false },
+        );
+      }
+      const preso = fixar(n);
+      t.hidden = n.scrollHeight - n.clientHeight < 2;
+      if (t.hidden) return;
+      const k = n.clientHeight / n.scrollHeight;
+      t.style.height = n.clientHeight * k + "px";
+      t.style.top = n.offsetTop + n.scrollTop * k + "px";
+      // por fora da barra lateral, à esquerda (no telemóvel não há margem para isso)
+      const um = n.querySelector<HTMLElement>(":scope>button.is-active");
+      t.style.left = (innerWidth > 900 && um ? n.offsetLeft + um.offsetLeft - 24 : n.offsetLeft + n.offsetWidth - 7) + "px";
+      // a barra não atravessa o destaque do item escolhido (nem as curvas dele)
+      const de = preso ? preso[0] - 16 - n.scrollTop * k : 0,
+        ate = preso ? preso[1] + 16 - n.scrollTop * k : 0;
+      t.style.clipPath = preso ? `polygon(0 0,100% 0,100% ${de}px,0 ${de}px,0 ${ate}px,100% ${ate}px,100% 100%,0 100%)` : "";
     }
     // emissão: os mesmos horários de onAir
     function emissao() {
@@ -1723,6 +1814,23 @@ export default function arrancar() {
       abas.querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.vai == aba)));
       magia.querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vai == sec)));
       s!.querySelector(".d-concerto")!.classList.toggle("is-active", !!aba);
+      const canto = s!.querySelector(".d-ar");
+      let volta = canto?.querySelector(".d-voltar.d-vp") as HTMLElement | null | undefined;
+      if (canto && !volta) {
+        volta = el("button", null, "d-voltar d-vp") as HTMLElement;
+        volta.onclick = (e) => {
+          e.stopPropagation();
+          const pai = sec == "reportagens" ? "videos" : DENTRO.includes(sec) ? "noticias" : "programas";
+          open(pai);
+          history.replaceState(null, "", "#producao/" + pai);
+        };
+        canto.append(volta);
+      }
+      if (volta) {
+        volta.textContent = sec == "reportagens" ? "Voltar a Vídeos" : DENTRO.includes(sec) ? "Voltar a Notícias" : "Voltar a Programação";
+        volta.hidden = !aba && sec != "reportagens" && !DENTRO.includes(sec);
+        volta.dataset.sec = sec;
+      }
       if (aba) s!.querySelectorAll(".d-title span").forEach((t) => (t.textContent = "Moçambique em Concerto"));
     }
     function open(id?: any) {
@@ -1736,6 +1844,7 @@ export default function arrancar() {
       queueMicrotask(() => {
         indicar();
         emissao();
+        concerto();
       });
       {
         s!.classList.add("home");
@@ -1754,6 +1863,8 @@ export default function arrancar() {
       s!.querySelectorAll("[data-sec]").forEach((b) => {
         const on =
           (b as any).dataset.sec == (b.closest(".mq-side") && sec == "candidaturas" ? "interesses" : sec) ||
+          (b.matches(".mq-side>[data-sec=videos]") && sec == "reportagens") ||
+          (b.matches(".mq-side>[data-sec=noticias]") && DENTRO.includes(sec)) ||
           (b.matches(".mq-side>[data-sec=programas]") &&
             ["interesses", "candidaturas", "pedidos", "cartas", "participantes"].includes(sec));
         b.classList.toggle("is-active", on);
@@ -1761,20 +1872,20 @@ export default function arrancar() {
       });
       {
         const n = s!.querySelector(".mq-side"),
-          b = n!.querySelector("[data-sec=" + (sec == "candidaturas" ? "interesses" : sec) + "]");
+          b = n!.querySelector("[data-sec=" + (sec == "candidaturas" ? "interesses" : DENTRO.includes(sec) ? "noticias" : sec) + "]");
         if (b) n!.scrollLeft += b.getBoundingClientRect().left - n!.getBoundingClientRect().left - 6;
       }
       {
         const home = sec == "dashboard",
           g = s!.querySelector(".mq-cards");
-        s!.querySelector(".mq-table")!.classList.toggle("vids", sec == "videos");
+        s!.querySelector(".mq-table")!.classList.toggle("vids", sec == "videos" || sec == "reportagens");
         (s!.querySelector(".tvsg-fb-filter-bar") as any)!.style.display = home ? "none" : "";
         (s!.querySelector(".mq-table") as any)!.style.display = home ? "none" : "";
         g!.replaceChildren(...(home ? stats() : []));
       }
       (q as any)!.value = "";
       sel!.style.display = c.states ? "" : "none";
-      s!.classList.toggle("pub", sec == "videos" || sec == "programas");
+      s!.classList.toggle("pub", ["videos", "reportagens", "programas"].includes(sec));
       moldura(sec);
       s!.classList.toggle("semsel", !c.states);
       sel!.replaceChildren(...[c.all || "Todos os estados", ...(c.states || [])].map((t) => el("option", t)));
@@ -1856,6 +1967,11 @@ export default function arrancar() {
         galeria: "/gestao/galeria",
         noticias: "/gestao/noticias",
         opiniao: "/gestao/opiniao",
+        denuncias: "/gestao/denuncias",
+        comentarios: "/gestao/comentarios",
+        estatisticas: "/gestao/estatisticas",
+        newsletter: "/gestao/newsletter",
+        subscricoes: "/gestao/subscricoes",
         redes: "/gestao/redes",
         arquivo: "/gestao/arquivo",
         perfil: "/gestao/perfil",
@@ -1884,10 +2000,10 @@ export default function arrancar() {
         voltou = f && (f as any).hidden && (f as any).dataset.vista;
       s!.querySelectorAll(".d-real").forEach((x) => ((x as any).hidden = x !== f));
       s!.querySelectorAll(".d-voltar").forEach((b) => ((b as any).hidden = (b as any).dataset.sec !== sec));
-      s!.classList.toggle("sub", sec === "noticias");
-      s!.classList.toggle("usub", sec === "utilizadores");
       s!.classList.toggle("conta", ["perfil", "senha"].includes(sec));
-      s!.classList.toggle("psub", ["programas", "interesses", "candidaturas", "pedidos", "cartas", "participantes"].includes(sec));
+      // moldura nova já nasce com a altura do ecrã (senão encolhia 25px: piscava)
+      if (f && !(f as any).style.height && innerWidth >= 901)
+        (f as any).style.setProperty("height", Math.floor(s!.querySelector(".d-content")!.clientHeight - 76 * Math.min(innerWidth / 1366, innerHeight / 768)) + "px", "important");
       if (f) {
         (f as any).dataset.vista = "1";
         if (voltou) (f as any).contentWindow.dispatchEvent(new Event("mq-mostrar"));
@@ -1914,19 +2030,44 @@ export default function arrancar() {
             '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z"/></g>',
           ],
           [
+            "comentarios",
+            "Comentários",
+            '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></g>',
+          ],
+          [
+            "estatisticas",
+            "Estatísticas",
+            '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-7"/></g>',
+          ],
+          [
+            "newsletter",
+            "Newsletter",
+            '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v14H3zM3 7l9 6 9-6"/></g>',
+          ],
+          [
+            "subscricoes",
+            "Subscritores",
+            '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></g>',
+          ],
+          [
             "redes",
             "Redes sociais",
             '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></g>',
           ],
           [
             "galeria",
-            "Galeria",
+            "Multimédia",
             '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM4 16l5-5 5 5 2-2 4 4"/><circle cx="15" cy="9" r="1.5"/></g>',
           ],
           [
             "arquivo",
             "Arquivo",
             '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/></g>',
+          ],
+          [
+            "denuncias",
+            "Denúncias",
+            '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4l9 16H3zM12 10v4M12 17v.01"/></g>',
           ],
         ].forEach(([k, t, svg]) => {
           const x = b!.cloneNode(true);
@@ -1949,7 +2090,7 @@ export default function arrancar() {
         add = el("button", "Adicionar vídeo", "d-add"),
         d = el("dialog", null, "d-novo"),
         f = el("form"),
-        PROG = ["Magia do Amor", "Terapia de Amor", "Porta da Esperança", "Batidas"];
+        PROG = ["Magia do Amor", "Terapia de Amor", "Porta da Esperança", "Batidas", "Reportagens"];
       add.type = "button";
       bar!.append(add);
       const campo = (t?: any, c?: any) => {
@@ -2035,50 +2176,135 @@ export default function arrancar() {
       };
       redes.onchange = () => redes.querySelector("input").setCustomValidity("");
     }
-    /* Submenus de Notícias e de Utilizadores: o mesmo desenho; a página de dentro recebe o item em «data-sub» */
+    /* Submenus: caixa à direita do menu, ao passar o rato ou ao carregar no menu pai; cada item abre a sua subpágina */
+    let fechoFly: any;
+    const fecharFly = () => s!.querySelectorAll(".d-fly").forEach((x) => (x as HTMLElement).matches(":popover-open") && (x as HTMLElement).hidePopover());
+    const abrirFly = (pai: HTMLElement) => {
+      const cx = s!.querySelector(`.d-fly[data-pai="${pai.dataset.sec}"]`) as HTMLElement | null;
+      clearTimeout(fechoFly);
+      if (!cx) return fecharFly();
+      if (cx.matches(":popover-open")) return;
+      fecharFly();
+      cx.showPopover();
+      const r = pai.getBoundingClientRect(),
+        painel = s!.querySelector(".d-content")!.getBoundingClientRect();
+      cx.style.left = (innerWidth > 900 ? Math.max(painel.left, r.right) + 4 : r.right + 6) + "px";
+      // No menu activo abre a partir da linha de baixo da ranhura, para não a tapar
+      cx.style.top = Math.max(8, Math.min(pai.classList.contains("is-active") ? r.bottom : r.top, innerHeight - cx.offsetHeight - 8)) + "px";
+    };
+    const sairFly = () => {
+      clearTimeout(fechoFly);
+      fechoFly = setTimeout(fecharFly, 250);
+    };
+    // delegado: há botões do menu que só são criados mais tarde
+    const doMenu = (e: Event) => (e.target as Element).closest(".mq-side>button") as HTMLElement | null;
+    const menuLado = s!.querySelector(".mq-side") as HTMLElement;
+    menuLado.addEventListener("pointerover", (e) => {
+      const pai = doMenu(e);
+      if (pai && e.pointerType === "mouse") abrirFly(pai);
+    });
+    menuLado.addEventListener("pointerout", (e) => {
+      const pai = doMenu(e);
+      if (pai && !pai.contains(e.relatedTarget as Node | null)) sairFly();
+    });
+    const fly = (cx: HTMLElement, sec: string) => {
+      cx.classList.add("d-fly");
+      cx.dataset.pai = sec;
+      cx.popover = "auto";
+      cx.addEventListener("pointerenter", () => clearTimeout(fechoFly));
+      cx.addEventListener("pointerleave", sairFly);
+      cx.addEventListener("click", fecharFly);
+    };
+    /* Cada item do submenu tem o seu ícone */
+    const ICONE: Record<string, string> = {
+      todas: "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01",
+      nova: "M12 5v14M5 12h14",
+      pendentes: "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 7v5l3 2",
+      opiniao: "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z",
+      comentarios: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z",
+      categorias: "M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z",
+      etiquetas: "M3 12V4h8l10 10-8 8zM7.5 8h.01",
+      email: "M3 5h18v14H3zM3 7l9 6 9-6",
+      reparar: "M14 6a4 4 0 0 0 5 5l-9 9a2.8 2.8 0 0 1-4-4l9-9zM14 6l3-3 4 4-2 4",
+      sincronizar: "M20 11a8 8 0 0 0-14-5L4 8M4 4v4h4M4 13a8 8 0 0 0 14 5l2-2M20 20v-4h-4",
+      todos: "M9 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM2 21a7 7 0 0 1 14 0M16 5a4 4 0 0 1 0 7M18 15a7 7 0 0 1 4 6",
+      novo: "M10 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM3 21a7 7 0 0 1 12-5M19 14v6M16 17h6",
+      perfil: "M12 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM4 21a8 8 0 0 1 16 0",
+      videos: "M3 5h18v14H3zM10 9l5 3-5 3z",
+      reportagens: "M3 7h12v10H3zM15 11l6-3v8l-6-3",
+      pedidos: "M9 4h6v3H9zM9 5H5v16h14V5h-4M8 12h8M8 16h5",
+      planos: "M3 6h18v12H3zM3 10h18M7 15h4",
+      exclusivas: "M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3",
+      biblioteca: "M4 4h16v16H4zM4 16l5-5 5 5 2-2 4 4",
+      limpeza: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5",
+      fotos: "M3 8h4l2-3h6l2 3h4v11H3zM12 10a3 3 0 1 0 0 6a3 3 0 0 0 0-6z",
+      partilhado: "M18 3a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM6 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM18 15a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM8.6 10.5l6.8-3M8.6 13.5l6.8 3",
+    };
+    /* «destino» é a secção; com «url» o item tem página própria, sem ela a página de dentro recebe-o em «data-sub» */
     const submenu = (classe: string, destino: string, itens: string[][]) => {
       const nav = s!.querySelector(".mq-side"),
-        cx = el("div", null, classe);
-      itens.forEach(([k, t, d], i) => {
-        const b = el("button");
+        cx = el("div", null, classe) as HTMLElement;
+      itens.forEach(([k, t, url], i) => {
+        const b = el("button", t) as HTMLButtonElement;
         b.type = "button";
-        b.title = t;
-        b.setAttribute("aria-label", t);
-        b.innerHTML =
-          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' +
-          d +
-          '"/></svg><span></span>';
-        b.lastChild.textContent = t;
+        b.insertAdjacentHTML("afterbegin", `<svg class="d-ic" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" d="${ICONE[destino == "videos" && k == "todos" ? "videos" : k]}"/></svg>`);
         b.onclick = (e?: any) => {
           e.stopPropagation();
-          open(destino);
-          history.replaceState(null, "", "#producao/" + destino);
-          const f = criar(destino);
-          (f as any)!.dataset.sub = k;
-          (f as any)!.contentWindow?.dispatchEvent(new Event("mq-sub"));
+          fecharFly();
+          const ir = DENTRO.includes(k) ? k : destino in REAIS ? destino : url || destino;
+          open(ir);
+          history.replaceState(null, "", "#producao/" + ir);
+          if (ir === k && DENTRO.includes(k)) return cx.querySelectorAll("button").forEach((x?: any) => x.classList.toggle("on", x === b));
+          if (!(destino in REAIS)) return cx.querySelectorAll("button").forEach((x?: any) => x.classList.toggle("on", x === b));
+          const f = criar(destino) as HTMLIFrameElement;
+          if (url) {
+            if (f.contentWindow?.location.pathname !== url) f.src = url;
+          } else {
+            f.dataset.sub = k;
+            f.contentWindow?.dispatchEvent(new Event("mq-sub"));
+          }
           cx.querySelectorAll("button").forEach((x?: any) => x.classList.toggle("on", x === b));
         };
         if (!i) b.className = "on";
         cx.append(b);
       });
       nav!.append(cx);
+      fly(cx, destino);
     };
     submenu("d-nsub", "noticias", [
-      ["todas", "Todas as notícias", "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"],
-      ["nova", "Adicionar nova", "M12 5v14M5 12h14"],
-      ["categorias", "Categorias", "M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"],
-      ["etiquetas", "Etiquetas", "M3 3h8l10 10-8 8L3 11zM7.5 7.5h.01"],
-      ["email", "Notícias por e-mail", "M3 5h18v14H3zM3 7l9 6 9-6"],
-      ["reparar", "Reparar imagens", "M14 6a4 4 0 0 0-5 5l-6 6 3 3 6-6a4 4 0 0 0 5-5l-3 3-3-3z"],
-      ["sincronizar", "Sincronizar WordPress", "M21 12a9 9 0 0 1-15 6L3 16M3 12a9 9 0 0 1 15-6l3 2M21 3v5h-5M3 21v-5h5"],
+      ["todas", "Todas as notícias"],
+      ["nova", "Adicionar nova"],
+      ["pendentes", "Notícias pendentes"],
+      ["opiniao", "Opinião"],
+      ["comentarios", "Comentários"],
+      ["categorias", "Categorias"],
+      ["etiquetas", "Etiquetas"],
+      ["email", "Notícias por e-mail"],
+      ["reparar", "Reparar imagens"],
+      ["sincronizar", "Sincronizar WordPress"],
     ]);
     submenu("d-usub", "utilizadores", [
-      ["todos", "Todos os utilizadores", "M9 11a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM2 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v1M16 3.5a4 4 0 0 1 0 7M18 14.5a6 6 0 0 1 4 5.5v1"],
-      ["novo", "Adicionar utilizador", "M10 11a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM3 21v-1a6 6 0 0 1 6-6h2a6 6 0 0 1 4 1.5M19 14v6M16 17h6"],
-      ["perfil", "O seu perfil", "M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0"],
+      ["todos", "Todos os utilizadores"],
+      ["novo", "Adicionar utilizador"],
+      ["perfil", "O seu perfil"],
     ]);
-    {
-    }
+    submenu("d-vsub", "videos", [
+      ["todos", "Todos os vídeos"],
+      ["reportagens", "Reportagens", "reportagens"],
+    ]);
+    submenu("d-ssub", "subscricoes", [
+      ["pedidos", "Pedidos e assinantes", "/gestao/subscricoes"],
+      ["planos", "Planos e pagamento", "/gestao/subscricoes/planos"],
+      ["exclusivas", "Notícias exclusivas", "/gestao/subscricoes/exclusivas"],
+    ]);
+    submenu("d-gsub", "galeria", [
+      ["biblioteca", "Biblioteca", "/gestao/galeria"],
+      ["limpeza", "Limpeza de multimédia", "/gestao/galeria/limpeza"],
+    ]);
+    submenu("d-asub", "arquivo", [
+      ["fotos", "Arquivo de fotos", "/gestao/arquivo"],
+      ["partilhado", "Arquivos partilhados", "/gestao/arquivo/partilhado"],
+    ]);
     {
       const nav = s!.querySelector(".mq-side"),
         cx = el("div", null, "d-psub");
@@ -2087,6 +2313,7 @@ export default function arrancar() {
         if (b) cx.append(b);
       });
       nav!.append(cx);
+      fly(cx as HTMLElement, "programas");
       // Lista de programas: cada um tem a sua página, com um separador por subprograma
       const novo = (pai: Element, texto: string, sec: string, papel?: string) => {
         const b = el("button", null) as HTMLButtonElement;
@@ -2107,6 +2334,17 @@ export default function arrancar() {
       prog.className = "d-concerto";
       prog.innerHTML =
         '<svg class="d-ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></g></svg><span>M. em concerto</span>';
+      // Casos do Dia: abre o programa no mesmo popup da grelha
+      const caso = novo(cx!, "Casos do Dia", "programas");
+      caso.innerHTML =
+        '<svg class="d-ic" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></g></svg><span>Casos do Dia</span>';
+      caso.onclick = (e) => {
+        e.stopPropagation();
+        open("programas");
+        history.replaceState(null, "", "#producao/programas");
+        const p = programas.find((x) => x.id == "casos-do-dia");
+        if (p) verProg(p);
+      };
       const abas = el("div", null, "d-abas");
       abas.setAttribute("role", "tablist");
       novo(abas, "Porta da Esperança", "cartas", "tab");
@@ -2125,13 +2363,13 @@ export default function arrancar() {
     s!.addEventListener("click", (e) => {
       const b = (e.target as any)!.closest("[data-sec]");
       if (!b) return;
-      // Carregar outra vez no menu pai recolhe o submenu; a vez seguinte abre-o
-      const pai = b.matches(".mq-side>button") ? (({ noticias: "sub", programas: "psub", utilizadores: "usub" }) as any)[b.dataset.sec] : null,
-        // Só um clique de verdade recolhe: ao recarregar, o menu é «clicado» por código
-        recolher = e.isTrusted && pai && sec == b.dataset.sec && s!.classList.contains(pai);
+      // Carregar no menu pai volta à página principal dele e mostra o submenu
+      const pai = b.matches(".mq-side>button") ? (b as HTMLElement) : null,
+        dentro = pai && e.isTrusted && sec == b.dataset.sec ? (s!.querySelector(`.d-real[data-sec=${sec}]`) as HTMLIFrameElement | null) : null;
       open(b.dataset.sec);
       history.replaceState(null, "", "#producao/" + sec);
-      if (recolher) s!.classList.remove(pai);
+      if (dentro && dentro.contentWindow!.location.pathname !== (REAIS as any)[sec]) dentro.src = (REAIS as any)[sec];
+      if (pai && e.isTrusted) abrirFly(pai);
     });
     q!.addEventListener("input", draw);
     sel!.addEventListener("change", draw);
@@ -2461,6 +2699,20 @@ export default function arrancar() {
       u.querySelector("span")!.textContent = "Utilizadores";
       u.querySelector(".d-ic g")!.innerHTML = '<path d="M9 4a4 4 0 1 0 0 8a4 4 0 0 0 0-8zM2 21a7 7 0 0 1 14 0M16 5a4 4 0 0 1 0 7M18 15a7 7 0 0 1 4 6"/>';
       nav!.querySelector(":scope>button[data-sec=programas]")!.after(u);
+      // Ordem do menu (a posição de cada botão vem do lugar dele aqui)
+      const prog = nav!.querySelector(":scope>button[data-sec=programas]") as HTMLElement;
+      prog.title = "Programação";
+      prog.querySelector("span")!.textContent = "Programação";
+      nav!.prepend(
+        ...["dashboard", "noticias", "galeria", "denuncias", "programas", "videos", "newsletter", "subscricoes", "redes", "arquivo", "estatisticas", "utilizadores"]
+          .map((k) => nav!.querySelector(`:scope>button[data-sec=${k}]`))
+          .filter((b): b is Element => !!b),
+      );
+      // Opinião e Comentários vivem no submenu de Notícias: o botão antigo fica lá dentro, escondido (título e ícone vêm dele)
+      DENTRO.forEach((k) => {
+        const b = nav!.querySelector(`:scope>button[data-sec=${k}]`);
+        if (b) nav!.querySelector(":scope>.d-nsub")?.append(b);
+      });
       /* Recarregar numa secção com botão próprio daqui: marcar o botão dela */ const h = location.hash.split("/")[1];
       (nav!.querySelector(':scope>button:is(.d-cc,[data-sec=utilizadores])[data-sec="' + h + '"]') as any)?.click();
     })();
@@ -2474,7 +2726,7 @@ export default function arrancar() {
       setInterval(() => {
         const f = p.querySelector("iframe.d-real:not([hidden])"),
           d = f && (f as any).offsetParent && (f as any).contentDocument,
-          m = d && d.querySelector("main");
+          m = d && d.querySelector(".painel,main");
         if (!m) return;
         if (innerWidth < 901) {
           (f as any).style.removeProperty("height");
@@ -2490,8 +2742,10 @@ export default function arrancar() {
           e.textContent = ".min-h-screen{min-height:0!important}html,body{background:#f0f1f3}";
           d.head.append(e);
         }
+        // a carregar: a altura fica como está (encolhia e voltava a crescer: o painel piscava)
+        if (d.querySelector(".gira")) return;
         const cabe = Math.floor(p.querySelector(".d-content")!.clientHeight - 76 * Math.min(innerWidth / 1366, innerHeight / 768)),
-          h = d.querySelector("dialog[open],.fixed.inset-0") ? cabe : Math.max(cabe, Math.ceil(d.body.getBoundingClientRect().height));
+          /* no editor a moldura não cresce: é o deslocamento dentro dela que prende a coluna da direita */ h = d.querySelector("dialog[open],.fixed.inset-0,.editor-noticia") ? cabe : Math.max(cabe, Math.ceil(d.body.getBoundingClientRect().height));
         if ((f as any).style.height !== h + "px") (f as any).style.setProperty("height", h + "px", "important");
       }, 150);
     })();
@@ -2504,13 +2758,18 @@ export default function arrancar() {
       g.className = "gira";
       g.setAttribute("role", "status");
       g.setAttribute("aria-label", "A carregar");
-      g.innerHTML = "<i></i>".repeat(5);
+      g.innerHTML = GIRA_HTML;
       const ver = () => {
         const f = document.querySelector("#mq-producao iframe.d-real:not([hidden])"),
+          doc = (f as any)?.contentDocument,
+          dentro = doc?.querySelector(".gira") as HTMLElement | null,
           espera =
             location.hash.startsWith("#producao") &&
             (!document.documentElement.classList.contains("sessao") ||
-              !!(f && (f as any).offsetParent && !(f as any).contentDocument?.querySelector("main")));
+              !!(f && (f as any).offsetParent && (!doc?.querySelector(".painel,main") || !!dentro)));
+        /* o da página de dentro recomeçava a rodar noutro sítio: via-se o spinner a duplicar */
+        // «important»: a animação que o mostra passava por cima de um estilo normal
+        if (dentro) dentro.style.setProperty("visibility", "hidden", "important");
         if (espera !== g.isConnected) espera ? document.body.append(g) : g.remove();
         const a = espera && f && (f as any).offsetParent && f.closest(".d-content");
         if (a) {

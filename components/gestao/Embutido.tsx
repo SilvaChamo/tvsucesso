@@ -6,6 +6,18 @@ import Entrada from "@/components/gestao/Entrada";
 import RedesSociais from "@/components/gestao/noticias/RedesSociais";
 
 /** As páginas copiadas da ESJ, abertas dentro da área branca do painel */
+/** Abre a Newsletter do painel no separador Agendamento (fora do painel, a própria página) */
+function abrirNewsletter() {
+  const item = window.parent.document.querySelector<HTMLElement>(".mq-side [data-sec=newsletter]");
+  if (!item || window.parent === window) {
+    window.location.href = "/gestao/newsletter?aba=agenda";
+    return;
+  }
+  window.sessionStorage.setItem("nlAba", "agenda");
+  // Fora do clique em curso: chamado de dentro dele, o menu do painel não recebe o evento
+  window.setTimeout(() => item.click(), 0);
+}
+
 export default function Embutido({ pagina }: { pagina: "noticias" | "opiniao" | "redes" }) {
   const [aviso, setAviso] = useState("");
   const avisar = (m: string) => {
@@ -23,7 +35,7 @@ export default function Embutido({ pagina }: { pagina: "noticias" | "opiniao" | 
         {pagina === "redes" ? (
           <RedesSociais />
         ) : (
-          <NoticiasPainel opiniao={pagina === "opiniao"} onAction={avisar} onIrNewsletter={() => avisar("Os horários de envio criam-se na secção Newsletter, que não faz parte deste painel")} />
+          <NoticiasPainel opiniao={pagina === "opiniao"} onAction={avisar} onIrNewsletter={abrirNewsletter} />
         )}
       </Entrada>
     </main>

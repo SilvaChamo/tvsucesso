@@ -877,7 +877,7 @@ body { font-family: Montserrat, system-ui, -apple-system, "Segoe UI", sans-serif
 .editor-noticia .selector-estado.selector-estado { height: clamp(28px, 26px + 0.4vw, 32px) !important; min-height: 0 !important; }
 .editor-noticia button.selector-estado.selector-estado.selector-estado.selector-estado.selector-estado.selector-estado { border-radius: 6px !important; }
 /* Lista de notícias: cantos como nos outros painéis de notícias */
-.ec-admin.lista-noticias.lista-noticias :is(button, select, input:not([type="checkbox"]):not([type="radio"])):not(.d-nada) { border-radius: 6px !important; }
+.ec-admin.lista-noticias.lista-noticias :is(button, select, input:not([type="checkbox"]):not([type="radio"])):not(.d-nada, :where(.barra-ferramentas button)) { border-radius: 6px !important; }
 .ec-admin.lista-noticias.lista-noticias .overflow-x-auto:not(.d-nada) { border-radius: 8px !important; }
 
 /* Itens das secções do painel: entram como nos outros menus */
@@ -925,6 +925,7 @@ dialog.popup-escuro button[value="ok"] { background: #e5a93c; border-color: #e5a
 /* Cartões 8px, botões e campos 6px: excepção aos cantos rectos, nos painéis que usam .cantos */
 .ec-admin .cantos .cartao { border-radius: 8px !important; }
 .ec-admin .cantos :is(button:not([class*="rounded-full"]), input:not([type="checkbox"]):not([type="radio"]), textarea, a.botao) { border-radius: 6px !important; }
+.ec-admin button.aba.aba.aba.aba.aba.aba { border-radius: 0 !important; }
 
 /* Miniaturas, fotos e pastas em cartão: os 8px dos cartões (Galeria e Arquivo) */
 .ec-admin [class*="aspect-"], .ec-admin [class*="aspect-"] > img { border-radius: 8px !important; }
@@ -938,7 +939,7 @@ dialog.popup-escuro button[value="ok"] { background: #e5a93c; border-color: #e5a
 
 /* Cantos já definidos no painel: cartões 8px, botões e campos 6px */
 .ec-admin.arquivo [class*="rounded"]:not([class*="rounded-full"]) { border-radius: 8px !important; }
-.ec-admin.arquivo :is(button, select, input:not([type="checkbox"]):not([type="radio"]), a[class*="rounded"], label[class*="rounded"]):not([class*="rounded-full"]):not([aria-pressed]) { border-radius: 6px !important; }
+.ec-admin.arquivo :is(button, select, input:not([type="checkbox"]):not([type="radio"]), a[class*="rounded"], label[class*="rounded"]):not([class*="rounded-full"]):not([aria-pressed]):not(:where(.barra-ferramentas button)) { border-radius: 6px !important; }
 /* Na lista de notícias do painel o título é um pouco mais pequeno do que no site */
 .ec-admin .lista-noticias .noticia-titulo.noticia-titulo { font-size: clamp(11px, 10.6px + .06vw, 12px) !important; }
 
@@ -1048,3 +1049,24 @@ dialog.popup-escuro button[value="ok"] { background: #e5a93c; border-color: #e5a
   .contas .barra > :is(.lotes, .papeis) { flex: 1 0 calc(100% - 96px); min-width: 0; }
   .contas .barra > .bt { width: 84px; }
 }
+
+/* Ferramentas do editor de fotos: botões encostados e sem curvas */
+.ec-admin.ec-admin .barra-ferramentas.barra-ferramentas button { border-radius: 0 !important; }
+.barra-ferramentas button + button, .barra-ferramentas div + div > button:first-child { margin-left: -1px; }
+
+/* Cartão de foto como na Galeria: a imagem acaba a direito, sem curvas */
+.ec-admin.ec-admin.ec-admin button.foto-cartao.foto-cartao.foto-cartao.foto-cartao { border-radius: 0 !important; }
+
+/* Todos os botões e campos do painel à medida dos da Galeria; os popups ficam com a sua */
+body .painel.painel.painel.painel.painel :is(button, input, select, a):is(.h-8, .h-9, .h-10, .\!h-8, .\!h-9, .py-2, .py-1\.5, .campo-busca):not(.popup-escuro *, .ecra-inteiro *, [role="switch"], [type="checkbox"], [type="radio"], [type="range"], .aba, .aba-tab, .barra-ferramentas button, [class*="-mb-px"]) { height: clamp(30px, 29.1px + .28vw, 32px) !important; min-height: 0 !important; padding-block: 0 !important; }
+.painel a.botao, .painel a.py-2 { display: inline-flex; align-items: center; }
+
+/* Niveladores na barra escura do editor: a dourado, para se verem */
+.ec-admin .popup-escuro input.barra-fina { background: linear-gradient(to right, #e5a93c var(--p), rgba(148, 163, 184, .35) var(--p)) center / 100% 3px no-repeat !important; border: 0 !important; }
+.ec-admin .popup-escuro input.barra-fina::-webkit-slider-thumb { background: #e5a93c; }
+.ec-admin .popup-escuro input.barra-fina::-moz-range-thumb { background: #e5a93c; }
+/* Utilizadores: as listas da barra à altura dos botões da Galeria */
+body .painel.painel.painel.painel.painel .contas .barra > :is(.lotes, .papeis) button[aria-haspopup] { height: clamp(30px,29.1px + .28vw,32px) !important; min-height: 0 !important; padding-block: 0 !important; }
+
+/* Neste site os separadores não levam linha por baixo das letras */
+.painel [role="tab"]:hover, .painel [role="tab"][aria-selected="true"] { text-decoration-line: none; }
