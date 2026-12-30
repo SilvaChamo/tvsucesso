@@ -2256,8 +2256,15 @@ export default function arrancar() {
     };
     const sairFly = () => {
       clearTimeout(fechoFly);
-      fechoFly = setTimeout(fecharFly, 250);
+      // apontar outro menu fecha já (abrirFly); ao sair fica um momento à vista
+      fechoFly = setTimeout(fecharFly, 1500);
     };
+    // um clique dentro de uma secção (iframe) não chega cá: o popover não se fechava sozinho
+    s!.addEventListener(
+      "load",
+      (e) => (e.target as HTMLIFrameElement).contentDocument?.addEventListener("pointerdown", fecharFly, true),
+      true,
+    );
     // delegado: há botões do menu que só são criados mais tarde
     const doMenu = (e: Event) => (e.target as Element).closest(".mq-side>button") as HTMLElement | null;
     const menuLado = s!.querySelector(".mq-side") as HTMLElement;
@@ -2785,6 +2792,7 @@ export default function arrancar() {
     (() => {
       const p = document.getElementById("mq-producao");
       if (!p) return;
+      let antes: { f: Element; topo: number } | null = null; // deslocamento guardado enquanto há um popup
       setInterval(() => {
         const f = p.querySelector("iframe.d-real:not([hidden])"),
           d = f && (f as any).offsetParent && (f as any).contentDocument,
@@ -2792,7 +2800,6 @@ export default function arrancar() {
         if (!m) return;
         if (innerWidth < 901) {
           (f as any).style.removeProperty("height");
-      let antes: { f: Element; topo: number } | null = null; // deslocamento guardado enquanto há um popup
           return;
         }
         if (d.querySelector(".ecra-inteiro")) {
@@ -2814,6 +2821,10 @@ export default function arrancar() {
         // com um popup aberto a moldura encolhe (para ele ficar à vista); ao fechar volta-se ao mesmo ponto
         if (popup && !antes) antes = { f, topo: area.scrollTop };
         if ((f as any).style.height !== h + "px") (f as any).style.setProperty("height", h + "px", "important");
+        if (!popup && antes) {
+          if (antes.f === f) area.scrollTop = antes.topo;
+          antes = null;
+        }
       }, 150);
     })();
   }
@@ -2821,10 +2832,6 @@ export default function arrancar() {
   {
     /* Spinner só enquanto se espera: pela sessão ou pela secção do painel */
     (() => {
-        if (!popup && antes) {
-          if (antes.f === f) area.scrollTop = antes.topo;
-          antes = null;
-        }
       const g = document.createElement("span");
       g.className = "gira";
       g.setAttribute("role", "status");
