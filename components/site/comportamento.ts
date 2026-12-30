@@ -696,7 +696,7 @@ export default function arrancar() {
         head: ["Programa", "Género", "Horário"],
         nocheck: true,
         all: "Todas as categorias",
-        states: ["Debates", "Notícias", "Reportagens", "Novelas", "Filmes", "Entretenimento", "Outros"],
+        states: ["Debates", "Notícias", "Reportagens", "Novelas", "Filmes", "Entretenimento", "Orações", "Outros"],
         cells: (r?: any) => [r.nome, r.genero, r.horario],
         rows: () => programas,
         acts: (r?: any) => [
@@ -708,13 +708,13 @@ export default function arrancar() {
       },
     };
     let row: any;
-    // Categoria de um programa: vem do género; Casos do Dia e Cidadão Repórter são reportagens
+    // Categoria de um programa: vem do género; as excepções vêm da descrição (A Nossa Hora é debate em estúdio)
     const categoria = (r: any) =>
       /^(casos-do-dia|cidadao-reporter)$/.test(r.id)
         ? "Reportagens"
-        : /^(batidas|remember-the-time)$/.test(r.id)
-        ? "Entretenimento"
-        : ({ debate: "Debates", "notícias": "Notícias", reportagem: "Reportagens", reportagens: "Reportagens", novela: "Novelas", filme: "Filmes", entretenimento: "Entretenimento" } as any)[
+        : r.id == "a-nossa-hora"
+        ? "Debates"
+        : ({ debate: "Debates", "notícias": "Notícias", reportagem: "Reportagens", reportagens: "Reportagens", novela: "Novelas", filme: "Filmes", "documentário": "Filmes", entretenimento: "Entretenimento", "música": "Entretenimento", infantil: "Entretenimento", desporto: "Notícias", religioso: "Orações" } as any)[
             String(r.genero).trim().toLocaleLowerCase("pt")
           ] || "Outros";
     const rows = () => ((SECS as any)[sec].rows ? (SECS as any)[sec].rows() : db[sec]);
@@ -1168,6 +1168,49 @@ export default function arrancar() {
       rodape.append(el("span", `${achados.length} ${achados.length == 1 ? "programa" : "programas"}`), nav);
       if (cartoes.length) g.replaceChildren(...cartoes, rodape);
       else g.replaceChildren(Object.assign(document.createElement("p"), { textContent: "Sem resultados" }));
+    }
+    // Na programação o selector abre o popup escuro do painel (#mq-menu), não a lista do navegador
+    function escolhaDoPainel(usar: boolean) {
+      let b = s!.querySelector(".d-cat") as any;
+      if (!b) {
+        b = el("button", null, "d-cat");
+        b.type = "button";
+        b.setAttribute("aria-haspopup", "menu");
+        sel!.after(b);
+        menu!.addEventListener("toggle", (t: Event) => (t as any).newState == "closed" && menu!.classList.remove("sub"));
+        let aberto = false; // o segundo clique fecha
+        b.onpointerdown = () => (aberto = menu!.matches(":popover-open") && (menu as any).dono === b);
+        b.onclick = (e: Event) => {
+          e.stopPropagation();
+          if (aberto) return (aberto = false);
+          (menu as any).dono = b;
+          menu!.classList.remove("fino");
+          // com o aspecto dos submenus da barra lateral
+          menu!.classList.add("sub");
+          menu!.replaceChildren(
+            ...[...sel!.options].map((o, i) => {
+              const m = el("button", o.text);
+              m.type = "button";
+              m.setAttribute("aria-current", String(i == sel!.selectedIndex));
+              m.onclick = () => {
+                sel!.selectedIndex = i;
+                b.textContent = o.text;
+                (menu as any)!.hidePopover();
+                sel!.dispatchEvent(new Event("change"));
+              };
+              return m;
+            }),
+          );
+          (menu as any)!.showPopover();
+          const r = b.getBoundingClientRect();
+          (menu as any)!.style.left = Math.max(8, Math.min(r.left, innerWidth - (menu as any)!.offsetWidth - 8)) + "px";
+          (menu as any)!.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - (menu as any)!.offsetHeight - 8)) + "px";
+        };
+      }
+      b.hidden = !usar;
+      if (!usar) return;
+      sel!.style.display = "none";
+      b.textContent = sel!.options[sel!.selectedIndex].text;
     }
     function draw() {
       const novo = s!.querySelector(".d-add");
@@ -1907,6 +1950,7 @@ export default function arrancar() {
       moldura(sec);
       s!.classList.toggle("semsel", !c.states);
       sel!.replaceChildren(...[c.all || "Todos os estados", ...(c.states || [])].map((t) => el("option", t)));
+      escolhaDoPainel(sec == "programas");
       draw();
     }
     window.mqPanel = {
