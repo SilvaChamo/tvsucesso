@@ -3,6 +3,9 @@ export const GIRA_CSS = `/* Spinner do site: seis pontos que se juntam num só e
 /* Gelatina (filtro #gira-gel em GIRA_HTML) e sempre ao centro da página */
 .gira{position:fixed;left:50%;top:50%;translate:-50% -50%;z-index:2147483200;pointer-events:none;display:block;width:clamp(58px,55.27px + .853vw,64px);aspect-ratio:1;animation:gira-ver 0s .25s both;filter:url(#gira-gel)}
 /* Percursos medidos da gravação. Excepção: onde se juntam (315°) ficam parados; só o maior segue, os outros saem um a um */
+/* Nunca dois na mesma página: só o primeiro aparece (duplicavam-se quando duas partes carregavam ao mesmo tempo) */
+.gira~.gira,.gira~* .gira{display:none!important}
+*:has(.gira)~.gira,*:has(.gira)~* .gira{display:none!important}
 .gira>i{position:absolute;inset:0;animation:2.1s linear infinite}
 .gira>i::after{content:"";position:absolute;top:0;left:50%;width:12%;height:12%;margin-left:-6%;border-radius:50%;background:#0a6fe8}
 .gira>i:nth-child(1){animation-name:gira-1}
