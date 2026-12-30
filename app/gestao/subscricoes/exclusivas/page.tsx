@@ -13,7 +13,7 @@ type Noticia = { slug: string; title: string; date: string; category: string; ex
 /** Marcar quais notícias são exclusivas para assinantes. */
 export default function ExclusivasPage() {
   const router = useRouter();
-  useVoltar('Subscritores', () => router.push('/gestao/subscricoes'));
+  useVoltar('Assinaturas', () => router.push('/gestao/subscricoes'));
   const [posts, setPosts] = useState<Noticia[]>([]);
   const [q, setQ] = useState('');
   const [soExclusivas, setSoExclusivas] = useState(false);

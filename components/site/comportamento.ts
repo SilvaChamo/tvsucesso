@@ -689,7 +689,7 @@ export default function arrancar() {
       comentarios: { title: "Comentários", desc: "Comentários das notícias: só os aprovados aparecem no site", head: [], cells: () => [], rows: () => [] },
       estatisticas: { title: "Estatísticas", desc: "Visitantes do site da TV Sucesso", head: [], cells: () => [], rows: () => [] },
       newsletter: { title: "Newsletter", desc: "Subscritores, fila de notícias e envios", head: [], cells: () => [], rows: () => [] },
-      subscricoes: { title: "Subscritores", desc: "Pedidos, planos e notícias exclusivas", head: [], cells: () => [], rows: () => [] },
+      subscricoes: { title: "Assinaturas", desc: "Pedidos, planos e notícias exclusivas", head: [], cells: () => [], rows: () => [] },
       programas: {
         title: "Programas e horários",
         desc: "Programas do canal",
@@ -2108,7 +2108,7 @@ export default function arrancar() {
           ],
           [
             "subscricoes",
-            "Subscritores",
+            "Assinaturas",
             '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v12H3zM3 10h18M7 15h4"/></g>',
           ],
           [

@@ -15,7 +15,7 @@ const novoId = () => Math.random().toString(36).slice(2, 10);
 /** Planos de subscrição (nome, preço, duração) e instruções de pagamento mostradas ao leitor. */
 export default function PlanosAdminPage() {
   const router = useRouter();
-  useVoltar('Subscritores', () => router.push('/gestao/subscricoes'));
+  useVoltar('Assinaturas', () => router.push('/gestao/subscricoes'));
   const [plans, setPlans] = useState<Plano[]>([]);
   const [payment, setPayment] = useState('');
   const [loading, setLoading] = useState(true);
