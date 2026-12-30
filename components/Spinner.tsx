@@ -1,34 +1,33 @@
 /** Estilos do spinner, dentro do código (também usados pela página principal) */
-export const GIRA_CSS = `/* Spinner do site: cinco pontos que se juntam num só em cima e se abrem a descer */
-/* Sempre ao centro da página */
-.gira{position:fixed;left:50%;top:50%;translate:-50% -50%;z-index:2147483200;pointer-events:none;display:block;width:clamp(50px,47.27px + .853vw,56px);aspect-ratio:1;animation:gira-ver 0s .25s both}
-/* Movimento copiado da gravação: cada ponto tem o seu percurso, medido de 0,1 em 0,1 segundo */
-.gira>i{position:absolute;inset:0;animation:2.4s linear infinite}
+export const GIRA_CSS = `/* Spinner do site: seis pontos que se juntam num só em cima e se abrem a descer */
+/* Gelatina (filtro #gira-gel em GIRA_HTML) e sempre ao centro da página */
+.gira{position:fixed;left:50%;top:50%;translate:-50% -50%;z-index:2147483200;pointer-events:none;display:block;width:clamp(58px,55.27px + .853vw,64px);aspect-ratio:1;animation:gira-ver 0s .25s both;filter:url(#gira-gel)}
+/* Percursos medidos da gravação. Excepção: onde se juntam (315°) ficam parados; só o maior segue, os outros saem um a um */
+.gira>i{position:absolute;inset:0;animation:2.1s linear infinite}
 .gira>i::after{content:"";position:absolute;top:0;left:50%;width:12%;height:12%;margin-left:-6%;border-radius:50%;background:#0a6fe8}
-.gira>i:first-child::after{animation:gira-junta 2.4s linear infinite}
 .gira>i:nth-child(1){animation-name:gira-1}
-@keyframes gira-1{0%{rotate:-18deg}4.17%{rotate:-15deg}8.33%{rotate:-9deg}12.5%{rotate:-2deg}16.67%{rotate:2deg}20.83%{rotate:15deg}25%{rotate:30deg}29.17%{rotate:70deg}33.33%{rotate:91deg}37.5%{rotate:125deg}41.67%{rotate:171deg}45.83%{rotate:198deg}50%{rotate:221deg}54.17%{rotate:246deg}58.33%{rotate:261deg}62.5%{rotate:282deg}66.67%{rotate:294deg}70.83%{rotate:307deg}75%{rotate:315deg}79.17%{rotate:315deg}83.33%{rotate:316deg}87.5%{rotate:325deg}91.67%{rotate:330deg}95.83%{rotate:335deg}100%{rotate:342deg}}
+@keyframes gira-1{0%{rotate:-24deg}4.76%{rotate:-17deg}9.52%{rotate:-10deg}14.29%{rotate:-3deg}19.05%{rotate:4deg}23.81%{rotate:16deg}28.57%{rotate:30deg}33.33%{rotate:70deg}38.1%{rotate:91deg}42.86%{rotate:125deg}47.62%{rotate:171deg}52.38%{rotate:197deg}57.14%{rotate:221deg}61.9%{rotate:246deg}66.67%{rotate:261deg}71.43%{rotate:282deg}76.19%{rotate:294deg}80.95%{rotate:307deg}85.71%{rotate:315deg}90.48%{rotate:322deg}95.24%{rotate:329deg}100%{rotate:336deg}}
 .gira>i:nth-child(2){animation-name:gira-2}.gira>i:nth-child(2)::after{scale:0.85}
-@keyframes gira-2{0%{rotate:-18deg}4.17%{rotate:-15deg}8.33%{rotate:-9deg}12.5%{rotate:-2deg}16.67%{rotate:2deg}20.83%{rotate:15deg}25%{rotate:30deg}29.17%{rotate:51deg}33.33%{rotate:68deg}37.5%{rotate:95deg}41.67%{rotate:134deg}45.83%{rotate:156deg}50%{rotate:177deg}54.17%{rotate:202deg}58.33%{rotate:218deg}62.5%{rotate:245deg}66.67%{rotate:262deg}70.83%{rotate:282deg}75%{rotate:296deg}79.17%{rotate:315deg}83.33%{rotate:316deg}87.5%{rotate:325deg}91.67%{rotate:330deg}95.83%{rotate:335deg}100%{rotate:342deg}}
+@keyframes gira-2{0%{rotate:-24deg}4.76%{rotate:-24deg}9.52%{rotate:-17deg}14.29%{rotate:-10deg}19.05%{rotate:-3deg}23.81%{rotate:9deg}28.57%{rotate:23deg}33.33%{rotate:56deg}38.1%{rotate:75deg}42.86%{rotate:98deg}47.62%{rotate:136deg}52.38%{rotate:158deg}57.14%{rotate:177deg}61.9%{rotate:205deg}66.67%{rotate:228deg}71.43%{rotate:255deg}76.19%{rotate:276deg}80.95%{rotate:297deg}85.71%{rotate:308deg}90.48%{rotate:318deg}95.24%{rotate:327deg}100%{rotate:336deg}}
 .gira>i:nth-child(3){animation-name:gira-3}.gira>i:nth-child(3)::after{scale:0.7}
-@keyframes gira-3{0%{rotate:-18deg}4.17%{rotate:-15deg}8.33%{rotate:-9deg}12.5%{rotate:-2deg}16.67%{rotate:2deg}20.83%{rotate:8deg}25%{rotate:16deg}29.17%{rotate:31deg}33.33%{rotate:44deg}37.5%{rotate:66deg}41.67%{rotate:96deg}45.83%{rotate:115deg}50%{rotate:133deg}54.17%{rotate:157deg}58.33%{rotate:175deg}62.5%{rotate:207deg}66.67%{rotate:230deg}70.83%{rotate:258deg}75%{rotate:277deg}79.17%{rotate:315deg}83.33%{rotate:316deg}87.5%{rotate:325deg}91.67%{rotate:330deg}95.83%{rotate:335deg}100%{rotate:342deg}}
+@keyframes gira-3{0%{rotate:-24deg}4.76%{rotate:-24deg}9.52%{rotate:-24deg}14.29%{rotate:-23deg}19.05%{rotate:-16deg}23.81%{rotate:-4deg}28.57%{rotate:10deg}33.33%{rotate:30deg}38.1%{rotate:50deg}42.86%{rotate:74deg}47.62%{rotate:102deg}52.38%{rotate:120deg}57.14%{rotate:135deg}61.9%{rotate:165deg}66.67%{rotate:198deg}71.43%{rotate:234deg}76.19%{rotate:258deg}80.95%{rotate:274deg}85.71%{rotate:292deg}90.48%{rotate:307deg}95.24%{rotate:322deg}100%{rotate:336deg}}
 .gira>i:nth-child(4){animation-name:gira-4}.gira>i:nth-child(4)::after{scale:0.55}
-@keyframes gira-4{0%{rotate:-18deg}4.17%{rotate:-15deg}8.33%{rotate:-9deg}12.5%{rotate:-2deg}16.67%{rotate:2deg}20.83%{rotate:2deg}25%{rotate:4deg}29.17%{rotate:11deg}33.33%{rotate:21deg}37.5%{rotate:36deg}41.67%{rotate:59deg}45.83%{rotate:74deg}50%{rotate:89deg}54.17%{rotate:113deg}58.33%{rotate:132deg}62.5%{rotate:170deg}66.67%{rotate:197deg}70.83%{rotate:233deg}75%{rotate:258deg}79.17%{rotate:315deg}83.33%{rotate:316deg}87.5%{rotate:325deg}91.67%{rotate:330deg}95.83%{rotate:335deg}100%{rotate:342deg}}
+@keyframes gira-4{0%{rotate:-24deg}4.76%{rotate:-24deg}9.52%{rotate:-24deg}14.29%{rotate:-24deg}19.05%{rotate:-24deg}23.81%{rotate:-15deg}28.57%{rotate:-1deg}33.33%{rotate:16deg}38.1%{rotate:34deg}42.86%{rotate:54deg}47.62%{rotate:76deg}52.38%{rotate:92deg}57.14%{rotate:103deg}61.9%{rotate:130deg}66.67%{rotate:170deg}71.43%{rotate:213deg}76.19%{rotate:240deg}80.95%{rotate:260deg}85.71%{rotate:282deg}90.48%{rotate:301deg}95.24%{rotate:319deg}100%{rotate:336deg}}
 .gira>i:nth-child(5){animation-name:gira-5}.gira>i:nth-child(5)::after{scale:0.46}
-@keyframes gira-5{0%{rotate:-18deg}4.17%{rotate:-15deg}8.33%{rotate:-9deg}12.5%{rotate:-2deg}16.67%{rotate:2deg}20.83%{rotate:2deg}25%{rotate:2deg}29.17%{rotate:3deg}33.33%{rotate:5deg}37.5%{rotate:9deg}41.67%{rotate:22deg}45.83%{rotate:33deg}50%{rotate:46deg}54.17%{rotate:69deg}58.33%{rotate:89deg}62.5%{rotate:137deg}66.67%{rotate:167deg}70.83%{rotate:209deg}75%{rotate:239deg}79.17%{rotate:315deg}83.33%{rotate:316deg}87.5%{rotate:325deg}91.67%{rotate:330deg}95.83%{rotate:335deg}100%{rotate:342deg}}
-@keyframes gira-junta{0%{scale:1.75}4.17%{scale:1.8}8.33%{scale:1.9}12.5%{scale:2}16.67%{scale:2}20.83%{scale:1.9}25%{scale:1.7}29.17%{scale:1.05}33.33%{scale:1}37.5%{scale:1}41.67%{scale:1}45.83%{scale:1}50%{scale:1}54.17%{scale:1}58.33%{scale:1}62.5%{scale:1}66.67%{scale:1}70.83%{scale:1}75%{scale:1}79.17%{scale:1.95}83.33%{scale:1.95}87.5%{scale:1.85}91.67%{scale:1.75}95.83%{scale:1.7}100%{scale:1.75}}
+@keyframes gira-5{0%{rotate:-24deg}4.76%{rotate:-24deg}9.52%{rotate:-24deg}14.29%{rotate:-24deg}19.05%{rotate:-24deg}23.81%{rotate:-24deg}28.57%{rotate:-10deg}33.33%{rotate:6deg}38.1%{rotate:22deg}42.86%{rotate:37deg}47.62%{rotate:54deg}52.38%{rotate:68deg}57.14%{rotate:78deg}61.9%{rotate:100deg}66.67%{rotate:142deg}71.43%{rotate:189deg}76.19%{rotate:222deg}80.95%{rotate:248deg}85.71%{rotate:272deg}90.48%{rotate:294deg}95.24%{rotate:316deg}100%{rotate:336deg}}
+.gira>i:nth-child(6){animation-name:gira-6}.gira>i:nth-child(6)::after{scale:0.34}
+@keyframes gira-6{0%{rotate:-24deg}4.76%{rotate:-24deg}9.52%{rotate:-24deg}14.29%{rotate:-24deg}19.05%{rotate:-24deg}23.81%{rotate:-24deg}28.57%{rotate:-18deg}33.33%{rotate:-4deg}38.1%{rotate:8deg}42.86%{rotate:22deg}47.62%{rotate:36deg}52.38%{rotate:48deg}57.14%{rotate:56deg}61.9%{rotate:76deg}66.67%{rotate:118deg}71.43%{rotate:165deg}76.19%{rotate:204deg}80.95%{rotate:238deg}85.71%{rotate:264deg}90.48%{rotate:289deg}95.24%{rotate:313deg}100%{rotate:336deg}}
 @keyframes gira-ver{from{visibility:hidden}to{visibility:visible}}`;
+
+/** O que vai dentro do `.gira`: os seis pontos e o filtro que os faz de gelatina */
+export const GIRA_HTML = `${"<i></i>".repeat(6)}<svg width="0" height="0" aria-hidden="true" style="position:absolute"><filter id="gira-gel" x="-30%" y="-30%" width="160%" height="160%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceGraphic" stdDeviation="1.6"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 19 -8" result="gel"/><feComposite in="SourceGraphic" in2="gel"/></filter></svg>`;
 
 /** Spinner único do site. Só se vê se a espera passar de um quarto de segundo, e desaparece assim que há conteúdo */
 export default function Spinner({ size, className = "", label = "A carregar" }: { size?: number; className?: string; label?: string }) {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: GIRA_CSS }} />
-      <span className={`gira ${className}`} style={size ? { width: size, height: size } : undefined} role="status" aria-label={label}>
-        {Array.from({ length: 5 }, (_, i) => (
-          <i key={i} />
-        ))}
-      </span>
+      <span className={`gira ${className}`} style={size ? { width: size, height: size } : undefined} role="status" aria-label={label} dangerouslySetInnerHTML={{ __html: GIRA_HTML }} />
     </>
   );
 }
