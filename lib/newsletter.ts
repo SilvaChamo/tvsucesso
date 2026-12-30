@@ -157,8 +157,8 @@ export function digestEmail(posts: Post[], email: string, ads: Record<string, Ad
       .map(({ ad, h }) => `<tr><td style="padding:0 0 12px;line-height:0;font-size:0"><a href="${esc(adUrl(ad))}"><img src="${esc(abs(ad.image))}" alt="${esc(ad.advertiser)}" width="${EMAIL_WIDTH}" style="display:block;width:100%;max-width:${EMAIL_WIDTH}px;height:auto;max-height:${h}px;border:0"></a></td></tr>`)
       .join('');
   const headerAd = ads['cabecalho']
-    ? `<td class="ec-hd ec-ad" width="242" valign="middle" style="width:242px;padding:10px 10px 10px 0;line-height:0;font-size:0"><a href="${esc(adUrl(ads['cabecalho']))}"><img src="${esc(abs(ads['cabecalho'].image))}" alt="${esc(ads['cabecalho'].advertiser)}" width="230" height="120" style="display:block;width:230px;max-width:100%;height:120px;border:0"></a></td>`
-    : `<td class="ec-hd ec-ad" width="242" valign="middle" style="width:242px;padding:10px 10px 10px 0;line-height:0;font-size:0"><a href="${esc(SITE_URL())}/espacos-de-publicidade" style="display:block;width:230px;max-width:100%;height:120px;line-height:120px;background:#e4e6e8;color:#50575e;font-size:14px;text-align:center;text-decoration:none">Publicite aqui</a></td>`;
+    ? `<td class="ec-hd ec-ad" width="212" valign="middle" style="width:212px;padding:10px 10px 10px 0;line-height:0;font-size:0"><a href="${esc(adUrl(ads['cabecalho']))}"><img src="${esc(abs(ads['cabecalho'].image))}" alt="${esc(ads['cabecalho'].advertiser)}" width="200" height="104" style="display:block;width:200px;max-width:100%;height:104px;border:0"></a></td>`
+    : `<td class="ec-hd ec-ad" width="212" valign="middle" style="width:212px;padding:10px 10px 10px 0;line-height:0;font-size:0"><a href="${esc(SITE_URL())}/espacos-de-publicidade" style="display:block;width:200px;max-width:100%;height:104px;line-height:104px;background:#e4e6e8;color:#50575e;font-size:14px;text-align:center;text-decoration:none">Publicite aqui</a></td>`;
 
   const [lead, ...rest] = posts;
   const leadHtml = lead
@@ -204,9 +204,9 @@ ${p.excerpt ? excerpt(p) : ''}
 <table role="presentation" width="${EMAIL_WIDTH}" cellpadding="0" cellspacing="0" style="width:100%;max-width:${EMAIL_WIDTH}px">
 ${adRow('topo')}
 <tr><td style="padding:0 0 12px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff;border-bottom:4px solid ${GREEN}"><tr>
-<td class="ec-hd" width="86" valign="middle" style="width:86px;padding:10px 0 10px 10px;line-height:0;font-size:0"><a href="${esc(SITE_URL())}"><img src="${esc(SITE_URL())}/logo.jpg" alt="${esc(BRAND.name)}" width="76" height="76" style="display:block;width:76px;height:76px;border:0"></a></td>
+<td class="ec-hd" width="114" valign="middle" style="width:114px;padding:10px 0 10px 10px;line-height:0;font-size:0"><a href="${esc(SITE_URL())}"><img src="${esc(SITE_URL())}/logo.jpg" alt="${esc(BRAND.name)}" width="104" height="104" style="display:block;width:104px;height:104px;border:0"></a></td>
 <td class="ec-hd ec-hd3" width="1" valign="middle" style="width:1px;padding:0"><div style="width:1px;height:76px;background:#d5d8db;font-size:0;line-height:0">&nbsp;</div></td>
-<td class="ec-hd ec-hd2" valign="middle" style="padding:12px 20px;font-size:12px;line-height:1.6;color:#50575e;text-align:left"><div style="margin:0 0 4px;font-size:16px;line-height:1.2;font-weight:bold;white-space:nowrap;color:#1d2327">${esc(BRAND.headline)}</div>${esc(BRAND.address)}<br>${BRAND.phones.map(esc).join(' · ')}<br>${BRAND.emails.map((m) => `<a href="mailto:${esc(m)}" style="color:#50575e;text-decoration:none">${esc(m)}</a>`).join(' · ')}</td>${headerAd}
+<td class="ec-hd ec-hd2" valign="middle" style="padding:12px 20px;font-size:11px;line-height:1.6;color:#50575e;text-align:left"><div style="margin:0 0 4px;font-size:16px;line-height:1.2;font-weight:bold;white-space:nowrap;color:#1d2327">${esc(BRAND.headline)}</div>${esc(BRAND.headerAddress)}<br>${BRAND.phones.map(esc).join(' · ')}<br>${BRAND.emails.map((m) => `<a href="mailto:${esc(m)}" style="color:#50575e;text-decoration:none">${esc(m)}</a>`).join(' · ')}</td>${headerAd}
 </tr></table></td></tr>
 ${adRow('depois')}
 ${leadHtml}

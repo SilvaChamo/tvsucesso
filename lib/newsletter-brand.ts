@@ -1,10 +1,12 @@
 /** Dados da TV Sucesso para o cabeçalho e o rodapé da newsletter (os mesmos do rodapé do site) */
 export const BRAND = {
   name: 'TV Sucesso',
-  tagline: 'Painel da produção',
+  tagline: 'Produção',
   symbol: '/logo.jpg',
   headline: 'TV Sucesso',
   address: 'Av. 24 de Julho, 2096, Prédio Progresso, 7º andar, Maputo',
+  // no cabeçalho a cidade não entra, para a morada caber numa linha
+  headerAddress: 'Av. 24 de Julho, 2096, Prédio Progresso, 7º andar',
   phones: ['+258 83 347 8462'],
   emails: ['info@tvsucesso.co.mz'] as string[],
   social: [

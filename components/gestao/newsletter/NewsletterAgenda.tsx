@@ -127,7 +127,7 @@ function CardText({ post, link }: { post: Card; link: React.AnchorHTMLAttributes
 }
 
 /** O e-mail como o subscritor o recebe (o mesmo desenho do e-mail real), com os botões para tirar ou mudar de lugar cada notícia. */
-export function EmailPreview({ item, editable, onRemove, onMove, onlyAds }: { item: AgendaItem; editable: boolean; onRemove: (slug: string) => void; onMove: (slug: string, dir: -1 | 1) => void; onlyAds?: string[] }) {
+export function EmailPreview({ item, editable, onRemove, onMove, onlyAds, empty = 'Ainda sem notícias. Na lista de notícias, use «Agendar» e escolha este horário' }: { item: AgendaItem; editable: boolean; onRemove: (slug: string) => void; onMove: (slug: string, dir: -1 | 1) => void; onlyAds?: string[]; empty?: string }) {
   const [lead, ...rest] = item.posts;
   const { bySlot, prices } = useAds(onlyAds);
   const [spaces, setSpaces] = useState(false);
@@ -165,27 +165,27 @@ export function EmailPreview({ item, editable, onRemove, onMove, onlyAds }: { it
         <>
         {/* O símbolo tem 10px de espaço em cima, à esquerda e em baixo (à direita não). */}
         <div className="shrink-0 py-[10px] pl-[10px] sm:self-center">
-          <img src={BRAND.symbol} alt={BRAND.name} className="block h-[76px] w-[76px] object-cover" />
+          <img src={BRAND.symbol} alt={BRAND.name} className="block h-[104px] w-[104px] object-cover" />
         </div>
         {/* Linha vertical que separa o símbolo da morada; não toca em cima nem em baixo (só no computador). */}
-        <div className="hidden h-[76px] w-px shrink-0 self-center bg-[#d5d8db] sm:block" />
+        <div className="hidden h-[104px] w-px shrink-0 self-center bg-[#d5d8db] sm:block" />
         </>
         )}
-        <div className="flex min-w-0 flex-1 items-center px-[10px] pb-3 pt-0 text-left text-[9px] leading-relaxed text-[#50575e] sm:px-4 sm:py-2 sm:text-[12px]">
-          <div><div className="mb-1 whitespace-nowrap text-[13px] font-bold leading-tight text-[#1d2327] sm:text-[14px]">{BRAND.headline}</div>{BRAND.address}<br />{BRAND.phones.join(' · ')}<br />{BRAND.emails.join(' · ')}</div>
+        <div className="flex min-w-0 flex-1 items-center px-[10px] pb-3 pt-0 text-left text-[9px] leading-relaxed text-[#50575e] sm:px-4 sm:py-2 sm:text-[11px]">
+          <div><div className="mb-1 whitespace-nowrap text-[13px] font-bold leading-tight text-[#1d2327] sm:text-[14px]">{BRAND.headline}</div>{BRAND.headerAddress}<br />{BRAND.phones.join(' · ')}<br />{BRAND.emails.join(' · ')}</div>
         </div>
         {/* Sem anúncio, o espaço do cabeçalho mostra um cartão cinzento «Publicite aqui» */}
         {headerAd ? (
-          <a href={headerAd.link} target="_blank" rel="noopener noreferrer" className="shrink-0 self-center px-[10px] pb-3 sm:py-[10px] sm:pl-0"><img src={headerAd.image} alt={headerAd.advertiser} className="block h-[120px] w-[230px] max-w-full object-cover" /></a>
+          <a href={headerAd.link} target="_blank" rel="noopener noreferrer" className="shrink-0 self-center pb-3 pl-[10px] pr-[10px] sm:pb-[10px] sm:pl-0 sm:pt-[10px]"><img src={headerAd.image} alt={headerAd.advertiser} className="block h-[104px] w-[200px] max-w-full object-cover" /></a>
         ) : (
-          <a href="/espacos-de-publicidade" target="_blank" rel="noopener noreferrer" className="shrink-0 self-center px-[10px] pb-3 sm:py-[10px] sm:pl-0"><span className="flex h-[120px] w-[230px] max-w-full items-center justify-center bg-[#e4e6e8] text-[11px] text-[#50575e] sm:text-[13px]">Publicite aqui</span></a>
+          <a href="/espacos-de-publicidade" target="_blank" rel="noopener noreferrer" className="shrink-0 self-center pb-3 pl-[10px] pr-[10px] sm:pb-[10px] sm:pl-0 sm:pt-[10px]"><span className="flex h-[104px] w-[200px] max-w-full items-center justify-center bg-[#e4e6e8] text-[11px] text-[#50575e] sm:text-[13px]">Publicite aqui</span></a>
         )}
       </div>
 
       {adRow('depois')}
 
       {!lead ? (
-        <div className="border border-[#e3e3e3] bg-white px-7 py-8 text-center text-[13px] text-[#50575e]">Ainda sem notícias. Na lista de notícias, use «Agendar» e escolha este horário</div>
+        <div className="border border-[#e3e3e3] bg-white px-7 py-8 text-center text-[13px] text-[#50575e]">{empty}</div>
       ) : (
         <div className="relative border border-[#e3e3e3] bg-white">
           {tools(lead.slug, 0)}

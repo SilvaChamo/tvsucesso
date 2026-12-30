@@ -248,11 +248,7 @@ export default function NewsletterPage() {
                 </button>
               )}
             </div>
-            {data.queue.length === 0 ? (
-              <div className="rounded-lg border border-[#ccd0d4] bg-white p-6 text-center text-[13px] text-[#50575e]">Sem notícias novas desde o último envio</div>
-            ) : (
-              <EmailPreview item={{ id: 'fila', at: '', slugs: data.queue.map((n) => n.slug), status: 'pending', posts: data.queue }} editable={false} onRemove={() => {}} onMove={() => {}} />
-            )}
+            <EmailPreview item={{ id: 'fila', at: '', slugs: data.queue.map((n) => n.slug), status: 'pending', posts: data.queue }} editable={false} onRemove={() => {}} onMove={() => {}} empty="Sem notícias novas desde o último envio" />
           </div>
           ) }} />
 
