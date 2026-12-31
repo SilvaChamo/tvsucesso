@@ -25,7 +25,7 @@
 	}
 
 	function buildCardHtml( art ) {
-		const thumb = art.thumb || art.thumb_lg || '';
+		const thumb = ( window.tvsgLeve || String )( art.thumb || art.thumb_lg || '' );
 		const cat   = cleanTrp( art.category || '' );
 		const date  = cleanTrp( art.date_rel || '' );
 		return `
@@ -48,7 +48,7 @@
 	}
 
 	function buildLeadHtml( art ) {
-		const thumb = art.thumb_lg || art.thumb || '';
+		const thumb = ( window.tvsgLeve || String )( art.thumb_lg || art.thumb || '' );
 		const cat   = cleanTrp( art.category || '' );
 		const date  = cleanTrp( art.date_rel || '' );
 		return `
@@ -460,7 +460,7 @@
 	}
 
 	function buildHeroMediaHtml( art, isLarge ) {
-		const src = isLarge ? ( art.thumb_lg || art.thumb || '' ) : ( art.thumb || art.thumb_lg || '' );
+		const src = ( window.tvsgLeve || String )( isLarge ? ( art.thumb_lg || art.thumb || '' ) : ( art.thumb || art.thumb_lg || '' ) );
 		return `
 			<div class="tvsg-np-media">
 				${ src
@@ -964,7 +964,7 @@
 		const defaultView = root.querySelector( '[data-nc-default-view]' );
 
 		function buildRowHtml( art ) {
-			const thumb = art.thumb || art.thumb_lg || '';
+			const thumb = ( window.tvsgLeve || String )( art.thumb || art.thumb_lg || '' );
 			const title = escHtml( cleanTrp( art.title || '' ) );
 			const exc   = escHtml( cleanTrp( art.excerpt || '' ) );
 			const date  = escHtml( cleanTrp( art.date_rel || '' ) );

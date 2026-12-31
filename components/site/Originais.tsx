@@ -10,9 +10,9 @@ export default function Originais() {
     const w = window as unknown as { originaisLigados?: boolean };
     if (w.originaisLigados) return;
     w.originaisLigados = true;
-    const pagina = caminho.slice(1) || "home";
+    const pagina = caminho.split("/")[1] || "home";
     // cada página carrega os scripts que a página original carrega
-    const lista = [`/original/config-${pagina}.js`, "/original/js/tvsg-info-widgets.js"];
+    const lista = ["/original/js/locais.js", `/original/config-${pagina}.js`, "/original/js/tvsg-info-widgets.js"];
     if (pagina !== "radio-sucesso") lista.push("/original/js/tvsg-public.js");
     if (pagina === "home" || pagina === "noticia") lista.push("/original/js/tvsg-news-portal.js");
     if (pagina === "home") {
