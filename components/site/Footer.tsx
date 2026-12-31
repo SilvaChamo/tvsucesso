@@ -20,7 +20,7 @@ export default function Footer() {
             <a href="https://tvsucesso.co.mz/noticias/">
               {"Notícias"}
             </a>
-            <a href="#reportagens" data-go="reportagens">
+            <a href="/entretenimento#reportagens" data-go="reportagens">
               {"Reportagens"}
             </a>
           </nav>

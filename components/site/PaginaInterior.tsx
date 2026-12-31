@@ -4,27 +4,26 @@ import EPageTransition from "./EPageTransition";
 import SkipLink from "./SkipLink";
 import Header from "./Header";
 import Footer from "./Footer";
+import Interior from "./Interior";
+import Originais from "./Originais";
+import Flutuantes from "./paginas/Flutuantes";
 
-// Casca das páginas interiores: o mesmo topo, menu e rodapé da página principal
-export default function PaginaInterior({ titulo, children }: { titulo: string; children: React.ReactNode }) {
+// Casca das páginas copiadas do original: o mesmo topo, menu e rodapé da página principal
+export default function PaginaInterior({ classes, children }: { classes: string; children: React.ReactNode }) {
   return (
     <>
+      <script dangerouslySetInnerHTML={{ __html: `document.body.className=${JSON.stringify(classes)}` }} />
+      {/* a 320px a fita de câmbio deixava a página deslizar 2px */}
+      <style>{"html,body{overflow-x:clip}"}</style>
       <TvsgTopbarStrip />
       <EPageTransition />
       <SkipLink />
       <Header />
-      <main id="content" className="site-main">
-        <style>{".mq-interior h3{font-size:18px}@media (min-width:768px){.mq-interior h3{font-size:20px}}@media (min-width:1024px){.mq-interior h3{font-size:24px}}.mq-interior h2{font-size:24px}@media (min-width:768px){.mq-interior h2{font-size:36px}}.mq-interior p{font-size:14px}@media (min-width:768px){.mq-interior p{font-size:15px}}@media (min-width:1024px){.mq-interior p{font-size:16px}}"}</style>
-        <section className="mq-screen on mq-interior">
-          <div className="mq-head">
-            <div>
-              <h1>{titulo}</h1>
-            </div>
-          </div>
-          {children}
-        </section>
-      </main>
+      {children}
       <Footer />
+      <Flutuantes />
+      <Interior />
+      <Originais />
     </>
   );
 }

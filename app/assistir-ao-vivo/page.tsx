@@ -1,14 +1,12 @@
 import PaginaInterior from "@/components/site/PaginaInterior";
+import AoVivo from "@/components/site/paginas/AoVivo";
 
-export const metadata = {
-  title: "Assistir ao Vivo | Tv Sucesso",
-};
+export const metadata = { title: "Assistir ao Vivo | Tv Sucesso" };
 
-export default function AssistirAoVivoPage() {
+export default function Pagina() {
   return (
-    <PaginaInterior titulo="Assistir ao vivo">
-      <h2>Tv Online</h2>
-      <p>Tv Sucesso</p>
+    <PaginaInterior classes="wp-singular page-template page-template-elementor_header_footer page page-id-1406 wp-embed-responsive wp-theme-hello-elementor hello-elementor-default elementor-default elementor-template-full-width elementor-kit-41 elementor-page elementor-page-1406">
+      <AoVivo />
     </PaginaInterior>
   );
 }

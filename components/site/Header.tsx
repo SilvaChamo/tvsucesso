@@ -37,7 +37,7 @@ export default function Header() {
                   {" "}
                   <ul id="menu-1-c2a5d16" className="elementor-nav-menu">
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-home menu-item-2536">
-                      <a href="https://tvsucesso.co.mz/" className="elementor-item">
+                      <a href="/" className="elementor-item">
                         {"Página inicial"}
                       </a>
                     </li>
@@ -55,13 +55,13 @@ export default function Header() {
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-1634">
-                      <a href="#reportagens" data-go="reportagens" className="elementor-item">
+                      <a href="/entretenimento#reportagens" data-go="reportagens" className="elementor-item">
                         {"Reportagens"}
                       </a>
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page current-menu-item page_item page-item-4240 current_page_item menu-item-4254">
-                      <a href="#entretenimento" data-go="entretenimento" aria-current="page" className="elementor-item elementor-item-active">
+                      <a href="/entretenimento#entretenimento" data-go="entretenimento" aria-current="page" className="elementor-item elementor-item-active">
                         {"Entretenimento"}
                       </a>
                     </li>
@@ -85,7 +85,7 @@ export default function Header() {
                   {" "}
                   <ul id="menu-2-c2a5d16" className="elementor-nav-menu">
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-home menu-item-2536">
-                      <a href="https://tvsucesso.co.mz/" className="elementor-item" tabIndex={-1}>
+                      <a href="/" className="elementor-item" tabIndex={-1}>
                         {"Página inicial"}
                       </a>
                     </li>
@@ -103,13 +103,13 @@ export default function Header() {
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-1634">
-                      <a href="#reportagens" data-go="reportagens" className="elementor-item" tabIndex={-1}>
+                      <a href="/entretenimento#reportagens" data-go="reportagens" className="elementor-item" tabIndex={-1}>
                         {"Reportagens"}
                       </a>
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page current-menu-item page_item page-item-4240 current_page_item menu-item-4254">
-                      <a href="#entretenimento" data-go="entretenimento" aria-current="page" className="elementor-item elementor-item-active" tabIndex={-1}>
+                      <a href="/entretenimento#entretenimento" data-go="entretenimento" aria-current="page" className="elementor-item elementor-item-active" tabIndex={-1}>
                         {"Entretenimento"}
                       </a>
                     </li>
@@ -239,7 +239,7 @@ export default function Header() {
                   {" "}
                   <ul id="menu-1-2cd5f49" className="elementor-nav-menu">
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-home menu-item-2536">
-                      <a href="https://tvsucesso.co.mz/" className="elementor-item">
+                      <a href="/" className="elementor-item">
                         {"Página inicial"}
                       </a>
                     </li>
@@ -257,13 +257,13 @@ export default function Header() {
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-1634">
-                      <a href="#reportagens" data-go="reportagens" className="elementor-item">
+                      <a href="/entretenimento#reportagens" data-go="reportagens" className="elementor-item">
                         {"Reportagens"}
                       </a>
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page current-menu-item page_item page-item-4240 current_page_item menu-item-4254">
-                      <a href="#entretenimento" data-go="entretenimento" aria-current="page" className="elementor-item elementor-item-active">
+                      <a href="/entretenimento#entretenimento" data-go="entretenimento" aria-current="page" className="elementor-item elementor-item-active">
                         {"Entretenimento"}
                       </a>
                     </li>
@@ -287,7 +287,7 @@ export default function Header() {
                   {" "}
                   <ul id="menu-2-2cd5f49" className="elementor-nav-menu">
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-home menu-item-2536">
-                      <a href="https://tvsucesso.co.mz/" className="elementor-item" tabIndex={-1}>
+                      <a href="/" className="elementor-item" tabIndex={-1}>
                         {"Página inicial"}
                       </a>
                     </li>
@@ -305,13 +305,13 @@ export default function Header() {
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-1634">
-                      <a href="#reportagens" data-go="reportagens" className="elementor-item" tabIndex={-1}>
+                      <a href="/entretenimento#reportagens" data-go="reportagens" className="elementor-item" tabIndex={-1}>
                         {"Reportagens"}
                       </a>
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page current-menu-item page_item page-item-4240 current_page_item menu-item-4254">
-                      <a href="#entretenimento" data-go="entretenimento" aria-current="page" className="elementor-item elementor-item-active" tabIndex={-1}>
+                      <a href="/entretenimento#entretenimento" data-go="entretenimento" aria-current="page" className="elementor-item elementor-item-active" tabIndex={-1}>
                         {"Entretenimento"}
                       </a>
                     </li>
