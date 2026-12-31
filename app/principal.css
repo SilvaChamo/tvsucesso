@@ -7255,5 +7255,3 @@ html body .tvsg-np-search-wrap .tvsg-np-search-input{width:100%!important;max-wi
 /* o mesmo na fila «No ar agora» da página inicial */
 .tvsg-programs-carousel-track:not([data-final]){visibility:hidden;animation:mqMostra 0s 12s forwards}
 :is(.tvsg-programs-grid,.tvsg-programs-carousel-track):not([data-final]) .tvsg-card-live-badge{display:none}
-/* o banner mostra logo a primeira imagem, enquanto o motor não arranca (antes ficava um vazio) */
-.elementor-1648 .elementor-element-fa7948c .revslider{background:#000 url(/original/wp-content/uploads/2026/09/Layer-1-10.webp) center/cover no-repeat}
