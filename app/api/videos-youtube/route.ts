@@ -94,10 +94,13 @@ async function reportagens(q: URLSearchParams) {
       return dados;
     });
   const g = respostas.get(url);
-  const serve = g && Date.now() - g.ate < 600000 ? g : undefined; // cópia com mais de 10 min já não serve
+  const serve = g && Date.now() - g.ate < 7 * 86400_000 ? g : undefined; // a cópia sai logo até 7 dias e renova-se por trás
   if (serve && serve.ate < Date.now()) ler().catch(() => {});
   try {
-    return NextResponse.json(serve ? serve.dados : await ler());
+    if (!serve) return NextResponse.json(await ler());
+    // numa cópia com mais de 10 min o que estava no ar já pode ter acabado
+    const d = serve.dados as { items?: { is_live: boolean }[] };
+    return NextResponse.json(Date.now() - serve.ate > 600000 && d.items ? { ...d, items: d.items.map((v) => ({ ...v, is_live: false })) } : d);
   } catch {
     return NextResponse.json({ error: "Sem resposta" }, { status: 502 });
   }

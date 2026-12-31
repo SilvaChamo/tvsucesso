@@ -223,7 +223,7 @@
 		showLoading( root );
 
 		const channelParam = root.dataset.channelId ? `&channel_id=${ encodeURIComponent( root.dataset.channelId ) }` : '';
-		fetch( `${ REST }/programs?date=${ encodeURIComponent( date ) }${ channelParam }`, { headers: { } } )
+		fetch( `/api/grelha-do-dia?date=${ encodeURIComponent( date ) }${ channelParam }`, { headers: { } } )
 			.then( r => r.json() )
 			.then( data => {
 				if ( ! data.channels ) data.channels = [];
@@ -786,7 +786,7 @@
 		state.pollingTimer = setInterval( () => {
 			if ( ! isToday( state.currentDate ) ) return;
 			const channelParam = root.dataset.channelId ? `&channel_id=${ encodeURIComponent( root.dataset.channelId ) }` : '';
-			fetch( `${ REST }/programs?date=${ encodeURIComponent( state.currentDate ) }${ channelParam }`, { headers: { } } )
+			fetch( `/api/grelha-do-dia?date=${ encodeURIComponent( state.currentDate ) }${ channelParam }`, { headers: { } } )
 				.then( r => r.json() )
 				.then( data => {
 					if ( ! data.channels ) return;
@@ -1037,7 +1037,7 @@
 
 		const fila = root.querySelector( '.tvsg-programs-carousel-track' );
 		if ( fila ) {
-			fetch( `${ REST }/programs?date=${ new Date().toLocaleDateString( 'en-CA', { timeZone: 'Africa/Maputo' } ) }` )
+			fetch( `/api/grelha-do-dia?date=${ new Date().toLocaleDateString( 'en-CA', { timeZone: 'Africa/Maputo' } ) }` )
 				.then( r => r.json() )
 				.then( d => {
 					const hoje = d.channels[0].programs.filter( p => p.status !== 'past' ).map( p => ( { ...p, poster: leve( p.poster ) } ) );
@@ -1170,7 +1170,7 @@
 				loadWrap.style.display = 'none';
 				gridEl.dataset.final = '1';
 			};
-			fetch( `${ REST }/programs?date=${ new Date().toLocaleDateString( 'en-CA', { timeZone: 'Africa/Maputo' } ) }` )
+			fetch( `/api/grelha-do-dia?date=${ new Date().toLocaleDateString( 'en-CA', { timeZone: 'Africa/Maputo' } ) }` )
 				.then( r => r.json() )
 				.then( d => mostrarTodos( d.channels[0].programs ) )
 				.catch( () => mostrarTodos( [] ) );

@@ -124,7 +124,7 @@ export default function reportagens(fixo = "") {
     rodape.style.display = temMais || sobra.length ? "" : "none";
   };
 
-  const GUARDADA = "mqReportagens";
+  const GUARDADA = "mqReportagens" + fixo; // cada página de programa guarda a sua
   function mostrar(j: any, n: number, search: string) {
     const todos: Video[] = j.items || [];
     // o programa em curso toca no destaque
@@ -183,7 +183,7 @@ export default function reportagens(fixo = "") {
         if (vez != pedido) return;
         mostrar(j, n, search);
         // a lista sem filtros fica guardada: na próxima abertura vê-se logo
-        if (n == 1 && !search && !nomes.length && j.items?.length) localStorage.setItem(GUARDADA, JSON.stringify({ ...j, items: (j.items as Video[]).filter(gravado) }));
+        if (n == 1 && !search && (fixo ? prog == fixo : !nomes.length) && j.items?.length) localStorage.setItem(GUARDADA, JSON.stringify({ ...j, items: (j.items as Video[]).filter(gravado) }));
       })
       .catch(() => {})
       .finally(() => {
@@ -304,7 +304,7 @@ export default function reportagens(fixo = "") {
   return (aberta: boolean) => {
     if (!aberta) return parar(); // sair da página cala o vídeo
     if (!pagina) {
-      const g = !fixo && localStorage.getItem(GUARDADA);
+      const g = localStorage.getItem(GUARDADA);
       if (g) mostrar(JSON.parse(g), 1, "");
       carregar(1);
       return void (g && aCarregar(false)); // o que já se vê não fica apagado
