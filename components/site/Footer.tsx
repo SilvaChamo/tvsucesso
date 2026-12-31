@@ -11,10 +11,10 @@ export default function Footer() {
         <div className="e-con-inner">
           {" "}
           <nav className="mq-atalhos" aria-label="Atalhos">
-            <a href="https://tvsucesso.co.mz/assistir-ao-vivo/">
+            <a href="/assistir-ao-vivo">
               {"TV em directo"}
             </a>
-            <a href="https://tvsucesso.co.mz/programacao/">
+            <a href="/programacao">
               {"Programação"}
             </a>
             <a href="https://tvsucesso.co.mz/noticias/">
