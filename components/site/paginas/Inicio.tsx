@@ -155,12 +155,18 @@ export default function Inicio() {
 {" "}
 <div className={"elementor-button-wrapper"}>
 {" "}
+<div className={"mq-conta"}>
+<span className={"tvsg-np-hero-progress"} aria-hidden={"true"}>
+<span className={"tvsg-np-hero-progress-fill"} data-np-hero-progress={""}>
+</span>
+</span>
+</div>
 <a className={"elementor-button elementor-button-link elementor-size-sm"} href={"/noticia"}>
 {" "}
 <span className={"elementor-button-content-wrapper"}>
 {" "}
 <span className={"elementor-button-text"}>
-{"Ver todas"}
+{"Ver mais notícias"}
 </span>
 {" "}
 </span>
@@ -184,38 +190,6 @@ export default function Inicio() {
 <div className={"elementor-shortcode"}>
 <div className={"tvsg-np tvsg-np-hero-widget tvsg-np-theme-dark tvsg-np-hero-transparent"} data-tvsg-news-hero={""} data-interval={"12"} data-lead-id={"5150"} data-pool-b64={"W3siaWQiOjUxNTAsInRpdGxlIjoiTU/Dh0FNQklRVUUgVkFJIENPTE9DQVIgMyBNSUwgQ09OREVOQURPUyBTT0IgVklHSUzDgk5DSUEgREUgUFVMU0VJUkFTIEVMRUNUUsOTTklDQVMiLCJleGNlcnB0IjoiTyBHb3Zlcm5vIGluaWNpb3UgZXN0YSBxdWludGEtZmVpcmEsIG5hIGFudGlnYSBDYWRlaWEgQ2l2aWwsIGEgYXBsaWNhw6fDo28gZGUgcHVsc2VpcmFzIGVsZWN0csOzbmljYXMgYSBjb25kZW5hZG9zIHF1ZSByZcO6bmFtIG9zIHJlcXVpc2l0b3MgbGVnYWlzLiIsInVybCI6Imh0dHBzOlwvXC90dnN1Y2Vzc28uY28ubXpcL21vY2FtYmlxdWUtdmFpLWNvbG9jYXItMy1taWwtY29uZGVuYWRvcy1zb2ItdmlnaWxhbmNpYS1kZS1wdWxzZWlyYXMtZWxlY3Ryb25pY2FzXC8iLCJ0aHVtYiI6Imh0dHBzOlwvXC90dnN1Y2Vzc28uY28ubXpcL3dwLWNvbnRlbnRcL3VwbG9hZHNcLzIwMjZcLzEyXC8wMDBfUGFyNjAzNjcyNy03Njh4NDMyLmpwZyIsInRodW1iX2xnIjoiaHR0cHM6XC9cL3R2c3VjZXNzby5jby5telwvd3AtY29udGVudFwvdXBsb2Fkc1wvMjAyNlwvMTJcLzAwMF9QYXI2MDM2NzI3LTEwMjR4NTc2LmpwZyIsImNhdGVnb3J5IjoiVGVjbm9sb2dpYSIsImNhdGVnb3J5X3NsdWciOiJ0ZWNub2xvZ2lhIiwiY2F0ZWdvcnlfdXJsIjoiaHR0cHM6XC9cL3R2c3VjZXNzby5jby5telwvY2F0ZWdvcnlcL3RlY25vbG9naWFcLyIsImNhdF9zbHVncyI6WyJ0ZWNub2xvZ2lhIl0sImNhdF9uYW1lcyI6WyJUZWNub2xvZ2lhIl0sImRhdGVfcmVsIjoiMTggRGV6IDIwMjYiLCJkYXRlX2lzbyI6IjIwMjYtMTItMThUMTQ6NDc6MDIrMDA6MDAiLCJpc19icmVha2luZyI6ZmFsc2UsImF1dGhvciI6IlRWIFN1Y2Vzc28ifSx7ImlkIjo1MTQ3LCJ0aXRsZSI6IkNPTUFOREFOVEUgR0VSQUwgREEgUFJNIFBST01FVEUgQ0HDh0EgQU9TIFBPTMONQ0lBUyBDT1JSVVBUT1MgRFVSQU5URSBBIFFVQURSQSBGRVNUSVZBIiwiZXhjZXJwdCI6IkpvYXF1aW0gU2l2ZSByZWZvcsOnb3UgYSBuZWNlc3NpZGFkZSBkZSBpbnRlbnNpZmljYXIgYXMgbWVkaWRhcyBkZSBwcmV2ZW7Dp8OjbyBlIGNvbWJhdGUgYW9zIGZlbsOzbWVub3MgY3JpbWluYWlzLCBjb20gdmlzdGEgYSBnYXJhbnRpciBhIHNlZ3VyYW7Dp2EgZG9zIGNpZGFkw6NvcyIsInVybCI6Imh0dHBzOlwvXC90dnN1Y2Vzc28uY28ubXpcL2NvbWFuZGFudGUtZ2VyYWwtZGEtcHJtLXByb21ldGUtY2FjYS1hb3MtcG9saWNpYXMtY29ycnVwdG9zLWR1cmFudGUtYS1xdWFkcmEtZmVzdGl2YVwvIiwidGh1bWIiOiJodHRwczpcL1wvdHZzdWNlc3NvLmNvLm16XC93cC1jb250ZW50XC91cGxvYWRzXC8yMDI2XC8xMlwvQ29tYW5kYW50ZS1HZXJhbC1kYS1Qb2xpY2lhLWRhLVJlcHVibGljYS1kZS1Nb2NhbWJpcXVlLUpvYXF1aW0tU2l2ZS5qcGciLCJ0aHVtYl9sZyI6Imh0dHBzOlwvXC90dnN1Y2Vzc28uY28ubXpcL3dwLWNvbnRlbnRcL3VwbG9hZHNcLzIwMjZcLzEyXC9Db21hbmRhbnRlLUdlcmFsLWRhLVBvbGljaWEtZGEtUmVwdWJsaWNhLWRlLU1vY2FtYmlxdWUtSm9hcXVpbS1TaXZlLmpwZyIsImNhdGVnb3J5IjoiU29jaWVkYWRlIiwiY2F0ZWdvcnlfc2x1ZyI6InNvY2llZGFkZSIsImNhdGVnb3J5X3VybCI6Imh0dHBzOlwvXC90dnN1Y2Vzc28uY28ubXpcL2NhdGVnb3J5XC9zb2NpZWRhZGVcLyIsImNhdF9zbHVncyI6WyJzb2NpZWRhZGUiXSwiY2F0X25hbWVzIjpbIlNvY2llZGFkZSJdLCJkYXRlX3JlbCI6IjE4IERleiAyMDI2IiwiZGF0ZV9pc28iOiIyMDI2LTEyLTE4VDE0OjQ1OjEzKzAwOjAwIiwiaXNfYnJlYWtpbmciOmZhbHNlLCJhdXRob3IiOiJUViBTdWNlc3NvIn0seyJpZCI6NTE0MCwidGl0bGUiOiJQQU5HQUlBIEFSUkFTQSBQUk9WQVMgRE8gTUlOSVNUw4lSSU8gUMOaQkxJQ086IOKAnE7Dg08gSMOBIFbDjURFT1MgREUgTU9ORExBTkUgQSBNQU5EQVIgREVTVFJVSVLigJ0iLCJleGNlcnB0IjoiTWFyY2VsaW5vIFBhbmdhaWEsIG5vIHByb2dyYW1hIERlIEZyZW50ZSBDb20gTyBQb3ZvIGNvbnNpZGVyYSBxdWUgbyBNaW5pc3TDqXJpbyBQw7pibGljbyBmcmFjYXNzb3UgbmEgdGVudGF0aXZhIGRlIHN1c3RlbnRhciBhIGFjdXNhw6fDo28gYXRyYXbDqXMgZG9zIHbDrWRlb3PigKYiLCJ1cmwiOiJodHRwczpcL1wvdHZzdWNlc3NvLmNvLm16XC9wYW5nYWlhLWFycmFzYS1wcm92YXMtZG8tbWluaXN0ZXJpby1wdWJsaWNvLW5hby1oYS12aWRlb3MtZGUtbW9uZGxhbmUtYS1tYW5kYXItZGVzdHJ1aXJcLyIsInRodW1iIjoiaHR0cHM6XC9cL3R2c3VjZXNzby5jby5telwvd3AtY29udGVudFwvdXBsb2Fkc1wvMjAyNlwvMTJcL2ltYWdlcy0xMC5qcGVnIiwidGh1bWJfbGciOiJodHRwczpcL1wvdHZzdWNlc3NvLmNvLm16XC93cC1jb250ZW50XC91cGxvYWRzXC8yMDI2XC8xMlwvaW1hZ2VzLTEwLmpwZWciLCJjYXRlZ29yeSI6IkVudHJldmlzdGFzIiwiY2F0ZWdvcnlfc2x1ZyI6ImVudHJldmlzdGFzIiwiY2F0ZWdvcnlfdXJsIjoiaHR0cHM6XC9cL3R2c3VjZXNzby5jby5telwvY2F0ZWdvcnlcL2VudHJldmlzdGFzXC8iLCJjYXRfc2x1Z3MiOlsiZW50cmV2aXN0YXMiXSwiY2F0X25hbWVzIjpbIkVudHJldmlzdGFzIl0sImRhdGVfcmVsIjoiMTggRGV6IDIwMjYiLCJkYXRlX2lzbyI6IjIwMjYtMTItMThUMTQ6NDA6MzErMDA6MDAiLCJpc19icmVha2luZyI6ZmFsc2UsImF1dGhvciI6IlRWIFN1Y2Vzc28ifSx7ImlkIjo1MTU2LCJ0aXRsZSI6IkFOVFXDjUEgRElaIFFVRSBOVU5DQSBGT0kgQU1BTlRFIERFIFRJVE9TIEUgQUNVU0EtTyBERSBNRU5USVIiLCJleGNlcnB0IjoiRGVwb2lzIGRlIHRlcmVtIHNpZG8gYXByZXNlbnRhZGFzIGFzIHZlcnPDtWVzIGRlIEFudHXDrWEgZSBkbyBzZXUgZXgtbWFyaWRvLCBzZW5ob3IgVGl0b3MsIHNvYnJlIG8gY29uZmxpdG8gcXVlIG9zIHNlcGFyYSwgYSBub3NzYSBlcXVpcGHigKYiLCJ1cmwiOiJodHRwczpcL1wvdHZzdWNlc3NvLmNvLm16XC9hbnR1aWEtZGl6LXF1ZS1udW5jYS1mb2ktYW1hbnRlLWRlLXRpdG9zLWUtYWN1c2Etby1kZS1tZW50aXJcLyIsInRodW1iIjoiaHR0cHM6XC9cL3R2c3VjZXNzby5jby5telwvd3AtY29udGVudFwvdXBsb2Fkc1wvMjAyNlwvMTJcL21heHJlc2RlZmF1bHQtMS03Njh4NDMyLmpwZyIsInRodW1iX2xnIjoiaHR0cHM6XC9cL3R2c3VjZXNzby5jby5telwvd3AtY29udGVudFwvdXBsb2Fkc1wvMjAyNlwvMTJcL21heHJlc2RlZmF1bHQtMS0xMDI0eDU3Ni5qcGciLCJjYXRlZ29yeSI6IkVudHJldmlzdGFzIiwiY2F0ZWdvcnlfc2x1ZyI6ImVudHJldmlzdGFzIiwiY2F0ZWdvcnlfdXJsIjoiaHR0cHM6XC9cL3R2c3VjZXNzby5jby5telwvY2F0ZWdvcnlcL2VudHJldmlzdGFzXC8iLCJjYXRfc2x1Z3MiOlsiZW50cmV2aXN0YXMiXSwiY2F0X25hbWVzIjpbIkVudHJldmlzdGFzIl0sImRhdGVfcmVsIjoiMTggRGV6IDIwMjYiLCJkYXRlX2lzbyI6IjIwMjYtMTItMThUMTQ6NTA6NTIrMDA6MDAiLCJpc19icmVha2luZyI6ZmFsc2UsImF1dGhvciI6IlRWIFN1Y2Vzc28ifSx7ImlkIjo1MTQ0LCJ0aXRsZSI6IlpJTVBFVE86IEJBVEFUQVMgUkVUSVJBREFTIERPIExJWE8gRVNUw4NPIEEgU0VSIExBVkFEQVMgRSBWRU5ESURBUyBBTyBQw5pCTElDTyIsImV4Y2VycHQiOiJPIGNhc28gbGV2YW50YSBwcmVvY3VwYcOnw7VlcyBzb2JyZSBhIHNhw7pkZSBww7pibGljYSwgc29icmV0dWRvIG5lc3RhIMOpcG9jYSBmZXN0aXZhLCBlbSBxdWUgYSBwcm9jdXJhIHBvciBiYXRhdGEgYXVtZW50YSBjb25zaWRlcmF2ZWxtZW50ZS4iLCJ1cmwiOiJodHRwczpcL1wvdHZzdWNlc3NvLmNvLm16XC96aW1wZXRvLWJhdGF0YXMtcmV0aXJhZGFzLWRvLWxpeG8tZXN0YW8tYS1zZXItbGF2YWRhcy1lLXZlbmRpZGFzLWFvLXB1YmxpY29cLyIsInRodW1iIjoiaHR0cHM6XC9cL3R2c3VjZXNzby5jby5telwvd3AtY29udGVudFwvdXBsb2Fkc1wvMjAyNlwvMTJcL2ltYWdlcy0xMS5qcGVnIiwidGh1bWJfbGciOiJodHRwczpcL1wvdHZzdWNlc3NvLmNvLm16XC93cC1jb250ZW50XC91cGxvYWRzXC8yMDI2XC8xMlwvaW1hZ2VzLTExLmpwZWciLCJjYXRlZ29yeSI6IlNvY2llZGFkZSIsImNhdGVnb3J5X3NsdWciOiJzb2NpZWRhZGUiLCJjYXRlZ29yeV91cmwiOiJodHRwczpcL1wvdHZzdWNlc3NvLmNvLm16XC9jYXRlZ29yeVwvc29jaWVkYWRlXC8iLCJjYXRfc2x1Z3MiOlsic29jaWVkYWRlIl0sImNhdF9uYW1lcyI6WyJTb2NpZWRhZGUiXSwiZGF0ZV9yZWwiOiIxOCBEZXogMjAyNiIsImRhdGVfaXNvIjoiMjAyNi0xMi0xOFQxNDo0MjozNCswMDowMCIsImlzX2JyZWFraW5nIjpmYWxzZSwiYXV0aG9yIjoiVFYgU3VjZXNzbyJ9LHsiaWQiOjUxMzcsInRpdGxlIjoiQUNUSVZJU1RBIFNPQ0lBTCBESVogUVVFIEJFUk5BUkRJTk8gUkFGQUVMIMOJIFBFw4dBLUNIQVZFIE5PIEpVTEdBTUVOVE8gREUgTU9ORExBTkUiLCJleGNlcnB0IjoiTyBhY3RpdmlzdGEgY29uc2lkZXJhIGVzdHJhbmhhIGEgYXVzw6puY2lhIGRlIEJlcm5hcmRpbm8gUmFmYWVsLCBwb3IgZW50ZW5kZXIgcXVlIGVzdGUgw6kgdW1hIHBlw6dhLWNoYXZlIG5hIHByb2R1w6fDo28gZGUgcHJvdmFzIiwidXJsIjoiaHR0cHM6XC9cL3R2c3VjZXNzby5jby5telwvYWN0aXZpc3RhLXNvY2lhbC1kaXotcXVlLWJlcm5hcmRpbm8tcmFmYWVsLWUtcGVjYS1jaGF2ZS1uby1qdWxnYW1lbnRvLWRlLW1vbmRsYW5lXC8iLCJ0aHVtYiI6Imh0dHBzOlwvXC90dnN1Y2Vzc28uY28ubXpcL3dwLWNvbnRlbnRcL3VwbG9hZHNcLzIwMjZcLzEyXC9CZXJuYXJkaW5vLmpwZyIsInRodW1iX2xnIjoiaHR0cHM6XC9cL3R2c3VjZXNzby5jby5telwvd3AtY29udGVudFwvdXBsb2Fkc1wvMjAyNlwvMTJcL0Jlcm5hcmRpbm8uanBnIiwiY2F0ZWdvcnkiOiJPcGluacOjbyIsImNhdGVnb3J5X3NsdWciOiJvcGluaWFvIiwiY2F0ZWdvcnlfdXJsIjoiaHR0cHM6XC9cL3R2c3VjZXNzby5jby5telwvY2F0ZWdvcnlcL29waW5pYW9cLyIsImNhdF9zbHVncyI6WyJvcGluaWFvIl0sImNhdF9uYW1lcyI6WyJPcGluacOjbyJdLCJkYXRlX3JlbCI6IjE4IERleiAyMDI2IiwiZGF0ZV9pc28iOiIyMDI2LTEyLTE4VDE0OjM2OjEzKzAwOjAwIiwiaXNfYnJlYWtpbmciOmZhbHNlLCJhdXRob3IiOiJUViBTdWNlc3NvIn0seyJpZCI6NTE1MywidGl0bGUiOiJNSU5JU1RSTyBHQVJBTlRFIE1FRElDQU1FTlRPUyBBVMOJIDIwMjcsIE1BUyBVVEVOVEVTIERFIE1BTEVJQ0UgUVVFSVhBTS1TRSBERSBGQUxUQSIsImV4Y2VycHQiOiJBIHNpdHVhw6fDo28gbGV2YW50YSBxdWVzdGlvbmFtZW50b3Mgc29icmUgYSBkaXNwb25pYmlsaWRhZGUgZGUgbWVkaWNhbWVudG9zIG5hcyB1bmlkYWRlcyBzYW5pdMOhcmlhcywgc29icmV0dWRvIGRlcG9pcyBkZSBvIG1pbmlzdHJvIGRhIFNhw7pkZSwiLCJ1cmwiOiJodHRwczpcL1wvdHZzdWNlc3NvLmNvLm16XC9taW5pc3Ryby1nYXJhbnRlLW1lZGljYW1lbnRvcy1hdGUtMjAyNy1tYXMtdXRlbnRlcy1kZS1tYWxlaWNlLXF1ZWl4YW0tc2UtZGUtZmFsdGFcLyIsInRodW1iIjoiaHR0cHM6XC9cL3R2c3VjZXNzby5jby5telwvd3AtY29udGVudFwvdXBsb2Fkc1wvMjAyNlwvMTJcL2ltYWdlcy0xMi5qcGVnIiwidGh1bWJfbGciOiJodHRwczpcL1wvdHZzdWNlc3NvLmNvLm16XC93cC1jb250ZW50XC91cGxvYWRzXC8yMDI2XC8xMlwvaW1hZ2VzLTEyLmpwZWciLCJjYXRlZ29yeSI6IlNvY2llZGFkZSIsImNhdGVnb3J5X3NsdWciOiJzb2NpZWRhZGUiLCJjYXRlZ29yeV91cmwiOiJodHRwczpcL1wvdHZzdWNlc3NvLmNvLm16XC9jYXRlZ29yeVwvc29jaWVkYWRlXC8iLCJjYXRfc2x1Z3MiOlsic29jaWVkYWRlIl0sImNhdF9uYW1lcyI6WyJTb2NpZWRhZGUiXSwiZGF0ZV9yZWwiOiIxOCBEZXogMjAyNiIsImRhdGVfaXNvIjoiMjAyNi0xMi0xOFQxNDo0OTowNiswMDowMCIsImlzX2JyZWFraW5nIjpmYWxzZSwiYXV0aG9yIjoiVFYgU3VjZXNzbyJ9XQ=="} role={"region"} aria-label={"Destaques de Notícias"}>
 {" "}
-<div className={"tvsg-np-hero-bar"}>
-{" "}
-<div className={"tvsg-np-hero-bar-left"}>
-{" "}
-<span className={"tvsg-np-live-dot"} aria-hidden={"true"}>
-</span>
-{" "}
-<span className={"tvsg-np-hero-bar-label"}>
-{"NOTÍCIAS EM DESTAQUE"}
-</span>
-{" "}
-<span className={"tvsg-np-hero-progress"} aria-hidden={"true"}>
-<span className={"tvsg-np-hero-progress-fill"} data-np-hero-progress={""}>
-</span>
-</span>
-{" "}
-</div>
-{" "}
-<div className={"tvsg-np-hero-bar-actions"}>
-{" "}
-<button type={"button"} className={"tvsg-np-hero-ctrl"} data-np-hero-toggle={""} aria-pressed={"false"}>
-{" ❚❚ Pausar "}
-</button>
-{" "}
-<button type={"button"} className={"tvsg-np-hero-ctrl"} data-np-hero-shuffle={""}>
-{" ↻ Próxima "}
-</button>
-{" "}
-</div>
-{" "}
-</div>
-{" "}
 <div className={"tvsg-np-hero-stage"} data-np-hero-stage={""}>
 {" "}
 <article className={"tvsg-np-split tvsg-np-home-lead"}>
@@ -224,6 +198,9 @@ export default function Inicio() {
 {" "}
 <a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/mocambique-vai-colocar-3-mil-condenados-sob-vigilancia-de-pulseiras-electronicas/"}>
 {" "}
+<span className={"mq-cat"}>
+{"Tecnologia"}
+</span>
 <h2 className={"tvsg-np-h1"}>
 {"MOÇAMBIQUE VAI COLOCAR 3 MIL CONDENADOS SOB VIGILÂNCIA DE PULSEIRAS ELECTRÓNICAS"}
 </h2>
@@ -235,20 +212,20 @@ export default function Inicio() {
 <div className={"tvsg-np-meta"}>
 {" "}
 <span className={"tvsg-np-time"}>
-{"18 Dez 2026"}
-</span>
-{" "}
-<span className={"tvsg-np-sep"} aria-hidden={"true"}>
-{"|"}
-</span>
-{" "}
-<span className={"tvsg-np-cat"}>
-{"Tecnologia"}
+{"18 de Dezembro de 2026"}
 </span>
 {" "}
 </div>
 {" "}
 </a>
+<div className={"mq-setas"}>
+<button type={"button"} data-np-hero-prev={""} aria-label={"Notícia anterior"}>
+<svg viewBox={"0 0 24 24"} width={"20"} height={"20"} fill={"none"} stroke={"currentColor"} strokeWidth={"2.4"} strokeLinecap={"round"} strokeLinejoin={"round"} aria-hidden={"true"}><polyline points={"15 18 9 12 15 6"} /></svg>
+</button>
+<button type={"button"} data-np-hero-shuffle={""} aria-label={"Notícia seguinte"}>
+<svg viewBox={"0 0 24 24"} width={"20"} height={"20"} fill={"none"} stroke={"currentColor"} strokeWidth={"2.4"} strokeLinecap={"round"} strokeLinejoin={"round"} aria-hidden={"true"}><polyline points={"9 18 15 12 9 6"} /></svg>
+</button>
+</div>
 {" "}
 </div>
 {" "}
@@ -266,257 +243,6 @@ export default function Inicio() {
 {" "}
 </div>
 {" "}
-<div className={"tvsg-np-home-carousel-wrap"} data-np-home-carousel={""}>
-{" "}
-<button type={"button"} className={"tvsg-fb-nav tvsg-np-hnav tvsg-np-hprev"} aria-label={"Anterior"}>
-{" "}
-<svg viewBox={"0 0 24 24"} width={"20"} height={"20"} fill={"none"} stroke={"currentColor"} strokeWidth={"2.4"} strokeLinecap={"round"} strokeLinejoin={"round"} aria-hidden={"true"}>
-<polyline points={"15 18 9 12 15 6"} />
-</svg>
-{" "}
-</button>
-{" "}
-<div className={"tvsg-np-home-track"} data-np-home-track={""}>
-{" "}
-<article className={"tvsg-np-card tvsg-np-home-card"}>
-{" "}
-<a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/comandante-geral-da-prm-promete-caca-aos-policias-corruptos-durante-a-quadra-festiva/"}>
-{" "}
-<div className={"tvsg-np-media"}>
-{" "}
-<img className={"tvsg-np-img"} src={"/original/wp-content/uploads/2026/12/Comandante-Geral-da-Policia-da-Republica-de-Mocambique-Joaquim-Sive.webp"} alt={"COMANDANTE GERAL DA PRM PROMETE CAÇA AOS POLÍCIAS CORRUPTOS DURANTE A QUADRA FESTIVA"} loading={"lazy"} decoding={"async"} />
-{" "}
-</div>
-{" "}
-<h3 className={"tvsg-np-h4"}>
-{"COMANDANTE GERAL DA PRM PROMETE CAÇA AOS POLÍCIAS CORRUPTOS DURANTE A QUADRA FESTIVA"}
-</h3>
-{" "}
-<p className={"tvsg-np-excerpt tvsg-np-excerpt-sm"}>
-{"Joaquim Sive reforçou a necessidade de intensificar as medidas de prevenção e combate aos fenómenos criminais, com vista a garantir a segurança dos cidadãos"}
-</p>
-{" "}
-<div className={"tvsg-np-meta"}>
-{" "}
-<span className={"tvsg-np-time"}>
-{"18 Dez 2026"}
-</span>
-{" "}
-<span className={"tvsg-np-sep"} aria-hidden={"true"}>
-{"|"}
-</span>
-{" "}
-<span className={"tvsg-np-cat"}>
-{"Sociedade"}
-</span>
-{" "}
-</div>
-{" "}
-</a>
-{" "}
-</article>
-{" "}
-<article className={"tvsg-np-card tvsg-np-home-card"}>
-{" "}
-<a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/pangaia-arrasa-provas-do-ministerio-publico-nao-ha-videos-de-mondlane-a-mandar-destruir/"}>
-{" "}
-<div className={"tvsg-np-media"}>
-{" "}
-<img className={"tvsg-np-img"} src={"/original/wp-content/uploads/2026/12/images-10.webp"} alt={"PANGAIA ARRASA PROVAS DO MINISTÉRIO PÚBLICO: “NÃO HÁ VÍDEOS DE MONDLANE A MANDAR DESTRUIR”"} loading={"lazy"} decoding={"async"} />
-{" "}
-</div>
-{" "}
-<h3 className={"tvsg-np-h4"}>
-{"PANGAIA ARRASA PROVAS DO MINISTÉRIO PÚBLICO: “NÃO HÁ VÍDEOS DE MONDLANE A MANDAR DESTRUIR”"}
-</h3>
-{" "}
-<p className={"tvsg-np-excerpt tvsg-np-excerpt-sm"}>
-{"Marcelino Pangaia, no programa De Frente Com O Povo considera que o Ministério Público fracassou na tentativa de sustentar a acusação através dos vídeos…"}
-</p>
-{" "}
-<div className={"tvsg-np-meta"}>
-{" "}
-<span className={"tvsg-np-time"}>
-{"18 Dez 2026"}
-</span>
-{" "}
-<span className={"tvsg-np-sep"} aria-hidden={"true"}>
-{"|"}
-</span>
-{" "}
-<span className={"tvsg-np-cat"}>
-{"Entrevistas"}
-</span>
-{" "}
-</div>
-{" "}
-</a>
-{" "}
-</article>
-{" "}
-<article className={"tvsg-np-card tvsg-np-home-card"}>
-{" "}
-<a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/antuia-diz-que-nunca-foi-amante-de-titos-e-acusa-o-de-mentir/"}>
-{" "}
-<div className={"tvsg-np-media"}>
-{" "}
-<img className={"tvsg-np-img"} src={"/original/wp-content/uploads/2026/12/maxresdefault-1-768x432.webp"} alt={"ANTUÍA DIZ QUE NUNCA FOI AMANTE DE TITOS E ACUSA-O DE MENTIR"} loading={"lazy"} decoding={"async"} />
-{" "}
-</div>
-{" "}
-<h3 className={"tvsg-np-h4"}>
-{"ANTUÍA DIZ QUE NUNCA FOI AMANTE DE TITOS E ACUSA-O DE MENTIR"}
-</h3>
-{" "}
-<p className={"tvsg-np-excerpt tvsg-np-excerpt-sm"}>
-{"Depois de terem sido apresentadas as versões de Antuía e do seu ex-marido, senhor Titos, sobre o conflito que os separa, a nossa equipa…"}
-</p>
-{" "}
-<div className={"tvsg-np-meta"}>
-{" "}
-<span className={"tvsg-np-time"}>
-{"18 Dez 2026"}
-</span>
-{" "}
-<span className={"tvsg-np-sep"} aria-hidden={"true"}>
-{"|"}
-</span>
-{" "}
-<span className={"tvsg-np-cat"}>
-{"Entrevistas"}
-</span>
-{" "}
-</div>
-{" "}
-</a>
-{" "}
-</article>
-{" "}
-<article className={"tvsg-np-card tvsg-np-home-card"}>
-{" "}
-<a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/zimpeto-batatas-retiradas-do-lixo-estao-a-ser-lavadas-e-vendidas-ao-publico/"}>
-{" "}
-<div className={"tvsg-np-media"}>
-{" "}
-<img className={"tvsg-np-img"} src={"/original/wp-content/uploads/2026/12/images-11.webp"} alt={"ZIMPETO: BATATAS RETIRADAS DO LIXO ESTÃO A SER LAVADAS E VENDIDAS AO PÚBLICO"} loading={"lazy"} decoding={"async"} />
-{" "}
-</div>
-{" "}
-<h3 className={"tvsg-np-h4"}>
-{"ZIMPETO: BATATAS RETIRADAS DO LIXO ESTÃO A SER LAVADAS E VENDIDAS AO PÚBLICO"}
-</h3>
-{" "}
-<p className={"tvsg-np-excerpt tvsg-np-excerpt-sm"}>
-{"O caso levanta preocupações sobre a saúde pública, sobretudo nesta época festiva, em que a procura por batata aumenta consideravelmente"}
-</p>
-{" "}
-<div className={"tvsg-np-meta"}>
-{" "}
-<span className={"tvsg-np-time"}>
-{"18 Dez 2026"}
-</span>
-{" "}
-<span className={"tvsg-np-sep"} aria-hidden={"true"}>
-{"|"}
-</span>
-{" "}
-<span className={"tvsg-np-cat"}>
-{"Sociedade"}
-</span>
-{" "}
-</div>
-{" "}
-</a>
-{" "}
-</article>
-{" "}
-<article className={"tvsg-np-card tvsg-np-home-card"}>
-{" "}
-<a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/activista-social-diz-que-bernardino-rafael-e-peca-chave-no-julgamento-de-mondlane/"}>
-{" "}
-<div className={"tvsg-np-media"}>
-{" "}
-<img className={"tvsg-np-img"} src={"/original/wp-content/uploads/2026/12/Bernardino.webp"} alt={"ACTIVISTA SOCIAL DIZ QUE BERNARDINO RAFAEL É PEÇA-CHAVE NO JULGAMENTO DE MONDLANE"} loading={"lazy"} decoding={"async"} />
-{" "}
-</div>
-{" "}
-<h3 className={"tvsg-np-h4"}>
-{"ACTIVISTA SOCIAL DIZ QUE BERNARDINO RAFAEL É PEÇA-CHAVE NO JULGAMENTO DE MONDLANE"}
-</h3>
-{" "}
-<p className={"tvsg-np-excerpt tvsg-np-excerpt-sm"}>
-{"O activista considera estranha a ausência de Bernardino Rafael, por entender que este é uma peça-chave na produção de provas"}
-</p>
-{" "}
-<div className={"tvsg-np-meta"}>
-{" "}
-<span className={"tvsg-np-time"}>
-{"18 Dez 2026"}
-</span>
-{" "}
-<span className={"tvsg-np-sep"} aria-hidden={"true"}>
-{"|"}
-</span>
-{" "}
-<span className={"tvsg-np-cat"}>
-{"Opinião"}
-</span>
-{" "}
-</div>
-{" "}
-</a>
-{" "}
-</article>
-{" "}
-<article className={"tvsg-np-card tvsg-np-home-card"}>
-{" "}
-<a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/ministro-garante-medicamentos-ate-2027-mas-utentes-de-maleice-queixam-se-de-falta/"}>
-{" "}
-<div className={"tvsg-np-media"}>
-{" "}
-<img className={"tvsg-np-img"} src={"/original/wp-content/uploads/2026/12/images-12.webp"} alt={"MINISTRO GARANTE MEDICAMENTOS ATÉ 2027, MAS UTENTES DE MALEICE QUEIXAM-SE DE FALTA"} loading={"lazy"} decoding={"async"} />
-{" "}
-</div>
-{" "}
-<h3 className={"tvsg-np-h4"}>
-{"MINISTRO GARANTE MEDICAMENTOS ATÉ 2027, MAS UTENTES DE MALEICE QUEIXAM-SE DE FALTA"}
-</h3>
-{" "}
-<p className={"tvsg-np-excerpt tvsg-np-excerpt-sm"}>
-{"A situação levanta questionamentos sobre a disponibilidade de medicamentos nas unidades sanitárias, sobretudo depois de o ministro da Saúde,"}
-</p>
-{" "}
-<div className={"tvsg-np-meta"}>
-{" "}
-<span className={"tvsg-np-time"}>
-{"18 Dez 2026"}
-</span>
-{" "}
-<span className={"tvsg-np-sep"} aria-hidden={"true"}>
-{"|"}
-</span>
-{" "}
-<span className={"tvsg-np-cat"}>
-{"Sociedade"}
-</span>
-{" "}
-</div>
-{" "}
-</a>
-{" "}
-</article>
-{" "}
-</div>
-{" "}
-<button type={"button"} className={"tvsg-fb-nav tvsg-np-hnav tvsg-np-hnext"} aria-label={"Seguinte"}>
-{" "}
-<svg viewBox={"0 0 24 24"} width={"20"} height={"20"} fill={"none"} stroke={"currentColor"} strokeWidth={"2.4"} strokeLinecap={"round"} strokeLinejoin={"round"} aria-hidden={"true"}>
-<polyline points={"9 18 15 12 9 6"} />
-</svg>
-{" "}
-</button>
-{" "}
-</div>
 {" "}
 </div>
 {" "}
@@ -541,7 +267,7 @@ export default function Inicio() {
 <div className={"elementor-widget-container"}>
 {" "}
 <h2 className={"elementor-heading-title elementor-size-default"}>
-<a href={"https://tvsucesso.co.mz/noticias/"}>
+<a href={"/noticia?categoria=todas"}>
 {"Notícias"}
 </a>
 </h2>
@@ -563,7 +289,7 @@ export default function Inicio() {
 <div className={"elementor-widget-container"}>
 {" "}
 <h2 className={"elementor-heading-title elementor-size-default"}>
-<a href={"https://tvsucesso.co.mz/category/desporto/"}>
+<a href={"/noticia?categoria=desporto"}>
 {"Desporto"}
 </a>
 </h2>
@@ -581,7 +307,7 @@ export default function Inicio() {
 <div className={"elementor-widget-container"}>
 {" "}
 <h2 className={"elementor-heading-title elementor-size-default"}>
-<a href={"https://tvsucesso.co.mz/category/cultura-e-entretenimento/"}>
+<a href={"/noticia?categoria=cultura-e-entretenimento"}>
 {"cultura"}
 </a>
 </h2>
@@ -603,7 +329,7 @@ export default function Inicio() {
 <div className={"elementor-widget-container"}>
 {" "}
 <h2 className={"elementor-heading-title elementor-size-default"}>
-<a href={"https://tvsucesso.co.mz/category/internacional/"}>
+<a href={"/noticia?categoria=internacional"}>
 {"Internacional"}
 </a>
 </h2>

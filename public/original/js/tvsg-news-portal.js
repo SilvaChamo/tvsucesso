@@ -113,6 +113,7 @@
 			activeSearch = '';
 			if ( searchInput ) searchInput.value = '';
 			setActiveTab( 'all' );
+			root.closest( '.mq-categoria' )?.classList.remove( 'mq-categoria' );
 			if ( filteredView ) filteredView.style.display = 'none';
 			if ( frontpage )    frontpage.style.display    = '';
 		}
@@ -233,6 +234,14 @@
 				openCategory( tab.dataset.npCat || 'all', tab.dataset.npCatName || tab.textContent.trim() );
 			} );
 		} );
+
+		// Vindo da página inicial (/noticia?categoria=…): abre a categoria sem passar pela capa
+		const pedida = new URLSearchParams( window.location.search ).get( 'categoria' );
+		if ( pedida ) {
+			activeCat = pedida === 'todas' ? 'all' : pedida;
+			setActiveTab( activeCat );
+			fetchFiltered( 1, true, pedida === 'todas' ? 'Notícias' : '' );
+		}
 
 		jumpBtns.forEach( ( btn ) => {
 			btn.addEventListener( 'click', () => {
@@ -486,14 +495,14 @@
 		root.dataset.tvsgNpHeroReady = '1';
 
 		const stage = root.querySelector( '[data-np-hero-stage]' );
-		const pool  = decodeBase64Json( root.getAttribute( 'data-pool-b64' ) || '' );
+		const pool  = decodeBase64Json( root.getAttribute( 'data-pool-b64' ) || '' ).slice( 0, 5 );
 
 		// 1. Top Split Featured Card — Automatic Random Rotation
 		if ( stage && pool.length > 1 ) {
 			const intervalSec = parseInt( root.dataset.interval, 10 ) || 0;
 			const shuffleBtn  = root.querySelector( '[data-np-hero-shuffle]' );
 			const toggleBtn   = root.querySelector( '[data-np-hero-toggle]' );
-			const progressEl  = root.querySelector( '[data-np-hero-progress]' );
+			const progressEl  = document.querySelector( '[data-np-hero-progress]' ); // o contador fica junto ao título
 
 			let lastLeadId = parseInt( root.dataset.leadId, 10 ) || 0;
 			let isHovered  = false;
@@ -501,22 +510,46 @@
 			let elapsedMs  = 0;
 			let lastTick   = Date.now();
 
-			function pickNextLead() {
-				const candidates = shuffleArray( pool ).filter( ( a ) => a.id !== lastLeadId );
-				const withThumb  = candidates.filter( ( a ) => !! ( a.thumb_lg || a.thumb ) );
-				const chosen     = withThumb[ 0 ] || candidates[ 0 ] || pool[ 0 ];
-				if ( chosen ) lastLeadId = chosen.id;
-				return chosen;
+			// Contador: a linha longa enche com o tempo do slide; ao lado, o número de cada notícia.
+			let atual = Math.max( 0, pool.findIndex( ( a ) => a.id === lastLeadId ) );
+			const numeros = pool.map( ( a, i ) => {
+				const n = document.createElement( 'span' );
+				n.textContent = i + 1;
+				n.classList.toggle( 'is-ativo', i === atual );
+				return n;
+			} );
+			if ( progressEl ) {
+				const caixa = document.createElement( 'span' );
+				caixa.className = 'mq-contador';
+				caixa.setAttribute( 'aria-hidden', 'true' );
+				caixa.append( ...numeros );
+				progressEl.parentElement.after( caixa );
+			}
+			function encher( pct ) {
+				numeros.forEach( ( n, i ) => n.classList.toggle( 'is-ativo', i === atual ) );
+				if ( progressEl ) progressEl.style.width = `${ pct }%`;
+			}
+
+			function pickNextLead( passo ) {
+				atual = ( atual + passo + pool.length ) % pool.length;
+				encher( 0 );
+				return pool[ atual ];
 			}
 
 			function renderSplitLead( art ) {
+				// Destaque: etiqueta por cima do título e data por extenso.
+				const cat = cleanTrp( art.category || '' );
+				const d   = new Date( art.date_iso );
+				const mes = d.toLocaleDateString( 'pt-PT', { month: 'long', timeZone: 'UTC' } );
+				const data = `${ d.getUTCDate() } de ${ mes[ 0 ].toUpperCase() + mes.slice( 1 ) } de ${ d.getUTCFullYear() }`;
 				return `
 					<article class="tvsg-np-split tvsg-np-home-lead">
 						<div class="tvsg-np-split-text">
 							<a class="tvsg-np-link" href="${ escHtml( art.url ) }">
+								${ cat ? `<span class="mq-cat">${ escHtml( cat ) }</span>` : '' }
 								<h2 class="tvsg-np-h1">${ escHtml( cleanTrp( art.title ) ) }</h2>
 								${ art.excerpt ? `<p class="tvsg-np-lead-excerpt">${ escHtml( cleanTrp( art.excerpt ) ) }</p>` : '' }
-								${ buildHeroMetaHtml( art ) }
+								<div class="tvsg-np-meta"><span class="tvsg-np-time">${ data }</span></div>
 							</a>
 						</div>
 						<a class="tvsg-np-split-media" href="${ escHtml( art.url ) }">
@@ -526,14 +559,59 @@
 				`;
 			}
 
-			function rotateLeadNow() {
+			// O texto do slide entra de baixo para cima, uma linha de cada vez.
+			function entrarTexto() {
+				const texto = stage.querySelector( '.tvsg-np-split-text' );
+				if ( ! texto ) return;
+				texto.querySelectorAll( '.tvsg-np-h1, .tvsg-np-lead-excerpt' ).forEach( ( el ) => {
+					const palavras = el.textContent.trim().split( /\s+/ ).map( ( p ) => {
+						const s = document.createElement( 'span' );
+						s.className = 'mq-palavra';
+						s.textContent = p;
+						return s;
+					} );
+					el.replaceChildren( ...palavras.flatMap( ( s ) => [ s, ' ' ] ) );
+				} );
+				let linha = -1;
+				let topo  = null;
+				texto.querySelectorAll( '.mq-cat, .mq-palavra, .tvsg-np-meta' ).forEach( ( s ) => {
+					const y = Math.round( s.getBoundingClientRect().top );
+					if ( y !== topo ) { topo = y; linha++; }
+					s.style.animationDelay = `${ linha * 0.09 }s`;
+				} );
+				texto.classList.add( 'mq-entra' );
+			}
+
+			// Dissolve: a imagem nova aparece aos poucos por cima da anterior, só depois de carregada.
+			function trocarImagem( nova ) {
+				const quadro = stage.querySelector( '.tvsg-np-split-media' );
+				const caixa  = quadro.querySelector( '.tvsg-np-media' );
+				const origem = nova.querySelector( '.tvsg-np-img' );
+				quadro.href = nova.getAttribute( 'href' );
+				if ( ! origem ) return;
+				const img = document.importNode( origem, true );
+				img.decode().catch( () => {} ).then( () => {
+					if ( quadro.getAttribute( 'href' ) !== nova.getAttribute( 'href' ) ) return;
+					caixa.append( img );
+					img.animate( [ { opacity: 0 }, { opacity: 1 } ], { duration: 800, easing: 'ease-in-out' } ).onfinish = () => {
+						while ( img.previousElementSibling ) img.previousElementSibling.remove();
+					};
+				} );
+			}
+
+			function rotateLeadNow( passo = 1 ) {
 				elapsedMs = 0;
-				if ( progressEl ) progressEl.style.width = '0%';
+				encher( 0 );
 				stage.classList.add( 'is-fading' );
 				setTimeout( () => {
-					const nextArt = pickNextLead();
+					const nextArt = pickNextLead( passo );
 					if ( nextArt ) {
-						stage.innerHTML = renderSplitLead( nextArt );
+						// só o texto e a imagem mudam: os botões e o contador ficam no cartão
+						const novo = document.createElement( 'template' );
+						novo.innerHTML = renderSplitLead( nextArt );
+						stage.querySelector( '.tvsg-np-split-text > a' ).replaceWith( novo.content.querySelector( '.tvsg-np-split-text > a' ) );
+						trocarImagem( novo.content.querySelector( '.tvsg-np-split-media' ) );
+						entrarTexto();
 					}
 					requestAnimationFrame( () => stage.classList.remove( 'is-fading' ) );
 				}, 260 );
@@ -542,9 +620,12 @@
 			if ( shuffleBtn ) {
 				shuffleBtn.addEventListener( 'click', ( e ) => {
 					e.preventDefault();
-					rotateLeadNow();
+					rotateLeadNow( 1 );
 				} );
 			}
+
+			const prevBtn = root.querySelector( '[data-np-hero-prev]' );
+			if ( prevBtn ) prevBtn.addEventListener( 'click', () => rotateLeadNow( -1 ) );
 
 			if ( toggleBtn ) {
 				toggleBtn.addEventListener( 'click', ( e ) => {
@@ -569,9 +650,7 @@
 					if ( isHovered || isPaused || document.hidden ) return;
 
 					elapsedMs += dt;
-					if ( progressEl ) {
-						progressEl.style.width = `${ Math.min( 100, ( elapsedMs / periodMs ) * 100 ) }%`;
-					}
+					encher( Math.min( 100, ( elapsedMs / periodMs ) * 100 ) );
 					if ( elapsedMs >= periodMs ) {
 						rotateLeadNow();
 					}

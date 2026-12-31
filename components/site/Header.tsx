@@ -1,6 +1,9 @@
+import CinemaDireto from "./CinemaDireto";
 export default function Header() {
   return (
-    <header data-elementor-type="header" data-elementor-id="67" className="elementor elementor-67 elementor-location-header" data-elementor-post-type="elementor_library">
+    <>
+      <CinemaDireto />
+      <header data-elementor-type="header" data-elementor-id="67" className="elementor elementor-67 elementor-location-header" data-elementor-post-type="elementor_library">
       {" "}
       <div className="elementor-element elementor-element-c98014d elementor-hidden-mobile e-flex e-con-boxed e-con e-parent" data-id="c98014d" data-element_type="container" data-e-type="container" data-settings={"{\"background_background\":\"classic\",\"sticky\":\"top\",\"sticky_on\":[\"desktop\",\"tablet\",\"mobile\"],\"sticky_offset\":0,\"sticky_effects_offset\":0,\"sticky_anchor_link_offset\":0}"}>
         {" "}
@@ -331,5 +334,6 @@ export default function Header() {
       </div>
       {" "}
     </header>
+    </>
   );
 }

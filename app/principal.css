@@ -7259,3 +7259,9 @@ html body .tvsg-np-search-wrap .tvsg-np-search-input{width:100%!important;max-wi
 /* Logótipo do topo com as medidas do site mãe (medidas lá a 768, 1024, 1315, 1440 e 1920px) */
 @media(min-width:768px) and (max-width:1024px){header .elementor-element.elementor-element-36cc9ad img{width:calc(39px + (100vw - 768px)*.074)!important;height:auto!important;max-width:none!important}}
 @media(min-width:1316px){header .elementor-element.elementor-element-36cc9ad img{width:calc(37px + (min(100vw,1440px) - 1315px)*.048 + (max(100vw,1440px) - 1440px)*.0146)!important;height:auto!important;max-width:none!important}}
+
+/* Direto em cinema (CinemaDireto) */
+.mq-cinema{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#000}
+.mq-cinema[open]{display:grid;place-items:center}
+.mq-cinema iframe{width:min(100vw,(100dvh - 112px) * 16 / 9);aspect-ratio:16/9;border:0}
+.mq-cinema>button{position:absolute;top:12px;right:12px;display:grid;place-items:center;width:36px;height:36px;padding:0;border:1px solid #fff6;border-radius:6px;background:transparent;color:#fff;font:400 22px/1 Montserrat,sans-serif;cursor:pointer}
