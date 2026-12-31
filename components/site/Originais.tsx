@@ -23,7 +23,7 @@ export default function Originais() {
     lista.push("/original/js/tvsg-chat.js", "/original/js/tvsg-newsletter.js");
     for (const src of lista) {
       const s = document.createElement("script");
-      s.src = src;
+      s.src = `${src}?v=${process.env.NEXT_PUBLIC_VERSAO}`;
       s.async = false; // correm pela ordem da lista
       // o motor do banner só arranca com o "load" da página, que aqui já passou
       if (src.endsWith("sr7.js")) s.onload = () => window.dispatchEvent(new Event("load"));

@@ -10,7 +10,11 @@ export default function Pagina() {
       <script dangerouslySetInnerHTML={{ __html: `if(/^#(producao|entretenimento|reportagens|inscricao|perfis|ela|ele|programa|batidas|candidata|videos|entrevideos)/.test(location.hash))location.replace("/entretenimento"+location.search+location.hash)` }} />
       {/* pedidos já com a página, sem esperar pelo React: os scripts e as imagens do primeiro banner */}
       {["config-home.js", "js/locais.js", "js/tvsg-info-widgets.js", "js/tvsg-public.js", "js/tvsg-news-portal.js", "wp-content/plugins/revslider/public/js/libs/tptools.js", "js/banner.js", "wp-content/plugins/revslider/public/js/sr7.js"].map((f) => (
-        <link key={f} rel="preload" as="script" href={`/original/${f}`} />
+        <link key={f} rel="preload" as="script" href={`/original/${f}?v=${process.env.NEXT_PUBLIC_VERSAO}`} />
+      ))}
+      {/* o que o motor do banner pede a seguir, um de cada vez: vem já, para a tela preta durar menos */}
+      {["js/libs/webgl.js", "js/libs/effects.js"].map((f) => (
+        <link key={f} rel="preload" as="script" href={`/original/wp-content/plugins/revslider/public/${f}?ver=7.1.8`} />
       ))}
       {/* o motor do banner pede-as em modo CORS: sem o «crossOrigin» descarregavam duas vezes */}
       {["2026/12/banner_sucesso-scaled", "2026/09/Layer-1-10"].map((f) => (

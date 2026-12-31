@@ -4,6 +4,8 @@ const nextConfig = {
   // para nunca corromper a cache do "next dev" que corre em paralelo na mesma pasta.
   distDir: process.env.BUILD_CHECK ? ".next-build-check" : ".next",
   env: {
+    // muda em cada construção: vai no endereço dos scripts do site original, que assim podem ficar guardados
+    NEXT_PUBLIC_VERSAO: Date.now().toString(36),
     NEXT_PUBLIC_SUPABASE_URL:
       process.env.NEXT_PUBLIC_SUPABASE_URL ||
       "https://supabase.visualdesignmoz.com",
@@ -33,6 +35,9 @@ const nextConfig = {
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },
+      // Scripts e estilos do site original: os nossos levam «?v=» novo em cada publicação, os dos plugins não mudam
+      // só no site publicado: aqui um script mudado tem de se ver logo
+      ...(process.env.NODE_ENV === "production" ? [{ source: "/original/:ficheiro*.(js|css)", headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }] }] : []),
       {
         source: "/:ficheiro*.(webp|avif|jpg|jpeg|png|svg|gif|woff2)",
         headers: [{ key: "Cache-Control", value: "public, max-age=604800, stale-while-revalidate=86400" }],
