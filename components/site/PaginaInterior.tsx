@@ -13,8 +13,8 @@ export default function PaginaInterior({ classes, children }: { classes: string;
   return (
     <>
       <script dangerouslySetInnerHTML={{ __html: `document.body.className=${JSON.stringify(classes)}` }} />
-      {/* a 320px a fita de câmbio deixava a página deslizar 2px */}
-      <style>{"html,body{overflow-x:clip}"}</style>
+      {/* a 320px a fita de câmbio deixava a página deslizar 2px; fundo preto desde o primeiro instante, nunca branco à espera */}
+      <style>{"html,body{overflow-x:clip;background-color:#000!important}"}</style>
       <TvsgTopbarStrip />
       <EPageTransition />
       <SkipLink />

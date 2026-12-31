@@ -8,6 +8,14 @@ export default function Pagina() {
     <PaginaInterior classes="home wp-singular page-template page-template-elementor_header_footer page page-id-1648 wp-embed-responsive wp-theme-hello-elementor hello-elementor-default elementor-default elementor-template-full-width elementor-kit-41 elementor-page elementor-page-1648">
       {/* o painel e os atalhos antigos («/#producao», «/#perfis»…) vivem agora no Entretenimento */}
       <script dangerouslySetInnerHTML={{ __html: `if(/^#(producao|entretenimento|reportagens|inscricao|perfis|ela|ele|programa|batidas|candidata|videos|entrevideos)/.test(location.hash))location.replace("/entretenimento"+location.search+location.hash)` }} />
+      {/* pedidos já com a página, sem esperar pelo React: os scripts e as imagens do primeiro banner */}
+      {["config-home.js", "js/locais.js", "js/tvsg-info-widgets.js", "js/tvsg-public.js", "js/tvsg-news-portal.js", "wp-content/plugins/revslider/public/js/libs/tptools.js", "js/banner.js", "wp-content/plugins/revslider/public/js/sr7.js"].map((f) => (
+        <link key={f} rel="preload" as="script" href={`/original/${f}`} />
+      ))}
+      {/* o motor do banner pede-as em modo CORS: sem o «crossOrigin» descarregavam duas vezes */}
+      {["2026/12/banner_sucesso-scaled", "2026/09/Layer-1-10"].map((f) => (
+        <link key={f} rel="preload" as="image" crossOrigin="anonymous" href={`/original/wp-content/uploads/${f}.webp`} />
+      ))}
       <Inicio />
     </PaginaInterior>
   );

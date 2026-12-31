@@ -3080,3 +3080,14 @@ body.admin-bar .tvsg-ns-progress {
 
 /* setas do original (42px) */
 html body [data-id="1e28c90"] .tvsg-fb-nav{width:42px!important;height:42px!important;min-height:42px!important}
+
+/* Lugar guardado para o que os scripts enchem (banner e grelha do dia), para nada saltar. As alturas são as
+   que eles próprios dão em cada largura */
+.elementor-1648 .elementor-element-fa7948c .revslider{min-height:111.25vw}
+@media (min-width:481px){.elementor-1648 .elementor-element-fa7948c .revslider{min-height:64.27vw}}
+@media (min-width:779px){.elementor-1648 .elementor-element-fa7948c .revslider{min-height:43.75vw}}
+@media (min-width:1024px){.elementor-1648 .elementor-element-fa7948c .revslider{min-height:min(50vw,800px)}}
+.elementor-1648 .elementor-element-7ae0855{min-height:206px}
+@media (min-width:600px){.elementor-1648 .elementor-element-7ae0855{min-height:min(calc(214px + 2.4vw),257px)}}
+/* o script esconde o rodapé dos carrosséis mal arranca: nasce escondido, para nada encolher */
+.elementor-1648 .tvsg-carousel-footer{display:none!important}

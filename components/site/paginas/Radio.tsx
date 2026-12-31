@@ -32,7 +32,7 @@ export default function Radio() {
 {" "}
 <div className={"elementor-widget-container"}>
 {" "}
-<div className={"cstrEmbed"} data-type={"newStreamPlayer"} data-publictoken={"6be4b63c-1f81-4488-9f34-4b000535f73f"} data-theme={"light"} data-color={"6C2BDD"} data-channelid={""} data-rendered={"false"}>
+<div className={"cstrEmbed"} data-type={"newStreamPlayer"} data-publictoken={"6be4b63c-1f81-4488-9f34-4b000535f73f"} data-theme={"dark"} data-color={"6C2BDD"} data-channelid={""} data-rendered={"false"}>
 {" "}
 <a href={"https://www.caster.fm"}>
 {"Shoutcast Hosting"}
