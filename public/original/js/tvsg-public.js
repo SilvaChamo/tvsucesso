@@ -16,6 +16,30 @@
 	// ─────────────────────────────────────────────────────────────
 	const CFG = window.tvsgConfig || {};
 	const REST   = CFG.restBase || '/wp-json/tv-schedule/v1';
+
+	// A grelha de hoje vê-se logo com a cópia guardada neste aparelho (o «No ar» calculado agora); quando a
+	// resposta chega só se volta a desenhar se alguma coisa mudou, para não piscar
+	function grelhaDeHoje( mostrar ) {
+		const [ dia, agora ] = new Date().toLocaleString( 'sv-SE', { timeZone: 'Africa/Maputo' } ).split( ' ' );
+		const hora = agora.slice( 0, 5 );
+		let antes = '';
+		const pintar = ( lista ) => {
+			const l = lista.map( p => ( { ...p, status: ( p.end > p.start ? p.end : '24:00' ) <= hora ? 'past' : p.start <= hora ? 'live' : 'upcoming' } ) );
+			const chave = JSON.stringify( l.map( p => [ p.id, p.start, p.status, p.title, p.poster ] ) );
+			if ( chave !== antes ) { antes = chave; mostrar( l ); }
+		};
+		try {
+			const g = JSON.parse( localStorage.getItem( 'mqGrelha' ) );
+			if ( g && g.dia === dia ) pintar( g.lista );
+		} catch ( e ) {}
+		return fetch( `/api/grelha-do-dia?date=${ dia }` )
+			.then( r => r.json() )
+			.then( d => {
+				const lista = d.channels[0].programs;
+				try { localStorage.setItem( 'mqGrelha', JSON.stringify( { dia, lista } ) ); } catch ( e ) {}
+				pintar( lista );
+			} );
+	}
 	const NONCE  = CFG.nonce || '';
 	const I18N   = CFG.i18n || {};
 	const PX_MIN       = parseInt( CFG.pxPerMin, 10 ) || 3;
@@ -213,7 +237,11 @@
 		} );
 
 		const active = tabsEl.querySelector( '.is-active' );
-		if ( active ) active.scrollIntoView( { inline: 'center', block: 'nearest', behavior: 'smooth' } );
+		// só a fila dos dias desliza: o «scrollIntoView» fazia a página saltar sozinha ao abrir
+		if ( active ) {
+			const a = active.getBoundingClientRect(), f = tabsEl.getBoundingClientRect();
+			tabsEl.scrollBy( { left: a.left - f.left - ( f.width - a.width ) / 2 } );
+		}
 	}
 
 	// ─────────────────────────────────────────────────────────────
@@ -1037,10 +1065,8 @@
 
 		const fila = root.querySelector( '.tvsg-programs-carousel-track' );
 		if ( fila ) {
-			fetch( `/api/grelha-do-dia?date=${ new Date().toLocaleDateString( 'en-CA', { timeZone: 'Africa/Maputo' } ) }` )
-				.then( r => r.json() )
-				.then( d => {
-					const hoje = d.channels[0].programs.filter( p => p.status !== 'past' ).map( p => ( { ...p, poster: leve( p.poster ) } ) );
+			grelhaDeHoje( ( lista ) => {
+					const hoje = lista.filter( p => p.status !== 'past' ).map( p => ( { ...p, poster: leve( p.poster ) } ) );
 					if ( ! hoje.length ) return;
 					fila.innerHTML = '';
 					hoje.forEach( ( p ) => {
@@ -1073,7 +1099,7 @@
 						bindProgramCard( card );
 					} );
 					fila.dataset.final = '1';
-				} )
+			} )
 				.catch( () => {} );
 		}
 
@@ -1170,10 +1196,7 @@
 				loadWrap.style.display = 'none';
 				gridEl.dataset.final = '1';
 			};
-			fetch( `/api/grelha-do-dia?date=${ new Date().toLocaleDateString( 'en-CA', { timeZone: 'Africa/Maputo' } ) }` )
-				.then( r => r.json() )
-				.then( d => mostrarTodos( d.channels[0].programs ) )
-				.catch( () => mostrarTodos( [] ) );
+			grelhaDeHoje( mostrarTodos ).catch( () => gridEl.dataset.final || mostrarTodos( [] ) );
 
 			if ( btnEl ) {
 				btnEl.addEventListener( 'click', ( e ) => {

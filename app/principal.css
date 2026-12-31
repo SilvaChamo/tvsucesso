@@ -7249,8 +7249,11 @@ html body .tvsg-np-search-wrap{flex:0 0 360px;width:360px;max-width:360px}
 html body .tvsg-np-search-wrap .tvsg-np-search-input{width:100%!important;max-width:none!important;height:36px;box-sizing:border-box}
 }
 
-/* a grelha da Programação só aparece já com a lista final, para não se ver a troca (aos 4s aparece de qualquer modo) */
+/* a grelha da Programação só aparece já com a lista final, para não se ver a troca (aos 12s aparece de qualquer modo, sem o «No ar agora» antigo) */
 @keyframes mqMostra{to{visibility:visible}}
-.tvsg-programs-grid:not([data-final]){visibility:hidden;animation:mqMostra 0s 4s forwards}
+.tvsg-programs-grid:not([data-final]){visibility:hidden;animation:mqMostra 0s 12s forwards}
 /* o mesmo na fila «No ar agora» da página inicial */
-.tvsg-programs-carousel-track:not([data-final]){visibility:hidden;animation:mqMostra 0s 4s forwards}
+.tvsg-programs-carousel-track:not([data-final]){visibility:hidden;animation:mqMostra 0s 12s forwards}
+:is(.tvsg-programs-grid,.tvsg-programs-carousel-track):not([data-final]) .tvsg-card-live-badge{display:none}
+/* o banner mostra logo a primeira imagem, enquanto o motor não arranca (antes ficava um vazio) */
+.elementor-1648 .elementor-element-fa7948c .revslider{background:#000 url(/original/wp-content/uploads/2026/09/Layer-1-10.webp) center/cover no-repeat}
