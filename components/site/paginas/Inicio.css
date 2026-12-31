@@ -3085,8 +3085,8 @@ html body [data-id="1e28c90"] .tvsg-fb-nav{width:42px!important;height:42px!impo
    que eles próprios dão em cada largura */
 .elementor-1648 .elementor-element-fa7948c .revslider{min-height:111.25vw}
 @media (min-width:481px){.elementor-1648 .elementor-element-fa7948c .revslider{min-height:64.27vw}}
-@media (min-width:779px){.elementor-1648 .elementor-element-fa7948c .revslider{min-height:43.75vw}}
-@media (min-width:1024px){.elementor-1648 .elementor-element-fa7948c .revslider{min-height:min(50vw,800px)}}
+@media (min-width:779px){.elementor-1648 .elementor-element-fa7948c .revslider{min-height:38.75vw}}
+@media (min-width:1025px){.elementor-1648 .elementor-element-fa7948c .revslider{min-height:min(50vw,800px)}}
 .elementor-1648 .elementor-element-7ae0855{min-height:206px}
 @media (min-width:600px){.elementor-1648 .elementor-element-7ae0855{min-height:min(calc(214px + 2.4vw),257px)}}
 /* o script esconde o rodapé dos carrosséis mal arranca: nasce escondido, para nada encolher */
