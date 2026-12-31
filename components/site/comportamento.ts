@@ -729,6 +729,8 @@ export default function arrancar() {
     const t = (e.target as any)!.closest("[data-go],.mq-eye,a");
     if (!t) return;
     if (t.matches("a:not(.mq-fb)")) {
+      // as ligações para outras páginas do site («Página inicial», «Programação»…) seguem normalmente
+      if (!t.dataset.go && /^\/(?!\/)/.test(t.getAttribute("href") || "")) return;
       e.preventDefault();
       if (!t.dataset.go) return;
     }
