@@ -121,8 +121,6 @@ export default function reportagens() {
     rodape.style.display = temMais || sobra.length ? "" : "none";
   };
 
-  const tocarDestaque = () => destaque.querySelector<HTMLElement>(".tvsg-yt-card")?.click();
-
   const GUARDADA = "mqReportagens";
   function mostrar(j: any, n: number, search: string) {
     const todos: Video[] = j.items || [];
@@ -152,9 +150,6 @@ export default function reportagens() {
     pagina = n;
     temMais = !!j.has_more;
     encher();
-    // depois de escolher categoria ou programa, o último toca logo
-    // o mesmo para o programa em curso
-    if ((tocarLogo || (noAr && sec!.classList.contains("on"))) && !aTocar()) tocarDestaque();
     tocarLogo = false;
     const total = sec!.querySelectorAll(".tvsg-yt-card").length;
     vazio.style.display = total ? "none" : "block";
@@ -209,7 +204,7 @@ export default function reportagens() {
         if (primeiroNovo && primeiroNovo.id != antigo.id) {
           destaque.replaceChildren(cartao(primeiroNovo, true));
           if (gravado(antigo)) grelha.prepend(cartao(antigo, false));
-          return tocarDestaque();
+          return;
         }
         for (const v of (j.items as Video[]).filter(gravado)) {
           if (v.id == antigo.id || ja.has(v.id)) break;
@@ -307,6 +302,5 @@ export default function reportagens() {
       carregar(1);
       return void (g && aCarregar(false)); // o que já se vê não fica apagado
     }
-    if (destaque.querySelector(".is-live") && !aTocar()) tocarDestaque(); // voltar à página retoma o directo
   };
 }
