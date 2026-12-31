@@ -7249,16 +7249,8 @@ html body .tvsg-np-search-wrap{flex:0 0 360px;width:360px;max-width:360px}
 html body .tvsg-np-search-wrap .tvsg-np-search-input{width:100%!important;max-width:none!important;height:36px;box-sizing:border-box}
 }
 
-/* Páginas públicas: o efeito de entrada do painel, UMA só vez, ao abrir. Vai nos blocos que os scripts não
-   reescrevem (os cartões entram com o bloco): nos cartões voltava a piscar sempre que a lista era redesenhada */
-@keyframes mqItemEntra{from{opacity:0;transform:translateY(14px)}}
-@media (prefers-reduced-motion:no-preference){
-:is([data-elementor-type="wp-page"]>.e-con,[data-elementor-type="footer"]>.e-con,.mq-top,.tvsg-yt-filter-bar):not(#mq-producao *){animation:mqItemEntra .45s ease-out backwards}
-}
 /* a grelha da Programação só aparece já com a lista final, para não se ver a troca (aos 4s aparece de qualquer modo) */
 @keyframes mqMostra{to{visibility:visible}}
 .tvsg-programs-grid:not([data-final]){visibility:hidden;animation:mqMostra 0s 4s forwards}
-/* o mesmo na fila «No ar agora» da página inicial (só opacidade: a fila usa «transform» para deslizar) */
+/* o mesmo na fila «No ar agora» da página inicial */
 .tvsg-programs-carousel-track:not([data-final]){visibility:hidden;animation:mqMostra 0s 4s forwards}
-.tvsg-programs-carousel-track[data-final]{animation:mqLetras .45s ease-out backwards}
-@media (prefers-reduced-motion:no-preference){.tvsg-programs-grid[data-final]{animation:mqItemEntra .45s ease-out backwards}}
