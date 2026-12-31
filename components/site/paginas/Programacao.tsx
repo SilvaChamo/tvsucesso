@@ -1,6 +1,7 @@
 // Gerado a partir da página original (programacao): mesma marcação e classes
 /* eslint-disable @next/next/no-img-element */
 import "./Programacao.css";
+import FiltrosProgramacao from "@/components/site/FiltrosProgramacao";
 
 export default function Programacao() {
   return (
@@ -20,26 +21,6 @@ export default function Programacao() {
 {" "}
 </div>
 {" "}
-<div className={"elementor-element elementor-element-a4c6560 e-flex e-con-boxed e-con e-parent"} data-id={"a4c6560"} data-element_type={"container"} data-e-type={"container"} data-settings={"{\"background_background\":\"classic\"}"}>
-{" "}
-<div className={"e-con-inner"}>
-{" "}
-<div className={"elementor-element elementor-element-a8edc38 elementor-widget elementor-widget-heading"} data-id={"a8edc38"} data-element_type={"widget"} data-e-type={"widget"} data-widget_type={"heading.default"}>
-{" "}
-<div className={"elementor-widget-container"}>
-{" "}
-<h2 className={"elementor-heading-title elementor-size-default"}>
-{"Programas de sucesso"}
-</h2>
-{" "}
-</div>
-{" "}
-</div>
-{" "}
-</div>
-{" "}
-</div>
-{" "}
 <div className={"elementor-element elementor-element-91b5961 e-flex e-con-boxed e-con e-parent"} data-id={"91b5961"} data-element_type={"container"} data-e-type={"container"} data-settings={"{\"background_background\":\"classic\"}"}>
 {" "}
 <div className={"e-con-inner"}>
@@ -49,6 +30,7 @@ export default function Programacao() {
 <div className={"elementor-widget-container"}>
 {" "}
 <div className={"elementor-shortcode"}>
+<FiltrosProgramacao />
 <div className={"tvsg-programs-catalog tvsg-programs-mode-grid"} data-tvsg-programs={""} data-layout={"grid"} data-channel-id={"1"} data-per-page={"12"} data-total={"139"} style={{"--tvsg-catalog-cols": "4"} as React.CSSProperties} role={"region"} aria-label={"Todos os Programas"}>
 {" "}
 <div className={"tvsg-programs-grid"}>

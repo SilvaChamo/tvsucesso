@@ -6,9 +6,8 @@
  */
 
 /* global tvsgConfig */
-	const LOCAIS = {"channels4_banner-1": "/original/wp-content/uploads/2024/04/channels4_banner-1.webp", "428496033_343500558710986_8689557568465378308_n-1024x576": "/original/wp-content/uploads/2024/04/428496033_343500558710986_8689557568465378308_n-1024x576.webp", "434462797_368125792915129_8230478308566859956_n": "/original/wp-content/uploads/2024/04/434462797_368125792915129_8230478308566859956_n.webp", "428469724_344402655287443_3405210971096295727_n-1024x576": "/original/wp-content/uploads/2024/04/428469724_344402655287443_3405210971096295727_n-1024x576.webp", "434023431_371403792587329_8618063818984040898_n-1024x1024": "/original/wp-content/uploads/2024/04/434023431_371403792587329_8618063818984040898_n-1024x1024.webp", "431173008_354289124298796_2411409879668914831_n-1024x576": "/original/wp-content/uploads/2024/04/431173008_354289124298796_2411409879668914831_n-1024x576.webp", "336807564_896132041502054_8736725028678111564_n": "/original/wp-content/uploads/bb_medias/2024/04/336807564_896132041502054_8736725028678111564_n.webp", "Layer-0-1-1405x1536": "/original/wp-content/uploads/2026/09/Layer-0-1-1405x1536.webp", "cropped-692079691_978024738591895_6755737602162378648_n-150x150": "/original/wp-content/uploads/2026/09/cropped-692079691_978024738591895_6755737602162378648_n-150x150.webp", "Layer-1-10": "/original/wp-content/uploads/2026/09/Layer-1-10.webp", "745595581_1338710734519293_615350957218332717_n": "/original/wp-content/uploads/2026/09/745595581_1338710734519293_615350957218332717_n.webp", "Layer-0-1-11x12": "/original/wp-content/uploads/2026/09/Layer-0-1-11x12.webp", "Layer-0-1": "/original/wp-content/uploads/2026/09/Layer-0-1.webp", "Layer-0-1-937x1024": "/original/wp-content/uploads/2026/09/Layer-0-1-937x1024.webp", "792821004_1490384039575690_6678057911226111482_n": "/original/wp-content/uploads/2026/09/792821004_1490384039575690_6678057911226111482_n.webp", "Screenshot-2026-12-15-at-12.50.34-1024x579": "/original/wp-content/uploads/2026/09/Screenshot-2026-12-15-at-12.50.34-1024x579.webp", "Screenshot-2026-12-15-at-13.13.52-1024x579": "/original/wp-content/uploads/2026/09/Screenshot-2026-12-15-at-13.13.52-1024x579.webp", "Screenshot-2026-12-15-at-13.14.57-1024x579": "/original/wp-content/uploads/2026/09/Screenshot-2026-12-15-at-13.14.57-1024x579.webp", "Forca-de-Mulher-virada_9ae94751d74584f4893cb00daa8740797208fac4": "/original/wp-content/uploads/2026/09/Forca-de-Mulher-virada_9ae94751d74584f4893cb00daa8740797208fac4.webp", "maxresdefault": "/original/wp-content/uploads/2026/09/maxresdefault.webp", "Layer-0-1-768x839": "/original/wp-content/uploads/2026/09/Layer-0-1-768x839.webp", "Layer-0-1-274x300": "/original/wp-content/uploads/2026/09/Layer-0-1-274x300.webp", "Screenshot-2026-12-15-at-12.55.33-1024x579": "/original/wp-content/uploads/2026/09/Screenshot-2026-12-15-at-12.55.33-1024x579.webp", "images-9": "/original/wp-content/uploads/2026/09/images-9.webp", "Screenshot-2026-12-15-at-12.51.44-1024x579": "/original/wp-content/uploads/2026/09/Screenshot-2026-12-15-at-12.51.44-1024x579.webp", "Comandante-Geral-da-Policia-da-Republica-de-Mocambique-Joaquim-Sive": "/original/wp-content/uploads/2026/12/Comandante-Geral-da-Policia-da-Republica-de-Mocambique-Joaquim-Sive.webp", "fb-video-4229-768x432": "/original/wp-content/uploads/2026/12/fb-video-4229-768x432.webp", "banner_sucesso-scaled": "/original/wp-content/uploads/2026/12/banner_sucesso-scaled.webp", "fb-video-4237-768x432": "/original/wp-content/uploads/2026/12/fb-video-4237-768x432.webp", "000_Par6036727-768x432": "/original/wp-content/uploads/2026/12/000_Par6036727-768x432.webp", "images-12": "/original/wp-content/uploads/2026/12/images-12.webp", "fb-video-4231-768x432": "/original/wp-content/uploads/2026/12/fb-video-4231-768x432.webp", "Bernardino": "/original/wp-content/uploads/2026/12/Bernardino.webp", "images-11": "/original/wp-content/uploads/2026/12/images-11.webp", "fb-video-4221-768x432": "/original/wp-content/uploads/2026/12/fb-video-4221-768x432.webp", "fb-video-4233-768x432": "/original/wp-content/uploads/2026/12/fb-video-4233-768x432.webp", "fb-video-4235-768x432": "/original/wp-content/uploads/2026/12/fb-video-4235-768x432.webp", "cddc637e79037575dafe839f050df57d40999f83f52d1210d165093d9c3148ed-1024x768": "/original/wp-content/uploads/2026/12/cddc637e79037575dafe839f050df57d40999f83f52d1210d165093d9c3148ed-1024x768.webp", "images-10": "/original/wp-content/uploads/2026/12/images-10.webp", "maxresdefault-1-768x432": "/original/wp-content/uploads/2026/12/maxresdefault-1-768x432.webp", "maxresdefault-1-1024x576": "/original/wp-content/uploads/2026/12/maxresdefault-1-1024x576.webp", "469176713_881659147497756_7014752558009858936_n": "/original/wp-content/uploads/2026/12/469176713_881659147497756_7014752558009858936_n.webp", "images-8": "/original/wp-content/uploads/2026/12/images-8.webp", "000_Par6036727-1024x576": "/original/wp-content/uploads/2026/12/000_Par6036727-1024x576.webp", "1566ed99daaecc3f26cea7af529e05b5": "/original/wp-content/uploads/revslider/o/1/1566ed99daaecc3f26cea7af529e05b5.webp", "d301a08659e0308e8d16cec1cb133953": "/original/wp-content/uploads/revslider/o/1/d301a08659e0308e8d16cec1cb133953.webp", "banner_sucesso-scaled_nav_slider": "/original/wp-content/uploads/revslider/slider-1/banner_sucesso-scaled_nav_slider.webp", "banner_sucesso-scaled_sthumb": "/original/wp-content/uploads/revslider/slider-1/banner_sucesso-scaled_sthumb.webp"};
-	// o cartaz que já está no projecto, leve, em vez do do site antigo
-	const leve = ( u ) => LOCAIS[ String( u || '' ).split( '/' ).pop().replace( /\.\w+$/, '' ) ] || u;
+		// o cartaz que já está no projecto, leve, em vez do do site antigo
+	const leve = ( u ) => ( window.tvsgLeve ? window.tvsgLeve( u ) : u );
 ( function () {
 	'use strict';
 
@@ -348,7 +347,7 @@
 			const chanEl = document.createElement( 'div' );
 			chanEl.className = 'tvsg-channel-item';
 			chanEl.innerHTML = `
-				${ channel.logo ? `<img src="${escAttr(channel.logo)}" class="tvsg-channel-logo" alt="">` : '' }
+				${ channel.logo ? `<img src="${escAttr( leve( channel.logo ) )}" class="tvsg-channel-logo" alt="">` : '' }
 				<div class="tvsg-channel-info-text">
 					<span class="tvsg-channel-title">Canal</span>
 					<span class="tvsg-channel-number">${escHtml(channel.id)}</span>
@@ -401,7 +400,7 @@
 				const chHeader = document.createElement( 'div' );
 				chHeader.className = 'tvsg-mobile-channel-header';
 				chHeader.innerHTML = `
-					${ channel.logo ? `<img src="${ escAttr( channel.logo ) }" alt="" class="tvsg-channel-logo" />` : '' }
+					${ channel.logo ? `<img src="${ escAttr( leve( channel.logo ) ) }" alt="" class="tvsg-channel-logo" />` : '' }
 					<span>${ escHtml( channel.name || ( 'Canal ' + channel.id ) ) }</span>
 				`;
 				listEl.appendChild( chHeader );
@@ -1073,6 +1072,7 @@
 					fila.appendChild( card );
 						bindProgramCard( card );
 					} );
+					fila.dataset.final = '1';
 				} )
 				.catch( () => {} );
 		}
@@ -1153,18 +1153,27 @@
 				}
 			}
 
+			// Todos os programas, cada um uma vez: primeiro os de hoje que ainda não passaram, depois os outros
+			const chave = p => String( p.title ).normalize( 'NFKD' ).replace( /[\u0300-\u036f]/g, '' ).toLowerCase().trim();
+			const guardados = [ ...[ ...gridEl.querySelectorAll( '[data-tvsg-program]' ) ].map( c => JSON.parse( c.dataset.tvsgProgram ) ), ...remaining ];
+			const mostrarTodos = ( hoje ) => {
+				const vistos = new Set();
+				remaining = [
+					...hoje.filter( p => p.status !== 'past' ).map( p => ( { ...p, is_live: p.status === 'live' } ) ),
+					...hoje.filter( p => p.status === 'past' ).map( p => ( { ...p, is_live: false } ) ),
+					// os que hoje não dão: a hora guardada já traz o dia
+					...guardados.map( p => ( { ...p, is_live: false } ) ),
+				].filter( p => ! vistos.has( chave( p ) ) && vistos.add( chave( p ) ) );
+				total = remaining.length;
+				gridEl.innerHTML = '';
+				while ( remaining.length ) appendNextBatch();
+				loadWrap.style.display = 'none';
+				gridEl.dataset.final = '1';
+			};
 			fetch( `${ REST }/programs?date=${ new Date().toLocaleDateString( 'en-CA', { timeZone: 'Africa/Maputo' } ) }` )
 				.then( r => r.json() )
-				.then( d => {
-					const hoje = d.channels[0].programs.filter( p => p.status !== 'past' ).map( p => ( { ...p, poster: leve( p.poster ) } ) );
-					if ( ! hoje.length ) return;
-					total = hoje.length;
-					remaining = hoje.map( p => ( { ...p, is_live: p.status === 'live' } ) );
-					gridEl.innerHTML = '';
-					loadWrap.style.display = '';
-					appendNextBatch();
-				} )
-				.catch( () => {} );
+				.then( d => mostrarTodos( d.channels[0].programs ) )
+				.catch( () => mostrarTodos( [] ) );
 
 			if ( btnEl ) {
 				btnEl.addEventListener( 'click', ( e ) => {
@@ -1453,7 +1462,7 @@
 			card.innerHTML = `
 				<div class="tvsg-fb-thumb-wrap">
 					${ vid.poster
-						? `<img class="tvsg-fb-thumb" src="${ escAttr( vid.poster ) }" alt="${ escAttr( vid.title ) }" loading="lazy" decoding="async" />`
+						? `<img class="tvsg-fb-thumb" src="${ escAttr( leve( vid.poster ) ) }" alt="${ escAttr( vid.title ) }" loading="lazy" decoding="async" />`
 						: `<div class="tvsg-fb-thumb-placeholder" aria-hidden="true"><svg viewBox="0 0 24 24" width="38" height="38" fill="currentColor"><path d="M22 12c0-5.523-4.477-10-10-10S2 6.477 2 12c0 4.991 3.657 9.128 8.438 9.878v-6.987h-2.54V12h2.54V9.797c0-2.506 1.492-3.89 3.777-3.89 1.094 0 2.238.195 2.238.195v2.46h-1.26c-1.243 0-1.63.771-1.63 1.562V12h2.773l-.443 2.89h-2.33v6.988C18.343 21.128 22 16.991 22 12z"/></svg></div>` }
 					<span class="tvsg-fb-play-btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
 					${ vid.duration ? `<span class="tvsg-fb-duration">${ escHtml( vid.duration ) }</span>` : '' }
@@ -1829,7 +1838,7 @@
 
 			card.innerHTML = `
 				<div class="tvsg-yt-thumb-wrap">
-					<img class="tvsg-yt-thumb" src="${ escAttr( vid.thumbnail ) }" alt="${ escAttr( vid.title ) }" loading="lazy" decoding="async" />
+					<img class="tvsg-yt-thumb" src="${ escAttr( leve( vid.thumbnail ) ) }" alt="${ escAttr( vid.title ) }" loading="lazy" decoding="async" />
 					<span class="tvsg-yt-play-btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
 					${ badgeHtml }
 				</div>
@@ -1862,7 +1871,7 @@
 
 			card.innerHTML = `
 				<div class="tvsg-yt-featured-media">
-					<img class="tvsg-yt-thumb" src="${ escAttr( thumbSrc ) }" data-fallback-src="${ escAttr( vid.thumbnail ) }" alt="${ escAttr( vid.title ) }" loading="eager" decoding="async" />
+					<img class="tvsg-yt-thumb" src="${ escAttr( leve( thumbSrc ) ) }" data-fallback-src="${ escAttr( leve( vid.thumbnail ) ) }" alt="${ escAttr( vid.title ) }" loading="eager" decoding="async" />
 					<span class="tvsg-yt-play-btn tvsg-yt-featured-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg></span>
 					${ mediaBadge }
 				</div>

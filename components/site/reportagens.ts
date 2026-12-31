@@ -3,8 +3,7 @@ import { abrirLeitor, comSom, embutir, esc, icone, PLAY, type Video } from "./le
 
 /** Galeria da página Reportagens, igual à do site oficial. Devolve a função que carrega os vídeos ao entrar nela */
 
-// os programas desta aba: Notícias e Debate (os restantes estão no Entretenimento)
-const PROGRAMAS = (programasBase as { nome: string; genero: string }[]).filter((p) => ["Debate", "Notícias"].includes(p.genero));
+const TODOS = programasBase as { nome: string; genero: string }[];
 const simples = (t: string) => t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 // «há 3 h», «há 2 dias»… em horas, para juntar os programas do mais novo para o mais antigo
 const idade = (q = "") => {
@@ -16,7 +15,11 @@ const idade = (q = "") => {
 // sem duração ainda está no ar: só vai para o destaque, a grelha leva os gravados
 const gravado = (v: Video) => !v.is_live && !!v.duration;
 
-export default function reportagens() {
+// «fixo»: a página de um programa, que é esta mesma galeria já com ele escolhido
+export default function reportagens(fixo = "") {
+  // os programas desta aba: Notícias e Debate (os restantes estão no Entretenimento); na página de um programa, todos
+  const PROGRAMAS = fixo ? TODOS : TODOS.filter((p) => ["Debate", "Notícias"].includes(p.genero));
+  const catFixa = TODOS.find((p) => p.nome == fixo)?.genero || "";
   const sec = document.getElementById("mq-reportagens");
   if (!sec) return (_aberta: boolean) => {};
   const um = <T extends HTMLElement = HTMLElement>(s: string) => sec.querySelector<T>(s)!,
@@ -35,8 +38,8 @@ export default function reportagens() {
     temMais = false,
     anteriores = 0, // quantos programas já acabaram no destaque
     tocarLogo = false,
-    cat = "",
-    prog = "",
+    cat = catFixa,
+    prog = fixo,
     sobra: Video[] = []; // a fonte dá 13 de cada vez; a grelha cresce de 12 em 12
 
   // o programa acabou: o destaque passa à repetição do anterior
@@ -166,8 +169,10 @@ export default function reportagens() {
     const pedir = (termo: string, extra: Record<string, string> = {}) => ler({ reportagens: "1", source: "all", search: termo, page: String(n), per_page: "16", ...extra });
     // com filtro, procura-se cada programa pelo nome e junta-se tudo
     const nomes = prog ? [prog] : cat ? PROGRAMAS.filter((p) => p.genero == cat).map((p) => p.nome) : [];
+    // o que está no ar só vem na lista geral; junta-se ao programa a que pertence
+    const noAr = () => pedir("").then((j) => (j.items as Video[]).filter((v) => v.is_live && nomes.some((nome) => simples(v.title).includes(simples(nome))))).catch(() => [] as Video[]);
     const resposta = nomes.length
-      ? Promise.all(nomes.map((nome) => pedir(nome, { per_page: "50" }).then((j) => (j.items as Video[]).filter((v) => simples(v.title).includes(simples(nome)))))).then((listas) => {
+      ? Promise.all([noAr(), ...nomes.map((nome) => pedir(nome, { per_page: "50" }).then((j) => (j.items as Video[]).filter((v) => simples(v.title).includes(simples(nome)))))]).then((listas) => {
           const unicos = new Map(listas.flat().filter((v) => simples(v.title).includes(simples(search))).map((v) => [v.id, v]));
           const items = [...unicos.values()].sort((a, b) => idade(a.published_rel) - idade(b.published_rel));
           return { items, has_more: false, total: items.filter(gravado).length };
@@ -270,7 +275,9 @@ export default function reportagens() {
   um(".tvsg-yt-source-tabs").addEventListener("click", () => {
     clearTimeout(espera);
     parar();
-    campo.value = cat = prog = "";
+    campo.value = "";
+    cat = catFixa;
+    prog = fixo;
     tocarLogo = false;
     menus();
     directo(true);
@@ -297,7 +304,7 @@ export default function reportagens() {
   return (aberta: boolean) => {
     if (!aberta) return parar(); // sair da página cala o vídeo
     if (!pagina) {
-      const g = localStorage.getItem(GUARDADA);
+      const g = !fixo && localStorage.getItem(GUARDADA);
       if (g) mostrar(JSON.parse(g), 1, "");
       carregar(1);
       return void (g && aCarregar(false)); // o que já se vê não fica apagado

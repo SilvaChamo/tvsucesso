@@ -7128,10 +7128,10 @@ body.tvsg-theater-active .tvsg-topbar-strip {
 .tvsg-fb-gallery .mq-progs:not(:popover-open) .mq-subpill{opacity:0;transition:opacity .3s ease-out}
 }
 /* Paginação dos vídeos */
-.tvsg-fb-gallery #mq-entretenimento .mq-pag{display:flex;justify-content:center;align-items:center;gap:10px;margin:20px 0;color:#cbd5e1;font:600 13px Montserrat,sans-serif}
-.tvsg-fb-gallery #mq-entretenimento .mq-pag:empty{display:none}
-.tvsg-fb-gallery #mq-entretenimento .mq-pag button{display:flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:0;margin:0;padding:0;border:1px solid rgba(255,255,255,.35);border-radius:6px;background:transparent;color:#fff;font:600 18px/1 Montserrat,sans-serif;cursor:pointer}
-.tvsg-fb-gallery #mq-entretenimento .mq-pag button:disabled{opacity:.3;cursor:default}
+.tvsg-fb-gallery #mq-entretenimento .mq-pag,.tvsg-programs-catalog .mq-pag{display:flex;justify-content:center;align-items:center;gap:10px;margin:20px 0;color:#cbd5e1;font:600 13px Montserrat,sans-serif}
+.tvsg-fb-gallery #mq-entretenimento .mq-pag:empty,.tvsg-programs-catalog .mq-pag:empty{display:none}
+.tvsg-fb-gallery #mq-entretenimento .mq-pag button,.tvsg-programs-catalog .mq-pag button{display:flex;align-items:center;justify-content:center;width:36px;height:36px;min-height:0;margin:0;padding:0;border:1px solid rgba(255,255,255,.35);border-radius:6px;background:transparent;color:#fff;font:600 18px/1 Montserrat,sans-serif;cursor:pointer}
+.tvsg-fb-gallery #mq-entretenimento .mq-pag button:disabled,.tvsg-programs-catalog .mq-pag button:disabled{opacity:.3;cursor:default}
 .tvsg-fb-gallery .mq-top .mq-parts{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-left:auto}
 .tvsg-fb-gallery .mq-top .mq-parts a.mq-next{margin-left:0;white-space:nowrap}
 .tvsg-fb-gallery .mq-top .mq-progsel{justify-content:space-between}
@@ -7157,7 +7157,7 @@ html body :is(input:not([type=checkbox]):not([type=radio]):not([type=range]),sel
 #mq-reportagens .mq-rep-filtros{display:flex;flex-wrap:wrap;gap:8px}
 #mq-reportagens .mq-rep-busca{display:flex;gap:8px;margin-left:auto;flex:1 1 300px;max-width:460px;min-width:260px}
 #mq-reportagens .mq-rep-busca .tvsg-yt-search-box{flex:1 1 0;min-width:0}
-html body #mq-reportagens .tvsg-yt-search-input{width:100%;height:36px!important;padding:0 14px 0 38px!important;border-radius:6px!important;background:rgb(18,26,46)!important;border-color:rgba(255,255,255,.11)!important}
+html body #mq-reportagens .tvsg-yt-search-input,html body .mq-prog-filtros .tvsg-yt-search-input{width:100%;height:36px!important;padding:0 14px 0 38px!important;border-radius:6px!important;background:rgb(18,26,46)!important;border-color:rgba(255,255,255,.11)!important}
 html body #mq-reportagens .tvsg-yt-filter-bar .tvsg-yt-tab-btn{height:36px!important;min-height:0!important;padding:0 14px!important;white-space:nowrap}
 html body #mq-reportagens .mq-rep-filtros .mq-progsel{display:inline-flex!important;align-items:center;justify-content:space-between;gap:10px;min-width:182px}
 #mq-reportagens .mq-rep-filtros .mq-progsel::after{content:"";flex:none;width:9px;height:6px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8' fill='none' stroke='%23000' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E") center/contain no-repeat}
@@ -7188,14 +7188,14 @@ html body #mq-reportagens .tvsg-yt-filter-bar::before{content:"";position:absolu
 /* content-visibility da galeria cortava o fundo da barra nas margens */
 html body .tvsg-fb-gallery:has(#mq-reportagens.on){content-visibility:visible!important}
 /* busca seleccionada: a linha laranja do site, com transparência */
-html body #mq-reportagens .tvsg-yt-search-input:focus{border-color:rgba(229,169,60,.55)!important}
+html body #mq-reportagens .tvsg-yt-search-input:focus,html body .mq-prog-filtros .tvsg-yt-search-input:focus{border-color:rgba(229,169,60,.55)!important}
 /* Entretenimento: os filtros iguais aos das Reportagens */
-html body .tvsg-fb-gallery:has(#mq-entretenimento.on) .mq-top .tvsg-fb-filters>button{height:36px!important;min-height:0!important;border-radius:6px!important}
+html body .tvsg-fb-gallery:is(:has(#mq-entretenimento.on),.mq-prog-filtros) .mq-top .tvsg-fb-filters>button{height:36px!important;min-height:0!important;border-radius:6px!important}
 /* «Todos» activo fica com o fundo azul que já tinha */
-html body .tvsg-fb-gallery:has(#mq-entretenimento.on) .mq-top .tvsg-fb-filters>button:not(.mq-pill.is-active){background-color:rgb(18,26,46)!important;border-color:rgba(255,255,255,.11)!important;border-radius:6px!important;color:rgb(203,213,225)!important}
-html body .tvsg-fb-gallery:has(#mq-entretenimento.on) .mq-top .tvsg-fb-filters>.mq-progsel.tvsg-fb-filter-btn:is(.is-active,:focus,:has(+ :popover-open)){color:#fff!important;border-color:rgba(229,169,60,.55)!important}
+html body .tvsg-fb-gallery:is(:has(#mq-entretenimento.on),.mq-prog-filtros) .mq-top .tvsg-fb-filters>button:not(.mq-pill.is-active){background-color:rgb(18,26,46)!important;border-color:rgba(255,255,255,.11)!important;border-radius:6px!important;color:rgb(203,213,225)!important}
+html body .tvsg-fb-gallery:is(:has(#mq-entretenimento.on),.mq-prog-filtros) .mq-top .tvsg-fb-filters>.mq-progsel.tvsg-fb-filter-btn:is(.is-active,:focus,:has(+ :popover-open)){color:#fff!important;border-color:rgba(229,169,60,.55)!important}
 /* «Todos» sem estar activo: contorno e texto azuis */
-html body .tvsg-fb-gallery:has(#mq-entretenimento.on) .mq-top .tvsg-fb-filters>button.mq-pill.tvsg-fb-filter-btn:not(.is-active):not(.mq-progsel){color:#1877f2!important;border-color:#1877f2!important}
+html body .tvsg-fb-gallery:is(:has(#mq-entretenimento.on),.mq-prog-filtros) .mq-top .tvsg-fb-filters>button.mq-pill.tvsg-fb-filter-btn:not(.is-active):not(.mq-progsel){color:#1877f2!important;border-color:#1877f2!important}
 /* menu principal fixo: desce de cima com o mesmo efeito do resto */
 html body header.elementor-location-header.mq-fixo>.e-con{position:fixed!important;top:0;left:0;right:0;z-index:999;animation:mq-desce .35s ease}
 @keyframes mq-desce{from{translate:0 -100%}}
@@ -7222,3 +7222,43 @@ html body #mq-reportagens .tvsg-yt-source-tabs button.is-active{color:#dc2626!im
 @media(max-width:751px){#mq-reportagens .mq-rep-busca{flex-basis:100%;min-width:0;max-width:none;margin-left:0;align-self:stretch}}
 /* listas que abrem: até 10 itens (30px cada); a partir daí rolam */
 .tvsg-fb-gallery .mq-progs .mq-nomes{max-height:min(320px,60vh);overflow-x:hidden}
+
+/* Programação: a busca à direita, na linha dos selectores */
+.mq-prog-filtros .mq-prog-busca{flex:1 1 220px;max-width:360px;margin-left:auto}
+.mq-prog-filtros .mq-prog-busca .tvsg-yt-search-box{width:100%;margin:0}
+@media (max-width:640px){.mq-prog-filtros .mq-prog-busca{flex-basis:100%;max-width:none}}
+/* Página de um programa: a galeria das Reportagens, sempre à vista */
+.mq-prog-pagina{padding:0 10px}
+.mq-prog-pagina .mq-screen{display:block}
+
+/* Todas as buscas do site público: a mesma largura (360px) e a mesma letra */
+html body :is(#mq-reportagens,.mq-prog-filtros) .tvsg-yt-search-input,
+html body .tvsg-np-search-input{font-size:clamp(12px,11.67px + .104vw,13px)!important}
+@media (min-width:901px){
+html body #mq-reportagens .mq-rep-busca,
+html body .mq-prog-filtros .mq-prog-busca{flex:0 0 360px;min-width:0;max-width:360px;margin-left:auto}
+}
+
+/* Efeito dos menus dos selectores (o mesmo do painel): só vinha com o Entretenimento, e nas outras páginas abriam secos */
+@keyframes mqSaida{0%{clip-path:inset(0 -40px -40px -40px)}49.9%{clip-path:inset(0 -40px calc(100% - 4px) -40px)}50%{clip-path:inset(0 15px calc(100% - 4px) 15px);animation-timing-function:ease-in}100%{clip-path:inset(0 50% calc(100% - 4px) 50%)}}
+@keyframes mqEntrada{0%{clip-path:inset(0 50% calc(100% - 4px) 50%);animation-timing-function:ease-out}49.9%{clip-path:inset(0 15px calc(100% - 4px) 15px)}50%{clip-path:inset(0 -40px calc(100% - 4px) -40px);animation-timing-function:ease-out}100%{clip-path:inset(0 -40px -40px -40px)}}
+@keyframes mqLetras{from{opacity:0}}
+.tvsg-fb-gallery .mq-progs.mq-progs.rapido,.tvsg-fb-gallery .mq-progs.mq-progs.rapido::before,.tvsg-fb-gallery .mq-progs.mq-progs.rapido .mq-subpill{animation-duration:.15s!important;animation-delay:0s!important;transition-duration:.15s!important;transition-delay:0s!important}
+@media (min-width:901px){
+html body .tvsg-np-search-wrap{flex:0 0 360px;width:360px;max-width:360px}
+html body .tvsg-np-search-wrap .tvsg-np-search-input{width:100%!important;max-width:none!important;height:36px;box-sizing:border-box}
+}
+
+/* Páginas públicas: o efeito de entrada do painel, UMA só vez, ao abrir. Vai nos blocos que os scripts não
+   reescrevem (os cartões entram com o bloco): nos cartões voltava a piscar sempre que a lista era redesenhada */
+@keyframes mqItemEntra{from{opacity:0;transform:translateY(14px)}}
+@media (prefers-reduced-motion:no-preference){
+:is([data-elementor-type="wp-page"]>.e-con,[data-elementor-type="footer"]>.e-con,.mq-top,.tvsg-yt-filter-bar):not(#mq-producao *){animation:mqItemEntra .45s ease-out backwards}
+}
+/* a grelha da Programação só aparece já com a lista final, para não se ver a troca (aos 4s aparece de qualquer modo) */
+@keyframes mqMostra{to{visibility:visible}}
+.tvsg-programs-grid:not([data-final]){visibility:hidden;animation:mqMostra 0s 4s forwards}
+/* o mesmo na fila «No ar agora» da página inicial (só opacidade: a fila usa «transform» para deslizar) */
+.tvsg-programs-carousel-track:not([data-final]){visibility:hidden;animation:mqMostra 0s 4s forwards}
+.tvsg-programs-carousel-track[data-final]{animation:mqLetras .45s ease-out backwards}
+@media (prefers-reduced-motion:no-preference){.tvsg-programs-grid[data-final]{animation:mqItemEntra .45s ease-out backwards}}

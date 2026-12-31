@@ -7,7 +7,9 @@ export default function Interior() {
     // o Elementor esconde os fundos até marcar o bloco como carregado
     document.querySelectorAll(".e-con").forEach((e) => e.classList.add("e-lazyloaded"));
     document.querySelectorAll<HTMLAnchorElement>("a.elementor-item").forEach((a) => {
-      const aqui = a.getAttribute("href") === location.pathname;
+      const href = a.getAttribute("href");
+      // a página de um programa pertence à Programação
+      const aqui = href === location.pathname || (href === "/programacao" && location.pathname.startsWith("/programacao/"));
       a.classList.toggle("elementor-item-active", aqui);
       if (aqui) a.setAttribute("aria-current", "page");
       else a.removeAttribute("aria-current");
