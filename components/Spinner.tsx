@@ -3,10 +3,11 @@ export const GIRA_CSS = `/* Spinner do site: seis pontos que se juntam num só e
 /* Gelatina (filtro #gira-gel em GIRA_HTML) e sempre ao centro da página */
 .gira{position:fixed;left:50%;top:50%;translate:-50% -50%;z-index:2147483200;pointer-events:none;display:block;width:clamp(58px,55.27px + .853vw,64px);aspect-ratio:1;animation:gira-ver 0s .25s both;filter:url(#gira-gel)}
 /* Percursos medidos da gravação. Excepção: onde se juntam (315°) ficam parados; só o maior segue, os outros saem um a um */
+/* «will-change»: os seis correm todos no mesmo relógio, também com a página presa (o da frente avançava sozinho) */
 /* Nunca dois na mesma página: só o primeiro aparece (duplicavam-se quando duas partes carregavam ao mesmo tempo) */
 .gira~.gira,.gira~* .gira{display:none!important}
 *:has(.gira)~.gira,*:has(.gira)~* .gira{display:none!important}
-.gira>i{position:absolute;inset:0;animation:2.1s linear infinite}
+.gira>i{position:absolute;inset:0;animation:2.1s linear infinite;will-change:rotate}
 .gira>i::after{content:"";position:absolute;top:0;left:50%;width:12%;height:12%;margin-left:-6%;border-radius:50%;background:#0a6fe8}
 .gira>i:nth-child(1){animation-name:gira-1}
 @keyframes gira-1{0%{rotate:-24deg}4.76%{rotate:-17deg}9.52%{rotate:-10deg}14.29%{rotate:-3deg}19.05%{rotate:4deg}23.81%{rotate:16deg}28.57%{rotate:30deg}33.33%{rotate:70deg}38.1%{rotate:91deg}42.86%{rotate:125deg}47.62%{rotate:171deg}52.38%{rotate:197deg}57.14%{rotate:221deg}61.9%{rotate:246deg}66.67%{rotate:261deg}71.43%{rotate:282deg}76.19%{rotate:294deg}80.95%{rotate:307deg}85.71%{rotate:315deg}90.48%{rotate:322deg}95.24%{rotate:329deg}100%{rotate:336deg}}
