@@ -27,13 +27,15 @@ function collect(children: ReactNode, out: Opt[] = []): Opt[] {
  * cantos rectos, mesma altura dos botões, abre para o lado em que fica todo visível no ecrã.
  * Usa-se como o `<select>`: `value`, `onChange(e)` com `e.target.value`, e `<option>` lá dentro.
  */
-export default function AdminSelect({ value, onChange, className = '', disabled, children, id, title, ...rest }: {
+export default function AdminSelect({ value, onChange, className = '', disabled, children, id, title, larguraFixa, ...rest }: {
   value?: string | number;
   onChange?: (e: { target: { value: string } }) => void;
   className?: string;
   disabled?: boolean;
   /** Linhas da lista um pouco mais baixas (para caixas apertadas). */
   compact?: boolean;
+  /** A largura é a da opção mais comprida, seja qual for a escolhida. */
+  larguraFixa?: boolean;
   children?: ReactNode;
   id?: string;
   title?: string;
@@ -74,7 +76,13 @@ export default function AdminSelect({ value, onChange, className = '', disabled,
         onClick={() => setOpen((o) => !o)}
         className={`flex w-full items-center justify-between gap-2 border border-[#ccd0d4] bg-white text-left outline-none focus:border-[color:var(--cor-principal)] disabled:opacity-60 ${HAS_SIZE.test(btnClass) ? '' : 'text-[13px]'} ${btnClass}`}
       >
-        <span className="truncate">{current?.label ?? ''}</span>
+        {larguraFixa ? (
+          <span className="grid whitespace-nowrap">
+            {options.map((o) => <span key={o.value} className={`[grid-area:1/1] ${o.value === chosen ? '' : 'invisible'}`}>{o.label}</span>)}
+          </span>
+        ) : (
+          <span className="truncate">{current?.label ?? ''}</span>
+        )}
         <ChevronDown className={`h-3.5 w-3.5 shrink-0 text-[#646970] transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
       <MenuPadrao open={open} largura>

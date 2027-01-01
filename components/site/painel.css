@@ -442,8 +442,8 @@ body:has(#mq-producao.on) .mq-dashwrap{overflow:hidden}
 @media(min-width:901px){.tvsg-fb-gallery #mq-producao .d-cat{margin-right:auto!important}}
 @media(max-width:900px){.tvsg-fb-gallery #mq-producao .d-cat{width:100%}}
 /* Popup do selector: igual aos submenus da barra lateral (fundo, margens, linha amarela e entrada) */
-#mq-menu.sub{min-width:0;width:max-content;padding:8px 0!important;border:0;background:#1c2e5c;box-shadow:0 10px 30px rgba(0,0,0,.4)}
-.tvsg-fb-gallery #mq-menu.sub button{height:30px!important;min-height:0!important;padding:0 15px!important;border-radius:0;background:transparent!important;font:500 13px/1.2 Montserrat,sans-serif}
+#mq-menu.sub{min-width:0;width:max-content;padding:10px 0 6px!important;border:0;background:#1c2e5c;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+.tvsg-fb-gallery #mq-menu.sub button{height:26px!important;min-height:0!important;padding:0 15px!important;border-radius:0;background:transparent!important;font:500 13px/1.2 Montserrat,sans-serif}
 .tvsg-fb-gallery #mq-menu.sub button:is(:hover,:focus-visible,[aria-current=true]){color:#e5a93c!important}
 #mq-menu.sub::before{content:"";position:absolute;top:0;left:15px;right:15px;height:3px;border-radius:3px;background:#e5a93c}
 @media(prefers-reduced-motion:no-preference){#mq-menu.sub:popover-open{animation:mqCortina .35s ease-out .35s backwards}#mq-menu.sub:popover-open::before{animation:mqLinha .35s ease-out}}
@@ -541,7 +541,7 @@ input:is([type=search],[placeholder^="Pesquis"],[placeholder^="Procur"]):is(:foc
 .tvsg-fb-gallery #mq-producao .d-novo.d-prog form button.d-cat.d-cat{display:block!important;width:100%!important;min-width:0!important;height:36px!important;margin:0!important;padding:0 36px 0 12px!important;border:1px solid #334155!important;border-radius:5px!important;background:#0b111e url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right 12px center!important;color:#e2e8f0!important;font:600 13px Montserrat,sans-serif!important;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
 .tvsg-fb-gallery #mq-producao .d-novo.d-prog form button.d-cat[hidden]{display:none!important}
 /* A lista do selector dentro de um popup é a mesma de fora: o popup estilizava-a como se fosse o seu cabeçalho */
-.tvsg-fb-gallery #mq-producao .d-novo>div#mq-menu.sub.branco{display:block;padding:8px 0!important;background:#fff;border:0;color:#1c2e5c}
+.tvsg-fb-gallery #mq-producao .d-novo>div#mq-menu.sub.branco{display:block;padding:10px 0 6px!important;background:#fff;border:0;color:#1c2e5c}
 .tvsg-fb-gallery #mq-producao .d-novo>div#mq-menu.sub.branco:not(:popover-open){display:none}
 /* Filtros dos programas: o botão nunca faz linha própria; os selectores encolhem (Silva, 30/12/2026) */
 .tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar:has(.d-progbar:not([hidden])){flex-direction:row!important;flex-wrap:nowrap!important;align-items:center;gap:8px!important}
@@ -680,15 +680,23 @@ input:is([type=search],[placeholder^="Pesquis"],[placeholder^="Procur"]):is(:foc
 .tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar.tvsg-fb-filter-bar:has(.d-vtabs:not([hidden]))>.d-vtabs{order:1;margin:0}
 .tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar.tvsg-fb-filter-bar:has(.d-vtabs:not([hidden]))>.d-vtabs button{height:clamp(30px,29.1px + .28vw,32px)!important;border-radius:6px!important}
 .tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar.tvsg-fb-filter-bar:has(.d-vtabs:not([hidden]))>.d-add{order:2;margin:0!important;height:clamp(30px,29.1px + .28vw,32px)!important;padding:0 12px!important;border:1px solid #1c2e5c!important;border-radius:6px!important;background:#fff;color:#1c2e5c;font:400 12px/1 Montserrat,sans-serif}
-.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar.tvsg-fb-filter-bar:has(.d-vtabs:not([hidden]))>.tvsg-fb-search-box{order:3;margin:0 0 0 auto!important;flex:1 1 0!important;max-width:296px!important;min-width:130px!important;width:auto!important}
-.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar.tvsg-fb-filter-bar:has(.d-vtabs:not([hidden]))>.tvsg-fb-search-box input{height:clamp(30px,29.1px + .28vw,32px)!important;min-height:0!important;border-radius:3px!important;font-size:12px!important}
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar.tvsg-fb-filter-bar:has(.d-vtabs:not([hidden]))>.tvsg-fb-search-box{order:3;margin:0 0 0 auto!important;flex:1 1 0!important;max-width:296px!important;min-width:130px!important;width:auto!important;height:clamp(30px,29.1px + .28vw,32px)!important}
+.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar.tvsg-fb-filter-bar:has(.d-vtabs:not([hidden]))>.tvsg-fb-search-box input{height:clamp(30px,29.1px + .28vw,32px)!important;min-height:0!important;border-color:#ccd0d4!important;border-radius:6px!important;font-size:12px!important}
 .tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar.tvsg-fb-filter-bar:has(.d-vtabs:not([hidden]))>.tvsg-fb-search-box svg{display:block!important}
 .tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar.tvsg-fb-filter-bar:has(.d-vtabs:not([hidden]))>.d-arq{order:4;display:flex;gap:8px}
 .tvsg-fb-gallery #mq-producao :is(.d-arq,.d-barra)[hidden],.tvsg-fb-gallery #mq-producao .d-barra [hidden]:not(select){display:none!important}
-.tvsg-fb-gallery #mq-producao .d-barra{order:5;flex:1 0 100%;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0;padding:8px;background:#fff;border:1px solid #ccd0d4;border-radius:8px;font:400 13px/1 Montserrat,sans-serif;color:#50575e}
+.tvsg-fb-gallery #mq-producao .d-barra{order:5;flex:1 0 100%;min-width:0;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0;padding:8px;background:#fff;border:1px solid #ccd0d4;border-radius:8px;font:400 13px/1 Montserrat,sans-serif;color:#50575e}
 .tvsg-fb-gallery #mq-producao .d-barra>select{display:none!important}
 .tvsg-fb-gallery #mq-producao .d-barra input[type=checkbox]{width:16px;height:16px;margin:0 4px}
 .tvsg-fb-gallery #mq-producao .d-barra>button.d-cat.d-cat.d-cat{flex:0 1 auto!important;width:auto!important;font-size:clamp(11px,1.05vw,12px)!important;min-width:0!important;white-space:nowrap;padding:0 28px 0 8px!important;background-position:calc(100% - 12px) 50%!important;height:clamp(30px,29.1px + .28vw,32px)!important;min-height:0!important;margin:0!important;border:1px solid #ccd0d4!important;border-radius:6px!important}
+.tvsg-fb-gallery #mq-producao .d-barra>button.d-cat::after{content:attr(data-opcoes);display:block;height:0;overflow:hidden;visibility:hidden;white-space:pre}
+/* o dos programas não estica com os nomes compridos: fica na medida dos outros; a lista mostra o nome inteiro */
+@media(min-width:768px){.tvsg-fb-gallery #mq-producao .d-barra>select.tvsg-fb-select+button.d-cat.d-cat{width:13.6em!important;overflow:hidden;text-overflow:ellipsis}}
+/* ecrã estreito do computador: tudo mais justo, para a barra ficar numa só linha */
+@media(min-width:768px) and (max-width:1200px){.tvsg-fb-gallery #mq-producao .d-barra{gap:3px}.tvsg-fb-gallery #mq-producao .d-barra>button.d-cat.d-cat.d-cat{padding:0 20px 0 6px!important;background-position:calc(100% - 7px) 50%!important}.tvsg-fb-gallery #mq-producao .d-barra>select.tvsg-fb-select+button.d-cat.d-cat{width:13em!important}.tvsg-fb-gallery #mq-producao .d-barra .d-conta .d-pag>div{gap:4px}}
+@media(min-width:768px) and (max-width:1033px){.tvsg-fb-gallery #mq-producao .d-barra:not(:has(>.d-massa:not([hidden]))){flex-wrap:nowrap}.tvsg-fb-gallery #mq-producao .d-barra:not(:has(>.d-massa:not([hidden])))>button.d-cat{overflow:hidden;text-overflow:ellipsis}}
+/* tablet: as duas barras numa linha cada, sem cortar nomes */
+@media(min-width:768px) and (max-width:899px){.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar.tvsg-fb-filter-bar:has(.d-vtabs:not([hidden])){gap:5px!important}.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar.tvsg-fb-filter-bar:has(.d-vtabs:not([hidden]))>.d-vtabs{gap:5px}.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar.tvsg-fb-filter-bar:has(.d-vtabs:not([hidden]))>.d-arq{gap:5px}.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar.tvsg-fb-filter-bar:has(.d-vtabs:not([hidden]))>.tvsg-fb-search-box{min-width:90px!important}.tvsg-fb-gallery #mq-producao .d-barra>button.d-cat.d-cat.d-cat{font-size:10.5px!important;padding:0 16px 0 5px!important;background-position:calc(100% - 4px) 50%!important}.tvsg-fb-gallery #mq-producao .d-barra>select.tvsg-fb-select+button.d-cat.d-cat{width:13.2em!important}.tvsg-fb-gallery #mq-producao .d-barra input[type=checkbox]{margin:0 2px}}
 .tvsg-fb-gallery #mq-producao :is(.d-ib,.d-sb).d-ib,.tvsg-fb-gallery #mq-producao .d-ib,.tvsg-fb-gallery #mq-producao .d-sb,.tvsg-fb-gallery #mq-producao .d-conta button{display:inline-flex;align-items:center;justify-content:center;height:clamp(30px,29.1px + .28vw,32px)!important;min-height:0!important;margin:0;padding:0!important;border:1px solid #ccd0d4!important;border-radius:6px!important;background:#fff;color:#50575e;font:400 13px/1 Montserrat,sans-serif;white-space:nowrap;cursor:pointer}
 .tvsg-fb-gallery #mq-producao .d-ib{width:clamp(30px,29.1px + .28vw,32px)!important;flex:none}
 .tvsg-fb-gallery #mq-producao .d-ib[aria-pressed=true]{background:#1c2e5c;border-color:#1c2e5c!important;color:#fff}
@@ -727,3 +735,5 @@ input:is([type=search],[placeholder^="Pesquis"],[placeholder^="Procur"]):is(:foc
 .tvsg-fb-gallery #mq-producao .d-barra>button.d-cat.d-cat.d-cat{flex:1 1 100%!important;width:100%!important}
 .tvsg-fb-gallery #mq-producao .d-conta{margin-left:0}
 }
+/* ecrã médio: «Adicionar vídeo» na linha da pesquisa */
+@media(min-width:480px) and (max-width:767px){.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar.tvsg-fb-filter-bar:has(.d-vtabs:not([hidden]))>.d-add{order:2;flex:none!important;width:auto!important}.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar.tvsg-fb-filter-bar:has(.d-vtabs:not([hidden]))>.tvsg-fb-search-box{order:3;flex:1 1 0!important;max-width:none!important}.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar.tvsg-fb-filter-bar:has(.d-vtabs:not([hidden]))>.d-arq{order:4}}

@@ -55,10 +55,11 @@ function kindOf(name: string): string {
 }
 
 /** Miniatura: foto para imagens; para os outros tipos, um quadro com a extensão. */
-function FileThumb({ name, url, className = 'w-full h-full object-cover' }: { name: string; url: string; className?: string }) {
+function FileThumb({ name, url, className = 'w-full h-full object-cover', ja }: { name: string; url: string; className?: string; ja?: boolean }) {
   if (kindOf(name) === 'imagens') {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={url} className={className} alt="" loading="lazy" />;
+    // as primeiras vêm logo, mesmo com a galeria ainda escondida: ao trocar para «Imagens» já lá estão
+    return <img src={url} className={className} alt="" loading={ja ? 'eager' : 'lazy'} />;
   }
   const ext = (name.split('.').pop() || '').toUpperCase();
   return (
@@ -600,6 +601,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
               </button>
 
               <AdminSelect 
+                larguraFixa
                 className="ml-2 md:ml-0 xl:ml-2 max-md:ml-0 h-9 max-md:min-w-[130px] max-md:flex-1 text-sm md:text-[12px] xl:text-sm border-[#ccd0d4] rounded-md bg-white px-2"
                 value={fileTypeFilter}
                 onChange={(e) => {
@@ -614,7 +616,6 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                 <option value="documentos">Documentos</option>
                 <option value="pdf">PDF</option>
                 <option value="audio">Áudio</option>
-                <option value="todos">Todos os ficheiros</option>
                 {zipOptions && zipOptions.length > 0 && (
                   <optgroup label="Zip de fotos partilhadas">
                     {zipOptions.map((z) => <option key={z.path} value={`zip:${z.path}`}>{z.label}</option>)}
@@ -623,6 +624,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
               </AdminSelect>
               
               <AdminSelect 
+                larguraFixa
                 className="h-9 max-md:min-w-[130px] max-md:flex-1 text-sm md:text-[12px] xl:text-sm border-[#ccd0d4] rounded-md bg-white px-2"
                 value={dateFilter}
                 onChange={(e) => setDateFilter(e.target.value)}
@@ -776,13 +778,13 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
             {paginatedFiles.length === 0 && !(zipOptions && zipOptions.length > 0 && view !== 'lixo') && (
               <p className="col-span-full py-6 text-sm text-[#50575e]">{view === 'lixo' ? 'A reciclagem está vazia.' : source === 'arquivo' ? 'Esta pasta ainda não tem fotos. Use “Adicionar fotos”.' : 'Ainda não há fotos.'}</p>
             )}
-            {paginatedFiles.map((file) => (
+            {paginatedFiles.map((file, n) => (
               <div
                 key={file.name}
                 onClick={() => (isBulkMode ? toggleSelect(file.name) : openDetails(file))}
                 className={`aspect-square relative bg-white border cursor-pointer overflow-hidden group border-[#ccd0d4]`}
               >
-                <FileThumb name={file.name} url={getPublicUrl(file.name)} />
+                <FileThumb name={file.name} url={getPublicUrl(file.name)} ja={n < 20} />
                 {isBulkMode && (
                   <div className={`absolute top-1 left-1 w-5 h-5 rounded-sm border flex items-center justify-center ${selectedIds.has(file.name) ? 'bg-[var(--cor-principal)] border-[color:var(--cor-principal)]' : 'bg-white border-[#ccd0d4]'}`}>
                     {selectedIds.has(file.name) && <Check className="w-3.5 h-3.5 text-white" />}
@@ -795,13 +797,13 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
         ) : viewMode === 'grid' ? (
           /* Grid View - 7 COLUNAS */
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 min-[1680px]:grid-cols-7 gap-2">
-            {paginatedFiles.map((file) => (
+            {paginatedFiles.map((file, n) => (
               <div 
                 key={file.name}
                 onClick={() => pick ? choose(file) : isBulkMode ? toggleSelect(file.name) : openDetails(file)}
                 className={`aspect-square relative bg-white border cursor-pointer overflow-hidden group border-[#ccd0d4]`}
               >
-                <FileThumb name={file.name} url={getPublicUrl(file.name)} />
+                <FileThumb name={file.name} url={getPublicUrl(file.name)} ja={n < 20} />
                 
                 {isBulkMode && (
                   <div className={`absolute top-1 left-1 w-5 h-5 rounded-sm border flex items-center justify-center ${
@@ -849,7 +851,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                     <td className="p-3">
                       <div className="flex items-center gap-3 max-w-[400px]">
                         <div className="w-16 h-16 border border-[#ccd0d4] bg-[#f0f0f1] flex-shrink-0">
-                          <FileThumb name={file.name} url={getPublicUrl(file.name)} />
+                          <FileThumb name={file.name} url={getPublicUrl(file.name)} ja={idx < 20} />
                         </div>
                         <div className="flex flex-col min-w-0">
                           <button 

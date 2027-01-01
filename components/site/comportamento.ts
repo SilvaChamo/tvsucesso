@@ -1061,7 +1061,7 @@ export default function arrancar() {
       perfil: { title: "Dados da conta", desc: "O seu email e nome", head: [], cells: () => [], rows: () => [] },
       senha: { title: "Mudar senha", desc: "Senha de entrada no painel", head: [], cells: () => [], rows: () => [] },
       utilizadores: { title: "Utilizadores", desc: "Contas com acesso à TV Sucesso", head: [], cells: () => [], rows: () => [] },
-      galeria: { title: "Multimédia", desc: "Fotos das notícias e do site", head: [], cells: () => [], rows: () => [] },
+      galeria: { title: "Biblioteca", desc: "Fotos das notícias e do site", head: [], cells: () => [], rows: () => [] },
       arquivo: { title: "Arquivo", desc: "Arquivo de fotos e ficheiros do site", head: [], cells: () => [], rows: () => [] },
       noticias: { title: "Notícias", desc: "Notícias do site da TV Sucesso", head: [], cells: () => [], rows: () => [] },
       opiniao: { title: "Opinião", desc: "Artigos de opinião do site da TV Sucesso", head: [], cells: () => [], rows: () => [] },
@@ -1844,6 +1844,7 @@ export default function arrancar() {
             ...[...sel.options].map((o, i) => {
               const m = el("button", o.text);
               m.type = "button";
+              m.style.fontSize = getComputedStyle(b).fontSize; // a letra da lista é a do selector
               m.setAttribute("aria-current", String(i == sel.selectedIndex));
               m.onclick = () => {
                 sel.selectedIndex = i;
@@ -1859,7 +1860,7 @@ export default function arrancar() {
           (menu as any)!.showPopover();
           const r = b.getBoundingClientRect();
           (menu as any)!.style.width = r.width + "px";
-          (menu as any)!.style.left = Math.max(8, Math.min(r.left, innerWidth - (menu as any)!.offsetWidth - 8)) + "px";
+          (menu as any)!.style.left = Math.max(8, Math.min(r.left + (r.width - (menu as any)!.offsetWidth) / 2, innerWidth - (menu as any)!.offsetWidth - 8)) + "px";
           (menu as any)!.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - (menu as any)!.offsetHeight - 8)) + "px";
           // a largura é a do selector; se um texto à vista não couber, o menu acompanha-o (também ao rolar)
           const m = menu as unknown as HTMLElement,
@@ -1872,7 +1873,7 @@ export default function arrancar() {
             );
             if (preciso <= m.offsetWidth) return;
             m.style.width = preciso + "px";
-            m.style.left = Math.max(8, Math.min(r.left, innerWidth - preciso - 8)) + "px";
+            m.style.left = Math.max(8, Math.min(r.left + (r.width - preciso) / 2, innerWidth - preciso - 8)) + "px";
           };
           if (rolo) rolo.onscroll = seguir;
           seguir();
@@ -1882,6 +1883,8 @@ export default function arrancar() {
       if (!usar) return;
       sel.style.display = "none";
       b.textContent = sel.options[sel.selectedIndex]?.text ?? "Sem opções";
+      // na barra dos vídeos o campo tem a largura da opção mais comprida (ver painel.css)
+      b.dataset.opcoes = [...sel.options].map((o) => o.text).join("\n");
     }
     // Vídeos: separados pela categoria do programa de cada um; o selector de programas só mostra os dessa categoria
     const RUBRICAS = ["Porta da Esperança", "Terapia de Amor", "Magia do Amor"];
@@ -2943,7 +2946,7 @@ export default function arrancar() {
       }
       if (!adiantadas && s!.getClientRects().length) {
         adiantadas = true;
-        setTimeout(() => ["noticias", "arquivo", "redes"].forEach(criar), 2000);
+        setTimeout(() => ["galeria", "noticias", "arquivo", "redes"].forEach(criar), 2000);
       }
     };
     const ampliar = () => (s as HTMLElement).style.setProperty("--z", String(escala()));
@@ -2992,7 +2995,7 @@ export default function arrancar() {
           ],
           [
             "galeria",
-            "Multimédia",
+            "Biblioteca",
             '<g fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4zM4 16l5-5 5 5 2-2 4 4"/><circle cx="15" cy="9" r="1.5"/></g>',
           ],
           [
@@ -3416,9 +3419,10 @@ export default function arrancar() {
       ["planos", "Planos e pagamento", "/gestao/subscricoes/planos"],
       ["exclusivas", "Notícias exclusivas", "/gestao/subscricoes/exclusivas"],
     ]);
-    submenu("d-gsub", "galeria", [
-      ["biblioteca", "Biblioteca", "/gestao/galeria"],
-    ]);
+    // a Biblioteca não tem submenu; este contentor escondido guarda o botão antigo dos Vídeos (dá o título e a descrição)
+    const guardados = el("div", null, "d-gsub") as HTMLElement;
+    guardados.hidden = true;
+    s!.querySelector(".mq-side")!.append(guardados);
     submenu("d-asub", "arquivo", [
       ["fotos", "Arquivo de fotos", "/gestao/arquivo"],
       ["partilhado", "Arquivos partilhados", "/gestao/arquivo/partilhado"],
@@ -3906,7 +3910,7 @@ export default function arrancar() {
           .map((k) => nav!.querySelector(`:scope>button[data-sec='${k}']`))
           .filter((b): b is Element => !!b),
       );
-      // os Vídeos vivem em Multimédia, pelo selector de ficheiros (o título e a descrição continuam a vir daqui)
+      // os Vídeos vivem na Biblioteca, pelo selector de ficheiros (o título e a descrição continuam a vir daqui)
       const videosNoMenu = nav!.querySelector<HTMLElement>(":scope>button[data-sec='videos']");
       if (videosNoMenu) {
         videosNoMenu.hidden = true;
@@ -3977,6 +3981,24 @@ export default function arrancar() {
       const estilo = document.createElement("style");
       estilo.textContent = GIRA_CSS;
       document.head.append(estilo);
+      /* ao trocar de imagens para vídeos (e ao contrário) o spinner fica até as fotografias à vista chegarem */
+      let secAntes = "",
+        desde = 0;
+      const faltamFotos = (doc?: Document | null) => {
+        if (location.hash !== secAntes) (secAntes = location.hash), (desde = Date.now());
+        const sec = location.hash.split("/")[1];
+        if (!desde || (sec !== "galeria" && !SEC_VIDEOS.includes(sec))) return false;
+        const raiz = sec === "galeria" ? doc : document.querySelector("#mq-producao .mq-cards");
+        const alto = (sec === "galeria" ? doc?.defaultView : window)?.innerHeight ?? 0;
+        const vista = [...(raiz?.querySelectorAll("img") ?? [])].filter((i) => {
+          const r = i.getBoundingClientRect();
+          return r.width && r.bottom > 0 && r.top < alto;
+        });
+        // shortcut: ao fim de 1,5s sai na mesma; as fotografias que faltam vão aparecendo
+        const falta = Date.now() - desde < 1500 && (!vista.length || vista.some((i) => !i.complete));
+        if (!falta) desde = 0;
+        return falta;
+      };
       const ver = () => {
         const f = document.querySelector("#mq-producao iframe.d-real:not([hidden])"),
           doc = (f as any)?.contentDocument,
@@ -3984,15 +4006,16 @@ export default function arrancar() {
           aLer =
             (location.hash.startsWith("#producao/programas") && !!document.querySelector("#mq-producao[data-a-ler]")) ||
             (SEC_VIDEOS.includes(location.hash.split("/")[1]) && !!document.querySelector("#mq-producao[data-a-ler-videos] .mq-cards:not(:has(.d-vid))")),
+          aFotos = faltamFotos(doc),
           espera =
             location.hash.startsWith("#producao") &&
-            (aLer || !document.documentElement.classList.contains("sessao") ||
+            (aLer || aFotos || !document.documentElement.classList.contains("sessao") ||
               !!(f && (f as any).offsetParent && (!doc?.querySelector(".painel,main") || !!dentro)));
         /* o da página de dentro recomeçava a rodar noutro sítio: via-se o spinner a duplicar */
         // «important»: a animação que o mostra passava por cima de um estilo normal
         if (dentro) dentro.style.setProperty("visibility", "hidden", "important");
         if (espera !== g.isConnected) espera ? document.body.append(g) : g.remove();
-        const a = espera && (f && (f as any).offsetParent ? f.closest(".d-content") : aLer && document.querySelector("#mq-producao .d-content"));
+        const a = espera && (f && (f as any).offsetParent ? f.closest(".d-content") : (aLer || aFotos) && document.querySelector("#mq-producao .d-content"));
         if (a) {
           const r = a.getBoundingClientRect();
           g.style.left = r.left + r.width / 2 + "px";

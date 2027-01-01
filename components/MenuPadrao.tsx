@@ -24,7 +24,8 @@ export default function MenuPadrao({ open, largura, className = '', ...rest }: {
         if (campo) menu.style.setProperty('--letra', getComputedStyle(campo).fontSize);
       }
       const w = menu.offsetWidth, h = menu.offsetHeight;
-      menu.style.left = `${Math.max(8, r.left + w > innerWidth - 8 ? r.right - w : r.left)}px`;
+      // as listas dos selectores ficam ao centro do campo; os outros menus alinham pela esquerda
+      menu.style.left = `${Math.max(8, largura ? Math.min(r.left + (r.width - w) / 2, innerWidth - w - 8) : r.left + w > innerWidth - 8 ? r.right - w : r.left)}px`;
       menu.style.top = `${r.bottom + 6 + h > innerHeight - 8 && r.top - h - 6 > 8 ? r.top - h - 6 : r.bottom + 6}px`;
     };
     colocar();
