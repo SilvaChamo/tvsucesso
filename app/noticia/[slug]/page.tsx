@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 // Página de leitura copiada do site original; as notícias vêm de lá (wp-json)
 import { headers } from "next/headers";
+import { cache } from "react";
 import { notFound } from "next/navigation";
 import PaginaInterior from "@/components/site/PaginaInterior";
 import InfoWidgets from "@/components/site/InfoWidgets";
@@ -61,10 +62,15 @@ const doPainel = (n: Noticia): Post => ({
   _embedded: { "wp:featuredmedia": [{ source_url: n.image }], "wp:term": [n.categorias?.[0] ? [{ id: 0, name: n.categorias[0], slug: n.categorias[0].normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\W+/g, "-") }] : []] },
 });
 
+// um só pedido, guardado e partilhado por todas as notícias: a página abre sem esperar pelo site antigo
+// (shortcut: as 100 mais recentes; uma mais antiga pede-se à parte e fica sem «anterior/seguinte» exactos)
+const recentes = cache(() => ler("per_page=100&_fields=id,date,slug,title,excerpt,content,categories,_links,_embedded").catch(() => [] as Post[]));
+const doBanco = cache((slug: string) => findNoticia(slug));
+
 const umPost = async (slug: string): Promise<Post | undefined> => {
-  const wp = (await ler("slug=" + encodeURIComponent(slug)).catch(() => [] as Post[]))[0];
+  const wp = (await recentes()).find((o) => o.slug === slug) ?? (await ler("slug=" + encodeURIComponent(slug)).catch(() => [] as Post[]))[0];
   if (wp) return wp;
-  const n = await findNoticia(slug);
+  const n = await doBanco(slug);
   return n && doPainel(n);
 };
 
@@ -85,18 +91,18 @@ const REDES = [
 ] as const;
 
 export default async function Pagina({ params }: { params: { slug: string } }) {
-  const p = await umPost(params.slug);
+  const [p, painel, lista] = await Promise.all([umPost(params.slug), doBanco(params.slug), recentes()]);
   if (!p) notFound();
-  const painel = await findNoticia(params.slug);
-  if (painel) await registarVisualizacaoNoticia(painel.slug);
+  if (painel) void registarVisualizacaoNoticia(painel.slug); // a leitura não espera pela contagem
   const cat = categoria(p);
-  // o resto não pode impedir a leitura da notícia
-  const [ultimas, mais, antes, depois, relacionadas] = await Promise.all(
-    ["per_page=5&exclude=" + p.id, `per_page=3&categories=${cat.id}&exclude=${p.id}`, "per_page=1&before=" + p.date, "per_page=1&order=asc&after=" + p.date, `per_page=12&categories=${cat.id}&exclude=${p.id}`].map((q) => ler(q).catch(() => [] as Post[])),
-  );
-
+  const resto = lista.filter((o) => o.slug !== p.slug);
+  const daCategoria = resto.filter((o) => categoria(o).slug === cat.slug);
+  const ultimas = resto.slice(0, 5);
+  const mais = daCategoria.slice(0, 3);
+  const antes = resto.filter((o) => o.date < p.date).slice(0, 1);
+  const depois = resto.filter((o) => o.date > p.date).slice(-1);
   // poucas na mesma categoria: completa com as últimas, até haver para onde andar
-  const outras = relacionadas.length >= 5 ? relacionadas : [...relacionadas, ...(await ler("per_page=12&exclude=" + p.id).catch(() => [] as Post[])).filter((o) => !relacionadas.some((r) => r.id === o.id))].slice(0, 8);
+  const outras = daCategoria.length >= 5 ? daCategoria.slice(0, 12) : [...daCategoria, ...resto.filter((o) => !daCategoria.includes(o))].slice(0, 8);
 
   const h = headers();
   const host = h.get("host") ?? "";
@@ -109,6 +115,10 @@ export default async function Pagina({ params }: { params: { slug: string } }) {
 
   return (
     <PaginaInterior classes="wp-singular post-template-default single single-post single-format-standard wp-embed-responsive wp-theme-hello-elementor hello-elementor-default elementor-default elementor-template-full-width elementor-kit-41 elementor-page-167">
+      {/* os scripts pedidos já com a página, para o relógio, o tempo e o câmbio não chegarem um a um */}
+      {["config-noticia.js", "js/locais.js", "js/tvsg-info-widgets.js", "js/tvsg-public.js", "js/tvsg-news-portal.js"].map((f) => (
+        <link key={f} rel="preload" as="script" href={`/original/${f}?v=${process.env.NEXT_PUBLIC_VERSAO}`} />
+      ))}
       <div className="tvsg-np tvsg-ns tvsg-np-theme-dark" data-tvsg-news-single="" role="region" aria-label="Notícia TV Sucesso">
         <div className="tvsg-ns-progress" data-tvsg-reading-progress="" aria-hidden="true" />
         <nav className="tvsg-np-nav-bar tvsg-ns-nav-bar" aria-label="Secções de Notícias">

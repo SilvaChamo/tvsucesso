@@ -8,7 +8,7 @@ export default function Div4() {
           {" "}
           <div className="elementor-widget-container">
             {" "}
-            <a href="https://tvsucesso.co.mz">
+            <a href="/">
               {" "}
               <img decoding="async" alt="" className="attachment-large size-large wp-image-2409" height="512" src="/maquete-ficheiros/cbfe1cfb287e.jpg" width="512" />
               {" "}

@@ -26,7 +26,7 @@ export default function Footer() {
             <a href="/programacao">
               {"Programação"}
             </a>
-            <a href="https://tvsucesso.co.mz/noticias/">
+            <a href="/noticia">
               {"Notícias"}
             </a>
             <a href="/entretenimento#reportagens" data-go="reportagens">

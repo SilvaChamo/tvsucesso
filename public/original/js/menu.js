@@ -11,6 +11,35 @@
     return new URL(a.href);
   }
 
+  // «Voltar» leva exactamente ao sítio de onde se saiu: a posição de cada página fica guardada ao clicar
+  (function () {
+    var chave = "mqVolta:" + location.pathname + location.search, capa = 0;
+    var veio = window === window.top && history.length > 1 && document.referrer.indexOf(location.origin + "/") === 0 && document.referrer !== location.href;
+    addEventListener("click", function (e) {
+      var t = e.target.closest && e.target.closest("a[href], [data-np-back-home], [data-np-cat], [data-np-jump-cat]");
+      if (!t) return;
+      var voltar = t.matches("[data-np-back-home], a.tvsg-np-tab[href='/noticia'], .tvsg-ns-breadcrumb a[href='/noticia']");
+      // chegou de outra página: volta para ela
+      if (voltar && veio) { e.preventDefault(); e.stopImmediatePropagation(); history.back(); return; }
+      // categoria aberta na própria página: volta ao ponto da capa
+      var frente = document.querySelector("[data-np-frontpage]"), naCapa = frente && frente.style.display !== "none";
+      if (voltar && t.matches("[data-np-back-home]")) setTimeout(function () { scrollTo({ top: capa, behavior: "instant" }); }, 50);
+      else if (naCapa) capa = scrollY;
+      sessionStorage.setItem(chave, scrollY);
+    }, true);
+    var nav = performance.getEntriesByType("navigation")[0], y = +sessionStorage.getItem(chave);
+    if (!nav || nav.type !== "back_forward" || !y) return;
+    // a página ainda está a crescer: espera ter altura que chegue (até 6s); se o leitor mexer, larga
+    var fim = Date.now() + 6000, mexeu = false;
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (n) { addEventListener(n, function () { mexeu = true; }, { once: true, passive: true }); });
+    history.scrollRestoration = "manual";
+    (function repor() {
+      if (mexeu) return;
+      if (document.documentElement.scrollHeight >= y + innerHeight || Date.now() > fim) scrollTo({ top: y, behavior: "instant" });
+      if (Date.now() < fim && Math.abs(scrollY - y) > 2) setTimeout(repor, 100);
+    })();
+  })();
+
   // dentro de uma moldura: quem muda de página é a janela de cima
   if (window !== window.top) {
     var cima;
@@ -95,11 +124,28 @@
     Object.keys(vistas).forEach(function (k) { try { vistas[k].contentDocument.documentElement.removeAttribute("data-mq-sai"); } catch (e) {} });
   }
 
+  // o efeito do banner: a imagem sobe, o texto salta e o botão aparece, como na primeira vez
+  function entrada(doc) {
+    var mola = "cubic-bezier(.34,1.56,.64,1)";
+    [[".mq-banner-pessoas", ["translateY(240px)", "none"], 950], [".mq-banner-texto h1", ["scale(.8)", "none"], 1000], [".mq-banner-botao", ["none", "none"], 600]].forEach(function (c) {
+      doc.querySelectorAll(".mq-banner " + c[0]).forEach(function (e) {
+        e.animate({ transform: c[1] }, { duration: c[2], easing: mola, composite: "add" });
+        if (c[0] === ".mq-banner-botao") e.animate({ opacity: [0, 1] }, { duration: 600 });
+      });
+    });
+  }
+
+  // de volta pelo histórico do navegador, a página vem guardada: a entrada repete-se na mesma
+  addEventListener("pageshow", function (e) { if (e.persisted) entrada(document); });
+
   var titulo = document.title;
   function ir(url, origem, voltar) {
     var u = new URL(url, location.href);
     if (!doMenu(u)) { location.href = u.href; return; }
-    var chave = u.pathname, minha = ++vez, destino = chave === propria ? null : moldura(chave, u.pathname + u.hash);
+    var chave = u.pathname, minha = ++vez;
+    var destino = chave === propria ? null : moldura(chave, u.pathname + u.hash);
+    // sempre que se entra na página inicial, o texto e a imagem do banner repetem a entrada
+    var repetir = chave === "/" && actual !== "/";
     var doc = (origem || window).document.documentElement;
     if (!voltar) history.pushState({ mqVista: u.href }, "", u.pathname + u.hash);
     var inicio = Date.now();
@@ -113,6 +159,7 @@
       }
       separador(destino ? destino.contentWindow : window, u.hash || (chave === "/entretenimento" ? "#entretenimento" : ""));
       mostrar(destino ? chave : propria, u);
+      if (repetir) entrada(destino ? destino.contentDocument : document);
       if (!destino) document.title = titulo;
     })();
   }
@@ -132,7 +179,7 @@
 
   addEventListener("popstate", function () {
     var u = new URL(location.href);
-    if (u.pathname + u.search === propria) { vez++; mostrar(propria); document.title = titulo; separador(window, u.hash); }
+    if (u.pathname + u.search === propria) { vez++; var volta = propria === "/" && actual !== "/"; mostrar(propria); if (volta) entrada(document); document.title = titulo; separador(window, u.hash); }
     else if (doMenu(u)) ir(u.href, window, true);
     else location.reload();
   });

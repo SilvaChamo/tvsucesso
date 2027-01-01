@@ -642,7 +642,7 @@
 		}
 
 		const isLive     = prog.status === 'live' || !! prog.is_live;
-		const watchUrl   = ( state.settings && state.settings.watch_now_url ) || CFG.watchNowUrl || '';
+		const watchUrl   = '/assistir-ao-vivo'; // abre a janela do directo, não o site antigo
 		const genres     = Array.isArray( prog.genres ) ? prog.genres.filter( Boolean ) : [];
 		const ratingText = prog.rating === 'livre' || ! prog.rating ? 'L' : `${ prog.rating }+`;
 
@@ -702,7 +702,7 @@
 					${ prog.description ? `<div class="tvsg-modal-description">${ sanitizeDescription( prog.description ) }</div>` : '' }
 					${ watchUrl ? `
 					<div class="tvsg-modal-actions">
-						<a class="tvsg-btn-watch" href="${ escAttr( watchUrl ) }" target="_blank" rel="noopener noreferrer">
+						<a class="tvsg-btn-watch" href="${ escAttr( watchUrl ) }">
 							<span>${ escHtml( I18N.watchNow || 'Assistir Agora' ) }</span>
 							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
 						</a>

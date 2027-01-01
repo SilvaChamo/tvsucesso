@@ -5,16 +5,25 @@
 	window.tvsgLeve = (u) => LOCAIS[String(u || "").split("/").pop().replace(/\.\w+$/, "")] || u;
 })();
 
-// As ligações para as notícias do site antigo abrem a página de leitura deste
+// Nenhuma ligação leva ao site antigo: abre a página equivalente deste
 (function () {
-	const outras = /^(noticias|programacao|reportagens|entretenimento|assistir-ao-vivo|radio-sucesso|category|tag|author|feed|wp-)/;
-	const trocar = (e) => {
-		const a = e.target.closest && e.target.closest("a[href^='https://tvsucesso.co.mz/']");
-		const m = a && a.getAttribute("href").match(/^https:\/\/tvsucesso\.co\.mz\/([^/?#]+)\/?$/);
-		if (m && !outras.test(m[1])) {
-			a.href = "/noticia/" + m[1];
-			a.removeAttribute("target");
-		}
+	const paginas = { noticias: "/noticia", programacao: "/programacao", reportagens: "/entretenimento#reportagens", entretenimento: "/entretenimento", "assistir-ao-vivo": "/assistir-ao-vivo", "radio-sucesso": "/radio-sucesso" };
+	const local = (u) => {
+		const [parte, outra] = u.pathname.split("/").filter(Boolean);
+		if (!parte) return "/";
+		if (paginas[parte]) return paginas[parte];
+		if (parte === "category") return outra ? "/noticia?categoria=" + outra : "/noticia";
+		if (/^(tag|author|feed|wp-)/.test(parte)) return "/noticia";
+		return "/noticia/" + parte;
 	};
-	["pointerdown", "keydown", "click"].forEach((t) => document.addEventListener(t, trocar, true));
+	const trocar = (e) => {
+		const a = e.target.closest && e.target.closest("a[href]");
+		if (!a) return;
+		const u = new URL(a.href, location.href);
+		// os ficheiros (imagens, documentos) continuam a vir de onde estão
+		if (!/^(www\.)?tvsucesso\.co\.mz$/.test(u.hostname) || /\.\w{2,5}$/.test(u.pathname)) return;
+		a.href = local(u);
+		a.removeAttribute("target");
+	};
+	["pointerdown", "keydown", "click", "auxclick", "contextmenu"].forEach((t) => document.addEventListener(t, trocar, true));
 })();

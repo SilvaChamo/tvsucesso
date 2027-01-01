@@ -1,5 +1,5 @@
 import programasBase from "@/lib/programas.json";
-import { abrirLeitor, comSom, embutir, esc, icone, PLAY, type Video } from "./leitor";
+import { abrirLeitor, comSom, esc, icone, PLAY, type Video } from "./leitor";
 
 /** Galeria da página Reportagens, igual à do site oficial. Devolve a função que carrega os vídeos ao entrar nela */
 
@@ -37,7 +37,6 @@ export default function reportagens(fixo = "") {
     fecharFaixa = 0,
     temMais = false,
     anteriores = 0, // quantos programas já acabaram no destaque
-    tocarLogo = false,
     cat = catFixa,
     prog = fixo,
     sobra: Video[] = []; // a fonte dá 13 de cada vez; a grelha cresce de 12 em 12
@@ -53,13 +52,9 @@ export default function reportagens(fixo = "") {
     const v = estado === 0 && videos.get(grelha.children[anteriores]);
     if (!v) return;
     anteriores++;
-    parar = () => {};
     destaque.replaceChildren(cartao(v, true, "Programa anterior"));
   });
   sec.addEventListener("load", comSom, true);
-  // o destaque toca no próprio sítio, sem janela
-  let parar = () => {};
-  const aTocar = () => !!destaque.querySelector("iframe");
   function cartao(v: Video, grande: boolean, rotulo = "Mais recente") {
     const c = document.createElement("article"),
       meta = [v.views, v.published_rel].filter(Boolean).join(" · "),
@@ -84,15 +79,9 @@ export default function reportagens(fixo = "") {
     const img = c.querySelector("img")!;
     img.onerror = () => ((img.onerror = null), (img.src = v.thumbnail));
     const abrir = () => {
-      if (!grande) {
-        parar();
-        const cartoes = [...sec!.querySelectorAll(".tvsg-yt-card")];
-        return abrirLeitor(cartoes.map((x) => videos.get(x)!), cartoes.indexOf(c));
-      }
-      if (aTocar()) return;
-      const media = c.querySelector(".tvsg-yt-featured-media")!;
-      media.insertAdjacentHTML("beforeend", embutir(v));
-      parar = () => media.querySelector("iframe")?.remove();
+      if (v.is_live) return void dispatchEvent(new Event("mq-directo"));
+      const cartoes = [...sec!.querySelectorAll(".tvsg-yt-card")].filter((x) => !videos.get(x)!.is_live);
+      abrirLeitor(cartoes.map((x) => videos.get(x)!), cartoes.indexOf(c));
     };
     c.onclick = (e) => {
       if (!(e.target as HTMLElement).closest("a")) return abrir();
@@ -131,20 +120,12 @@ export default function reportagens(fixo = "") {
     const noAr = n == 1 && !search ? todos.find((v) => v.is_live) : undefined;
     const items = todos.filter(gravado);
     if (n == 1) {
-      // quem já está a ver o cartão principal não é interrompido pela lista fresca
-      let v = !search ? noAr || items.shift() : undefined;
-      const cartaz = destaque.querySelector<HTMLElement>(".tvsg-yt-card"),
-        fica = v && cartaz && aTocar() && !tocarLogo && (!noAr || cartaz.dataset.videoId == noAr.id) ? cartaz : null;
-      if (fica && fica.dataset.videoId != v!.id) {
-        items.unshift(v!); // o novo entra na grelha; o que está a tocar fica
-        v = videos.get(fica)!;
-      }
+      const v = !search ? noAr || items.shift() : undefined;
       videos.clear();
       sobra = [];
       grelha.replaceChildren();
       // a pesquisar não há destaque
-      if (fica) videos.set(fica, v!);
-      else destaque.replaceChildren(...(v ? [cartao(v, true)] : []));
+      destaque.replaceChildren(...(v ? [cartao(v, true)] : []));
       destaque.style.display = destaque.firstChild ? "" : "none";
       anteriores = 0;
     }
@@ -153,7 +134,6 @@ export default function reportagens(fixo = "") {
     pagina = n;
     temMais = !!j.has_more;
     encher();
-    tocarLogo = false;
     const total = sec!.querySelectorAll(".tvsg-yt-card").length;
     vazio.style.display = total ? "none" : "block";
     contar(j.total || total);
@@ -197,11 +177,11 @@ export default function reportagens(fixo = "") {
   // vídeo novo no canal: entra no topo e avisa, como no site oficial
   setInterval(() => {
     const primeiro = destaque.querySelector<HTMLElement>(".tvsg-yt-card");
-    if (document.hidden || !sec.classList.contains("on") || campo.value.trim() || cat || prog || !primeiro || aTocar() || anteriores) return;
+    if (document.hidden || !sec.classList.contains("on") || campo.value.trim() || cat || prog || !primeiro || anteriores) return;
     const vez = pedido;
     ler({ reportagens: "latest", source: "all", known_id: primeiro.dataset.videoId! })
       .then((j) => {
-        if (vez != pedido || aTocar() || !j.updated || !j.items?.length) return;
+        if (vez != pedido || !j.updated || !j.items?.length) return;
         const antigo = videos.get(primeiro)!,
           ja = new Set([...grelha.querySelectorAll<HTMLElement>(".tvsg-yt-card")].map((c) => c.dataset.videoId)),
           novos: Video[] = [];
@@ -227,7 +207,6 @@ export default function reportagens(fixo = "") {
         faixa.innerHTML = `<span class="tvsg-yt-new-banner-text"><span class="tvsg-live-dot" aria-hidden="true"></span><span>${esc(j.new_count > 1 ? j.new_count + " novos vídeos publicados agora no canal!" : "Novo vídeo publicado agora: " + novos[0].title)}</span></span><button type="button" class="tvsg-yt-new-banner-play">Assistir</button>`;
         faixa.style.display = "flex";
         faixa.querySelector("button")!.onclick = () => {
-          parar();
           abrirLeitor([...sec!.querySelectorAll(".tvsg-yt-card")].map((x) => videos.get(x)!), 0);
         };
         clearTimeout(fecharFaixa);
@@ -267,18 +246,15 @@ export default function reportagens(fixo = "") {
       directo(false);
       caixa.hidePopover();
       menus();
-      tocarLogo = !!(cat || prog);
       carregar(1);
     });
 
   // «Em Directo» volta ao início da página: sem filtros nem pesquisa, com o cartão principal
   um(".tvsg-yt-source-tabs").addEventListener("click", () => {
     clearTimeout(espera);
-    parar();
     campo.value = "";
     cat = catFixa;
     prog = fixo;
-    tocarLogo = false;
     menus();
     directo(true);
     scrollTo({ top: 0, behavior: "smooth" });
@@ -302,8 +278,7 @@ export default function reportagens(fixo = "") {
   if (!sec.classList.contains("on")) ler({ reportagens: "1", source: "all", search: "", page: "1", per_page: "16" }).catch(() => {});
 
   return (aberta: boolean) => {
-    if (!aberta) return parar(); // sair da página cala o vídeo
-    if (!pagina) {
+    if (aberta && !pagina) {
       const g = localStorage.getItem(GUARDADA);
       if (g) mostrar(JSON.parse(g), 1, "");
       carregar(1);

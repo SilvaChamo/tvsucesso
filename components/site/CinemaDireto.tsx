@@ -1,22 +1,31 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 
-/** «LIVE» do topo e «Assistir online» do banner: o direto abre em cinema e fecha-se na página de onde se abriu */
+/** Todos os botões que assistem ao directo abrem-no em cinema; fecha-se na página de onde se abriu */
 export default function CinemaDireto() {
   const [aTocar, setATocar] = useState(false);
   const cinema = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    // o «Assistir online» é desenhado pelo motor do banner: apanha-se o clique antes dele
+    const abrir = () => {
+      // um só som de cada vez
+      document.querySelectorAll<HTMLMediaElement>("video,audio").forEach((m) => m.pause());
+      setATocar(true);
+      if (!cinema.current?.open) cinema.current?.showModal();
+    };
+    // apanha o clique antes dos scripts da página
     const clique = (e: MouseEvent) => {
-      if (!(e.target as Element).closest?.(':is(header,.elementor-element-fa7948c) a[href*="assistir-ao-vivo"]')) return;
+      if (!(e.target as Element).closest?.('a[href*="assistir-ao-vivo"]')) return;
       e.preventDefault();
       e.stopPropagation();
-      setATocar(true);
-      cinema.current?.showModal();
+      abrir();
     };
+    window.addEventListener("mq-directo", abrir);
     window.addEventListener("click", clique, true);
-    return () => window.removeEventListener("click", clique, true);
+    return () => {
+      window.removeEventListener("click", clique, true);
+      window.removeEventListener("mq-directo", abrir);
+    };
   }, []);
 
   return (

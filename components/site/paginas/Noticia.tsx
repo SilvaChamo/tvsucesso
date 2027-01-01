@@ -126,7 +126,7 @@ export default function Noticia() {
 {" "}
 <article className={"tvsg-np-card tvsg-np-card-left"}>
 {" "}
-<a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/ministro-garante-medicamentos-ate-2027-mas-utentes-de-maleice-queixam-se-de-falta/"}>
+<a className={"tvsg-np-link"} href={"/noticia/ministro-garante-medicamentos-ate-2027-mas-utentes-de-maleice-queixam-se-de-falta"}>
 {" "}
 <div className={"tvsg-np-media"}>
 {" "}
@@ -164,7 +164,7 @@ export default function Noticia() {
 {" "}
 <article className={"tvsg-np-card tvsg-np-card-left"}>
 {" "}
-<a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/comandante-geral-da-prm-promete-caca-aos-policias-corruptos-durante-a-quadra-festiva/"}>
+<a className={"tvsg-np-link"} href={"/noticia/comandante-geral-da-prm-promete-caca-aos-policias-corruptos-durante-a-quadra-festiva"}>
 {" "}
 <div className={"tvsg-np-media"}>
 {" "}
@@ -204,7 +204,7 @@ export default function Noticia() {
 {" "}
 <article className={"tvsg-np-card tvsg-np-hero-center"}>
 {" "}
-<a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/antuia-diz-que-nunca-foi-amante-de-titos-e-acusa-o-de-mentir/"}>
+<a className={"tvsg-np-link"} href={"/noticia/antuia-diz-que-nunca-foi-amante-de-titos-e-acusa-o-de-mentir"}>
 {" "}
 <div className={"tvsg-np-media"}>
 {" "}
@@ -244,7 +244,7 @@ export default function Noticia() {
 {" "}
 <article className={"tvsg-np-wire-item"}>
 {" "}
-<a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/mocambique-vai-colocar-3-mil-condenados-sob-vigilancia-de-pulseiras-electronicas/"}>
+<a className={"tvsg-np-link"} href={"/noticia/mocambique-vai-colocar-3-mil-condenados-sob-vigilancia-de-pulseiras-electronicas"}>
 {" "}
 <h3 className={"tvsg-np-h4"}>
 {"MOÇAMBIQUE VAI COLOCAR 3 MIL CONDENADOS SOB VIGILÂNCIA DE PULSEIRAS ELECTRÓNICAS"}
@@ -276,7 +276,7 @@ export default function Noticia() {
 {" "}
 <article className={"tvsg-np-wire-item"}>
 {" "}
-<a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/zimpeto-batatas-retiradas-do-lixo-estao-a-ser-lavadas-e-vendidas-ao-publico/"}>
+<a className={"tvsg-np-link"} href={"/noticia/zimpeto-batatas-retiradas-do-lixo-estao-a-ser-lavadas-e-vendidas-ao-publico"}>
 {" "}
 <h3 className={"tvsg-np-h4"}>
 {"ZIMPETO: BATATAS RETIRADAS DO LIXO ESTÃO A SER LAVADAS E VENDIDAS AO PÚBLICO"}
@@ -308,7 +308,7 @@ export default function Noticia() {
 {" "}
 <article className={"tvsg-np-wire-item"}>
 {" "}
-<a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/pangaia-arrasa-provas-do-ministerio-publico-nao-ha-videos-de-mondlane-a-mandar-destruir/"}>
+<a className={"tvsg-np-link"} href={"/noticia/pangaia-arrasa-provas-do-ministerio-publico-nao-ha-videos-de-mondlane-a-mandar-destruir"}>
 {" "}
 <h3 className={"tvsg-np-h4"}>
 {"PANGAIA ARRASA PROVAS DO MINISTÉRIO PÚBLICO: “NÃO HÁ VÍDEOS DE MONDLANE A MANDAR DESTRUIR”"}
@@ -340,7 +340,7 @@ export default function Noticia() {
 {" "}
 <article className={"tvsg-np-wire-item"}>
 {" "}
-<a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/activista-social-diz-que-bernardino-rafael-e-peca-chave-no-julgamento-de-mondlane/"}>
+<a className={"tvsg-np-link"} href={"/noticia/activista-social-diz-que-bernardino-rafael-e-peca-chave-no-julgamento-de-mondlane"}>
 {" "}
 <h3 className={"tvsg-np-h4"}>
 {"ACTIVISTA SOCIAL DIZ QUE BERNARDINO RAFAEL É PEÇA-CHAVE NO JULGAMENTO DE MONDLANE"}
@@ -398,7 +398,7 @@ export default function Noticia() {
 {" "}
 <article className={"tvsg-np-card"}>
 {" "}
-<a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/antuia-diz-que-nunca-foi-amante-de-titos-e-acusa-o-de-mentir/"}>
+<a className={"tvsg-np-link"} href={"/noticia/antuia-diz-que-nunca-foi-amante-de-titos-e-acusa-o-de-mentir"}>
 {" "}
 <div className={"tvsg-np-media"}>
 {" "}
@@ -436,7 +436,7 @@ export default function Noticia() {
 {" "}
 <article className={"tvsg-np-card"}>
 {" "}
-<a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/ministro-garante-medicamentos-ate-2027-mas-utentes-de-maleice-queixam-se-de-falta/"}>
+<a className={"tvsg-np-link"} href={"/noticia/ministro-garante-medicamentos-ate-2027-mas-utentes-de-maleice-queixam-se-de-falta"}>
 {" "}
 <div className={"tvsg-np-media"}>
 {" "}
@@ -474,7 +474,7 @@ export default function Noticia() {
 {" "}
 <article className={"tvsg-np-card"}>
 {" "}
-<a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/mocambique-vai-colocar-3-mil-condenados-sob-vigilancia-de-pulseiras-electronicas/"}>
+<a className={"tvsg-np-link"} href={"/noticia/mocambique-vai-colocar-3-mil-condenados-sob-vigilancia-de-pulseiras-electronicas"}>
 {" "}
 <div className={"tvsg-np-media"}>
 {" "}
@@ -512,7 +512,7 @@ export default function Noticia() {
 {" "}
 <article className={"tvsg-np-card"}>
 {" "}
-<a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/comandante-geral-da-prm-promete-caca-aos-policias-corruptos-durante-a-quadra-festiva/"}>
+<a className={"tvsg-np-link"} href={"/noticia/comandante-geral-da-prm-promete-caca-aos-policias-corruptos-durante-a-quadra-festiva"}>
 {" "}
 <div className={"tvsg-np-media"}>
 {" "}
@@ -550,7 +550,7 @@ export default function Noticia() {
 {" "}
 <article className={"tvsg-np-card"}>
 {" "}
-<a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/zimpeto-batatas-retiradas-do-lixo-estao-a-ser-lavadas-e-vendidas-ao-publico/"}>
+<a className={"tvsg-np-link"} href={"/noticia/zimpeto-batatas-retiradas-do-lixo-estao-a-ser-lavadas-e-vendidas-ao-publico"}>
 {" "}
 <div className={"tvsg-np-media"}>
 {" "}
@@ -588,7 +588,7 @@ export default function Noticia() {
 {" "}
 <article className={"tvsg-np-card"}>
 {" "}
-<a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/pangaia-arrasa-provas-do-ministerio-publico-nao-ha-videos-de-mondlane-a-mandar-destruir/"}>
+<a className={"tvsg-np-link"} href={"/noticia/pangaia-arrasa-provas-do-ministerio-publico-nao-ha-videos-de-mondlane-a-mandar-destruir"}>
 {" "}
 <div className={"tvsg-np-media"}>
 {" "}
@@ -626,7 +626,7 @@ export default function Noticia() {
 {" "}
 <article className={"tvsg-np-card"}>
 {" "}
-<a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/activista-social-diz-que-bernardino-rafael-e-peca-chave-no-julgamento-de-mondlane/"}>
+<a className={"tvsg-np-link"} href={"/noticia/activista-social-diz-que-bernardino-rafael-e-peca-chave-no-julgamento-de-mondlane"}>
 {" "}
 <div className={"tvsg-np-media"}>
 {" "}

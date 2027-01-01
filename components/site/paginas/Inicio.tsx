@@ -3,20 +3,6 @@
 import "./Inicio.css";
 import CartoesEntretenimento from "../CartoesEntretenimento";
 
-declare module "react" {
-  namespace JSX {
-    interface IntrinsicElements {
-      "sr7-adjuster": React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & { class?: string; [k: string]: unknown };
-      "sr7-bg": React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & { class?: string; [k: string]: unknown };
-      "sr7-content": React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & { class?: string; [k: string]: unknown };
-      "image_lists": React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & { class?: string; [k: string]: unknown };
-      "sr7-module": React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & { class?: string; [k: string]: unknown };
-      "sr7-slide": React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & { class?: string; [k: string]: unknown };
-      "sr7-txt": React.DetailedHTMLProps<React.HTMLAttributes<HTMLElement>, HTMLElement> & { class?: string; [k: string]: unknown };
-    }
-  }
-}
-
 export default function Inicio() {
   return (
     <>
@@ -31,62 +17,15 @@ export default function Inicio() {
 {" "}
 <div className={"elementor-widget-container"}>
 {" "}
-<div className={"wp-block-themepunch-revslider revslider"}>
-{" "}
-<p className={"rs-p-wp-fix"}>
-</p>
-{" "}
-<sr7-module data-alias={"slider-1"} data-id={"1"} id={"SR7_1_1"} data-version={"7.1.8"}>
-{" "}
-<sr7-adjuster>
-</sr7-adjuster>
-{" "}
-<sr7-content>
-{" "}
-<sr7-slide id={"SR7_1_1-6"} data-key={"6"}>
-{" "}
-<sr7-bg id={"SR7_1_1-6-1"} class={"sr7-layer"}>
-</sr7-bg>
-{" "}
-<sr7-txt id={"SR7_1_1-6-6"} class={"sr7-layer"}>
-{"#1 Sempre"}
-<br />
-{"Contigo"}
-</sr7-txt>
-{" "}
-<a id={"SR7_1_1-6-7"} className={"sr7-layer"} href={""} target={"_blank"}>
-{"Assistir online "}
-<i className={"fa-chevron-right"}>
-</i>
-</a>
-{" "}
-<sr7-txt id={"SR7_1_1-6-8"} class={"sr7-layer"}>
-<span>
-</span>
-<span>
-</span>
-<span>
-</span>
-</sr7-txt>
-{" "}
-</sr7-slide>
-{" "}
-<sr7-slide id={"SR7_1_1-4"} data-key={"4"}>
-{" "}
-</sr7-slide>
-{" "}
-</sr7-content>
-{" "}
-<image_lists style={{"display": "none"} as React.CSSProperties}>
-{" "}
-<img loading={"lazy"} decoding={"async"} data-src={"/original/wp-content/uploads/revslider/o/1/1566ed99daaecc3f26cea7af529e05b5.webp"} data-libid={"109"} data-lib={"medialibrary"} title={"434462797_368125792915129_8230478308566859956_n"} width={"0"} height={"0"} data-dbsrc={"Ly90dnN1Y2Vzc28uY28ubXovd3AtY29udGVudC91cGxvYWRzLzIwMjYvMTIvYmFubmVyX3N1Y2Vzc28tc2NhbGVkLmpwZw=="} />
-{" "}
-<img loading={"lazy"} decoding={"async"} data-src={"/original/wp-content/uploads/revslider/o/1/d301a08659e0308e8d16cec1cb133953.webp"} data-libid={"1702"} data-lib={"wp"} title={"Layer 1 (10)"} width={"0"} height={"0"} data-dbsrc={"Ly90dnN1Y2Vzc28uY28ubXovd3AtY29udGVudC91cGxvYWRzLzIwMjYvMDkvTGF5ZXItMS0xMC53ZWJw"} />
-{" "}
-</image_lists>
-{" "}
-</sr7-module>
-{" "}
+<div className="mq-banner">
+<div className="mq-banner-grelha">
+<img className="mq-banner-pessoas" src="/original/wp-content/uploads/2026/09/Layer-1-10.webp" alt="" fetchPriority="high" />
+<div className="mq-banner-texto">
+<h1>#1 Sempre<br />Contigo</h1>
+<a className="mq-banner-botao" href="/assistir-ao-vivo">Assistir online</a>
+</div>
+<button type="button" className="mq-banner-descer" data-descer="" aria-label="Descer"><span /><span /><span /></button>
+</div>
 </div>
 {" "}
 </div>
@@ -197,7 +136,7 @@ export default function Inicio() {
 {" "}
 <div className={"tvsg-np-split-text"}>
 {" "}
-<a className={"tvsg-np-link"} href={"https://tvsucesso.co.mz/mocambique-vai-colocar-3-mil-condenados-sob-vigilancia-de-pulseiras-electronicas/"}>
+<a className={"tvsg-np-link"} href={"/noticia/mocambique-vai-colocar-3-mil-condenados-sob-vigilancia-de-pulseiras-electronicas"}>
 {" "}
 <span className={"mq-cat"}>
 {"Tecnologia"}
@@ -230,7 +169,7 @@ export default function Inicio() {
 {" "}
 </div>
 {" "}
-<a className={"tvsg-np-split-media"} href={"https://tvsucesso.co.mz/mocambique-vai-colocar-3-mil-condenados-sob-vigilancia-de-pulseiras-electronicas/"}>
+<a className={"tvsg-np-split-media"} href={"/noticia/mocambique-vai-colocar-3-mil-condenados-sob-vigilancia-de-pulseiras-electronicas"}>
 {" "}
 <div className={"tvsg-np-media"}>
 {" "}

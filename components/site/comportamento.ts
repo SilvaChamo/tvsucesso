@@ -16,7 +16,6 @@ const alturaAbas = () => {
   return a && !a.hidden && a.offsetHeight ? a.offsetHeight + parseFloat(getComputedStyle(a).marginTop) + parseFloat(getComputedStyle(a).marginBottom) : 0;
 };
 const escala = () => (innerWidth < 901 ? 1 : Math.max(1, Math.min(1.1, (3 + Math.min(innerWidth / 1366, innerHeight / 768)) / 4)));
-declare const FB: any;
 declare global {
   interface Window {
     mqPanel: any;
@@ -131,12 +130,7 @@ export default function arrancar() {
   }
   const list = (p?: any) => $((p == "mec" ? "#mq-programa .tvsg-fb-grid:not([data-sub])" : "#mq-batidas") + " .tvsg-fb-card");
   const box = (p?: any) => document.querySelector("[data-player=" + p + "]");
-  function live(p?: any) {
-    const el = box(p);
-    (el as any)!.style.backgroundImage = "";
-    el!.innerHTML =
-      '<iframe class="mq-kick" src="https://player.kick.com/TvSucesso?autoplay=true" title="Tv Sucesso em directo" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>';
-  }
+  const live = () => dispatchEvent(new Event("mq-directo"));
   function show(p?: any, title?: any, note?: any, img?: any) {
     box(p)!.innerHTML =
       (img ? '<img src="' + img + '" alt="">' : "") +
@@ -146,44 +140,12 @@ export default function arrancar() {
       title +
       "</span>";
   }
-  // leitor oficial do Facebook: é o único que arranca sozinho o vídeo (começa sem som)
-  let sdk: any;
-  function facebook() {
-    return (
-      sdk ||
-      (sdk = new Promise<void>((ok, no) => {
-        const s = document.createElement("script");
-        s.src = "https://connect.facebook.net/pt_PT/sdk.js#xfbml=0&version=v19.0";
-        s.onload = () => {
-          FB.init({ xfbml: false, version: "v19.0" });
-          FB.Event.subscribe("xfbml.ready", (m?: any) => {
-            if (m.type == "video") m.instance.play();
-          });
-          ok();
-        };
-        s.onerror = () => {
-          sdk = null;
-          no();
-        };
-        document.body.appendChild(s);
-      }))
-    );
-  }
+  // o vídeo abre no mesmo popup do resto do site, com os outros do programa por baixo
   function load(card?: any, p?: any) {
-    const v = JSON.parse(card.dataset.tvsgFbVideo),
-      el = box(p),
-      w = Math.round(Math.min((el as any)!.offsetWidth, ((el as any)!.offsetHeight * 16) / 9));
-    const i = card.querySelector("img");
-    (el as any)!.style.backgroundImage = i ? "url(" + i.src + ")" : "";
-    el!.innerHTML = '<div class="fb-video" data-autoplay="true" data-allowfullscreen="true" data-width="' + w + '"></div>';
-    (el!.firstChild as any)!.dataset.href = v.url;
-    facebook()
-      .then(() => FB.XFBML.parse(el))
-      .catch(() => {
-        el!.innerHTML = '<a class="mq-fb" href="' + v.url + '" target="_blank">Ver no Facebook</a>';
-      });
+    const todos = list(p).filter((o: any) => /^https:/.test(enderecoDe(o))),
+      cartoes = todos.includes(card) ? todos : [card];
+    abrirLeitor(cartoes.map(videoDe), cartoes.indexOf(card));
   }
-  aoCarregar(() => setTimeout(() => facebook().catch(() => {}), 300));
   let sub = "magia",
     cand = "Ana",
     sec = "dashboard";
@@ -635,7 +597,7 @@ export default function arrancar() {
       yt = /youtube\.com\/watch\?v=([\w-]{11})/.exec(url);
     return {
       id: yt?.[1] || url,
-      title: c.querySelector("h3")?.textContent.trim() || "Vídeo",
+      title: c.querySelector("h3")?.textContent.trim() || JSON.parse(c.dataset.tvsgFbVideo || "{}").title || "Vídeo",
       url,
       embed_url: yt ? undefined : "https://www.facebook.com/plugins/video.php?autoplay=true&show_text=false&href=" + encodeURIComponent(url),
       thumbnail: c.querySelector("img")?.src || "",
@@ -691,7 +653,7 @@ export default function arrancar() {
     }
     if ((e.target as any)!.closest(".mq-play")) {
       const p = (e.target as any)!.closest("[data-player]").dataset.player;
-      onAir(p) ? live(p) : load(latest(p), p);
+      onAir(p) ? live() : load(latest(p), p);
       return;
     }
     const l = (e.target as any)!.closest("[data-live]");
@@ -702,7 +664,7 @@ export default function arrancar() {
       if (p == "mec") sub = k;
       go(p == "mec" ? "programa" : "batidas");
       // shortcut: não há endereço do directo no protótipo; fora do horário toca o último programa
-      if (onAir(p)) live(p);
+      if (onAir(p)) live();
       else if (k != "terapia") load(latest(p), p);
       return scrollTo(0, 0);
     }
@@ -1680,9 +1642,7 @@ export default function arrancar() {
       corpo.append(etiquetas);
       if (r.texto) corpo.append(el("p", r.texto));
       const a = el("a", "Assistir Agora ›", "d-sp-ver");
-      a.href = "https://tvsucesso.co.mz/assistir-ao-vivo/";
-      a.target = "_blank";
-      a.rel = "noopener";
+      a.href = "/assistir-ao-vivo";
       corpo.append(a);
       d.append(capa, corpo);
       // clicar fora do cartão fecha, como no site

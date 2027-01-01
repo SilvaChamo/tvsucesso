@@ -20,13 +20,13 @@ export default function Header() {
               {" "}
               <div className="elementor-widget-container">
                 {" "}
-                <a href="https://tvsucesso.co.mz">
+                <a href="/">
                   {" "}
                   <img decoding="async" alt="" className="elementor-animation-grow attachment-large size-large wp-image-1647" height="512" src="/maquete-ficheiros/cbfe1cfb287e.jpg" width="512" />
                   {" "}
                 </a>
                 <span className="mq-proto">
-                  {"Protótipo"}
+                  <b>TV SUCESSO</b><small>Proposta</small>
                 </span>
                 {" "}
               </div>
@@ -188,13 +188,13 @@ export default function Header() {
               {" "}
               <div className="elementor-widget-container">
                 {" "}
-                <a href="https://tvsucesso.co.mz">
+                <a href="/">
                   {" "}
                   <img decoding="async" alt="" className="attachment-large size-large wp-image-1647" height="512" src="/maquete-ficheiros/cbfe1cfb287e.jpg" width="512" />
                   {" "}
                 </a>
                 <span className="mq-proto">
-                  {"Protótipo"}
+                  <b>TV SUCESSO</b><small>Proposta</small>
                 </span>
                 {" "}
               </div>
