@@ -146,7 +146,11 @@ async function marcarNoAr(items: { id: string; duration: string; is_live: boolea
         headers: { cookie: "SOCS=CAI" },
         signal: AbortSignal.timeout(2500),
       })
-        .then(async (r) => (await r.text()).includes('"isLiveNow":true'))
+        // ao servidor o YouTube nem sempre manda «isLiveNow»: vale também «isLive», se não for só um agendamento
+        .then(async (r) => {
+          const t = await r.text();
+          return t.includes('"isLiveNow":true') || (t.includes('"isLive":true') && !t.includes('"isUpcoming":true'));
+        })
         .catch(() => v.is_live);
     }),
   );

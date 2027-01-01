@@ -66,11 +66,21 @@ export default function reportagens(fixo = "") {
       return g?.dia === dia ? g.lista.find((p: any) => p.start <= hora && hora < (p.end > p.start ? p.end : "24:00")) : undefined;
     } catch {}
   }
+  let semGrelha = false; // a leitura falhou: mostra-se o mais recente
   function destacarNoAr() {
+    // só se mostra o destaque quando já se sabe qual é o programa em curso
+    try {
+      if (semGrelha || JSON.parse(localStorage.getItem("mqGrelha") || "null")?.dia === hojeEHora()[0]) delete destaque.dataset.espera;
+      else destaque.dataset.espera = "";
+    } catch {
+      delete destaque.dataset.espera;
+    }
     const actual = destaque.querySelector<HTMLElement>(".tvsg-yt-card"),
       p = !fixo && !cat && !prog && !campo.value.trim() && !programa && !destaque.querySelector("iframe") && emCurso();
     if (!p || actual?.dataset.noAr === p.title + p.start) return;
     const v = actual && !actual.dataset.noAr ? videos.get(actual) : undefined;
+    // havendo emissão no YouTube, é ela que fica: o play toca a edição em curso no cartão
+    if (v?.is_live) return legendaNoAr(actual!, v);
     if (v && gravado(v)) grelha.prepend(cartao(v, false)); // o mais recente passa para a grelha
     destaque.replaceChildren(cartaoNoAr(p));
     destaque.style.display = "";
@@ -85,7 +95,10 @@ export default function reportagens(fixo = "") {
         } catch {}
         if (pagina) destacarNoAr();
       })
-      .catch(() => {});
+      .catch(() => {
+        semGrelha = true;
+        delete destaque.dataset.espera;
+      });
   }
 
   function cartao(v: Video, grande: boolean, rotulo = "Mais recente") {
@@ -132,11 +145,10 @@ export default function reportagens(fixo = "") {
   }
 
   // a emissão contínua fica com o título do programa em que começou: o texto segue o que a grelha tem no ar
-  async function legendaNoAr(c: HTMLElement, v: Video) {
+  function legendaNoAr(c: HTMLElement, v: Video) {
     const agora = new Date(),
-      hoje = agora.toLocaleDateString("sv-SE", { timeZone: "Africa/Maputo" });
-    const j = await fetch("/api/grelha-do-dia?date=" + hoje).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    const p = j?.channels?.[0]?.programs?.find((p: { status: string }) => p.status == "live");
+      [hoje] = hojeEHora(),
+      p = emCurso(); // da grelha guardada: o título sai certo logo ao desenhar
     if (!p) return;
     const mesmo = simples(v.title).includes(simples(p.title).trim()),
       dia = agora.toLocaleDateString("pt-PT", { weekday: "long", timeZone: "Africa/Maputo" }),

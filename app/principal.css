@@ -7092,3 +7092,5 @@ html.mq-noutra{overflow:hidden!important}
 /* o tema original põe os botões em inline-block: sem isto o × fica descentrado */
 .tvsg-nl-close{display:inline-flex!important}
 .tvsg-nl .tvsg-nl-submit,.tvsg-nl-submit{display:inline-flex!important;height:36px!important;min-height:36px!important;padding:0 18px!important}
+/* Reportagens: o destaque guarda o lugar e só aparece já com o programa em curso */
+.tvsg-yt-featured-slot[data-espera]>*{visibility:hidden}

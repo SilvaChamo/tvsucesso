@@ -66,7 +66,7 @@ export default function MqReportagens({ videos = [] }: { videos?: Video[] }) {
             </div>
           </div>
         </div>
-        <div className="tvsg-yt-featured-slot">{videos[0] && <Cartao v={videos[0]} grande />}</div>
+        <div className="tvsg-yt-featured-slot" {...(videos[0] ? { "data-espera": "" } : {})}>{videos[0] && <Cartao v={videos[0]} grande />}</div>
         <div className="tvsg-yt-grid">{videos.slice(1).map((v) => <Cartao key={v.id} v={v} />)}</div>
         <div className="tvsg-yt-filter-empty tvsg-empty-state" style={{ display: "none" }} role="status">
           <p>{"Nenhum vídeo encontrado para esta pesquisa"}</p>
