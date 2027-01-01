@@ -2006,6 +2006,8 @@ export default function arrancar() {
       if (SEC_VIDEOS.includes(sec)) (vsel.value = sec), (vtipo.value = "videos");
       escolhaDoPainel(vtipo, SEC_VIDEOS.includes(sec));
       escolhaDoPainel(vsel, SEC_VIDEOS.includes(sec));
+      // fora dos Vídeos nenhum dos dois aparece (sem isto surgiam como listas do navegador na Programação)
+      vsel.hidden = vtipo.hidden = !emVideos;
       vtabs.querySelectorAll<HTMLElement>("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista == sec)));
       const novo = s!.querySelector(".d-add");
       if (novo) novo.textContent = sec == "programas" ? "Adicionar programa" : "Adicionar vídeo";
