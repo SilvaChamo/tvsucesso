@@ -776,7 +776,7 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
               </button>
             ))}
             {paginatedFiles.length === 0 && !(zipOptions && zipOptions.length > 0 && view !== 'lixo') && (
-              <p className="col-span-full py-6 text-sm text-[#50575e]">{view === 'lixo' ? 'A reciclagem está vazia.' : source === 'arquivo' ? 'Esta pasta ainda não tem fotos. Use “Adicionar fotos”.' : 'Ainda não há fotos.'}</p>
+              <p className="col-span-full py-6 text-sm text-[#50575e]">{view === 'lixo' ? 'A reciclagem está vazia' : source === 'arquivo' ? 'Esta pasta ainda não tem fotos. Use “Adicionar fotos”' : 'Ainda não há fotos'}</p>
             )}
             {paginatedFiles.map((file, n) => (
               <div
@@ -794,6 +794,12 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
             ))}
           </div>
           </>
+        ) : paginatedFiles.length === 0 ? (
+          <p className="border border-[#ccd0d4] bg-white p-6 text-center text-[13px] text-[#50575e]">
+            {searchQuery || dateFilter !== 'todas' ? 'Sem resultados'
+              : view === 'lixo' ? 'A reciclagem está vazia'
+              : `Ainda não há ${({ imagens: 'fotos', videos: 'vídeos', documentos: 'documentos', pdf: 'ficheiros PDF', audio: 'ficheiros de áudio' } as Record<string, string>)[fileTypeFilter] ?? 'ficheiros'}`}
+          </p>
         ) : viewMode === 'grid' ? (
           /* Grid View - 7 COLUNAS */
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 min-[1680px]:grid-cols-7 gap-2">
