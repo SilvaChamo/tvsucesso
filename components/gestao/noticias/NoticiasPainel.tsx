@@ -305,15 +305,20 @@ export default function NoticiasPainel({ onAction, onIrNewsletter, opiniao = fal
     }
     setABuscar(false);
   };
+  // uma só linha, com o traço por baixo: selector da Redacção, listas e «Buscar notícias»
+  const botaoPend = (on: boolean) => `h-8 whitespace-nowrap rounded-md border px-4 text-[13px] font-medium ${on ? "border-[#1C2E5C] bg-[#1C2E5C] text-white" : "border-[#ccd0d4] bg-white text-[#50575e] hover:bg-[#f6f7f7]"}`;
   const separadoresPend = (
-    <div className="mb-[18px] flex flex-wrap items-end justify-between gap-2 border-b border-[#ccd0d4]">
-      <div role="tablist" className="flex">
-        {([["lista", "Últimas 24 horas"], ["envios", "Envios por e-mail"]] as const).map(([id, nome]) => (
-          <button key={id} type="button" role="tab" aria-selected={abaPend === id} onClick={() => setAbaPend(id)} className={`aba-tab self-end !no-underline flex items-center justify-center whitespace-nowrap rounded-t-md border text-sm max-sm:text-[12px] px-5 max-sm:px-2 ${abaPend === id ? 'border-[#ccd0d4] border-b-transparent font-semibold text-[color:var(--cor-escura)]' : 'border-transparent border-b-[#ccd0d4] text-[#50575e]'}`}>{nome}</button>
-        ))}
-      </div>
+    <div className="mb-[18px] flex flex-wrap items-center gap-2 border-b border-[#ccd0d4] pb-2.5">
+      <AdminSelect larguraFixa aria-label="Redacção" value="revisao" onChange={(e) => window.parent.postMessage({ mq: "redaccao", sec: e.target.value }, location.origin)} className="h-8 border border-[#ccd0d4] bg-white px-2 text-[13px]">
+        <option value="denuncias">Denúncias</option>
+        <option value="pauta">Pautas</option>
+        <option value="revisao">Revisão</option>
+      </AdminSelect>
+      {([["lista", "Últimas 24 horas"], ["envios", "Envios por e-mail"]] as const).map(([id, nome]) => (
+        <button key={id} type="button" aria-pressed={abaPend === id} onClick={() => setAbaPend(id)} className={botaoPend(abaPend === id)}>{nome}</button>
+      ))}
       {abaPend === "lista" && (
-        <button type="button" disabled={aBuscar} onClick={() => void buscarExternas()} className="mb-1.5 flex h-9 shrink-0 items-center gap-1.5 bg-[var(--cor-principal)] px-4 text-[13px] font-medium text-white hover:bg-[var(--cor-escura)] disabled:opacity-50">
+        <button type="button" disabled={aBuscar} onClick={() => void buscarExternas()} className={`${botaoPend(true)} ml-auto disabled:opacity-50`}>
           {aBuscar ? "A buscar..." : "Buscar notícias"}
         </button>
       )}

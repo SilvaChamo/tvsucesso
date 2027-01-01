@@ -2716,10 +2716,6 @@ export default function arrancar() {
       if (DENTRO.includes(sec)) s!.querySelectorAll<HTMLElement>(".d-nsub button[data-item]").forEach((b) => b.classList.toggle("on", b.dataset.item == sec));
       // Redacção: Pautas e Casos do Dia são separadores da mesma página
       const redaccao = sec == "pauta" || sec == "denuncias" || sec == "revisao";
-      (s!.querySelector(".d-abas.d-caso") as HTMLElement).hidden = sec != "revisao";
-      const selCaso = s!.querySelector<HTMLSelectElement>(".d-abas.d-caso select")!;
-      selCaso.value = redaccao ? sec : "denuncias";
-      escolhaDoPainel(selCaso, sec == "revisao");
       s!.querySelector(".d-redaccao")?.classList.toggle("is-active", redaccao);
       // o filtro acompanha a secção aberta
       const filho = subs.find((x) => x.id == sec);
@@ -3515,22 +3511,13 @@ export default function arrancar() {
       const abas = el("div", null, "d-abas");
       abas.hidden = true;
       s!.querySelector(".mq-main")!.prepend(abas as any);
-      const abaCaso = el("div", null, "d-abas d-caso");
-      // Pautas e Denúncias trazem o selector dentro da página, na linha dos botões; aqui fica o da Revisão
-      const selCaso = el("select") as HTMLSelectElement;
-      selCaso.setAttribute("aria-label", "Redacção");
-      selCaso.append(new Option("Denúncias", "denuncias"), new Option("Pautas", "pauta"), new Option("Revisão", "revisao"));
-      abaCaso.append(selCaso);
       const irRedaccao = (destino: string) => {
         open(destino);
         history.replaceState(null, "", "#producao/" + destino);
       };
-      selCaso.onchange = () => irRedaccao(selCaso.value);
       addEventListener("message", (e) => {
         if (e.origin === location.origin && e.data?.mq === "redaccao" && ["denuncias", "pauta", "revisao"].includes(e.data.sec)) irRedaccao(e.data.sec);
       });
-      abaCaso.hidden = true;
-      abas.after(abaCaso);
       // Casos do Dia e Batidas não têm subprogramas: sem faixa, o selector vai na linha da pesquisa
       const abaProd = el("span", null, "d-progbar");
       abaProd.hidden = true;
