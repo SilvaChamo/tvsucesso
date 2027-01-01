@@ -55,7 +55,8 @@ export default function reportagens(fixo = "") {
     anteriores++;
     destaque.replaceChildren(cartao(v, true, "Programa anterior"));
   });
-  sec.addEventListener("load", comSom, true);
+  sec.addEventListener("load", (e) => (e.target as HTMLElement).parentElement?.classList.contains("a-tocar") && comSom(e), true);
+  const tocando = () => destaque.querySelector(".a-tocar");
   // o destaque é o programa em curso, pela hora e pela grelha de hoje (guardada no aparelho para aparecer logo)
   const hojeEHora = () => new Date().toLocaleString("sv-SE", { timeZone: "Africa/Maputo" }).split(" ");
   function emCurso() {
@@ -76,13 +77,24 @@ export default function reportagens(fixo = "") {
       delete destaque.dataset.espera;
     }
     const actual = destaque.querySelector<HTMLElement>(".tvsg-yt-card"),
-      p = !fixo && !cat && !prog && !campo.value.trim() && !programa && !destaque.querySelector("iframe") && emCurso();
+      p = !fixo && !cat && !prog && !campo.value.trim() && !programa && emCurso();
     if (!p || actual?.dataset.noAr === p.title + p.start) return;
+    if (tocando()) {
+      // o programa mudou com o vídeo a tocar: muda só o texto, o leitor não se toca
+      if (!actual?.dataset.noAr) return;
+      const d = dadosDe(p),
+        meta = actual.querySelector(".tvsg-yt-featured-meta");
+      actual.querySelector(".tvsg-yt-featured-title")!.textContent = d.titulo;
+      actual.querySelector(".tvsg-yt-featured-channel")!.textContent = `${p.start} – ${p.end}`;
+      if (meta) meta.textContent = d.texto;
+      actual.dataset.noAr = p.title + p.start;
+      return;
+    }
     const v = actual && !actual.dataset.noAr ? videos.get(actual) : undefined;
-    // havendo emissão no YouTube, é ela que fica: o play toca a edição em curso no cartão
-    if (v?.is_live) return legendaNoAr(actual!, v);
     if (v && gravado(v)) grelha.prepend(cartao(v, false)); // o mais recente passa para a grelha
-    destaque.replaceChildren(cartaoNoAr(p));
+    // os dados são os do programa; havendo emissão no YouTube, é ela que o play toca
+    const emissao = actual && videos.get(actual);
+    destaque.replaceChildren(cartaoNoAr(p, emissao?.is_live ? emissao : undefined));
     destaque.style.display = "";
   }
   function lerGrelha() {
@@ -127,7 +139,7 @@ export default function reportagens(fixo = "") {
     const abrir = () => {
       if (grande) return tocarNoCartao(c, v);
       pararDestaque(); // um só som de cada vez
-      const cartoes = [...sec!.querySelectorAll(".tvsg-yt-card")].filter((x) => !videos.get(x)!.is_live);
+      const cartoes = [...sec!.querySelectorAll(".tvsg-yt-card")].filter((x) => videos.has(x) && !videos.get(x)!.is_live);
       abrirLeitor(cartoes.map((x) => videos.get(x)!), cartoes.indexOf(c));
     };
     c.onclick = (e) => {
@@ -140,6 +152,7 @@ export default function reportagens(fixo = "") {
       abrir();
     };
     videos.set(c, v);
+    if (grande) preparar(c, v);
     if (grande && v.is_live) legendaNoAr(c, v);
     return c;
   }
@@ -183,12 +196,20 @@ export default function reportagens(fixo = "") {
     const noAr = n == 1 && !search ? todos.find((v) => v.is_live) : undefined;
     const items = todos.filter(gravado);
     if (n == 1) {
-      const v = !search && !programa ? noAr || items.shift() : undefined;
+      // o destaque que toca (ou já é o do ar) fica: refazê-lo reiniciava o leitor
+      const actual = destaque.querySelector<HTMLElement>(".tvsg-yt-card"),
+        dele = actual ? videos.get(actual) : undefined,
+        fica = actual && !search && cat == catFixa && prog == fixo && (actual == programa || tocando() || (actual.dataset.noAr && (!noAr || dele?.id == noAr.id))) ? actual : null;
+      const v = !search && !programa && !fica ? noAr || items.shift() : undefined;
       videos.clear();
+      if (fica && dele) videos.set(fica, dele);
       sobra = [];
       grelha.replaceChildren();
       // a pesquisar não há destaque
-      destaque.replaceChildren(...(programa ? [programa] : v ? [cartao(v, true)] : []));
+      if (!fica) {
+        destaque.replaceChildren(...(programa ? [programa] : v ? [cartao(v, true)] : []));
+        if (programa) videos.set(programa, { id: "", title: "", is_live: true } as Video);
+      }
       destaque.style.display = destaque.firstChild ? "" : "none";
       anteriores = 0;
     }
@@ -252,7 +273,7 @@ export default function reportagens(fixo = "") {
     ler({ reportagens: "latest", source: "all", known_id: primeiro.dataset.videoId! })
       .then((j) => {
         if (vez != pedido || !j.updated || !j.items?.length) return;
-        if (destaque.querySelector("iframe")) return; // não interromper o que está a tocar
+        if (tocando()) return; // não interromper o que está a tocar
         const antigo = videos.get(primeiro)!,
           ja = new Set([...grelha.querySelectorAll<HTMLElement>(".tvsg-yt-card")].map((c) => c.dataset.videoId)),
           novos: Video[] = [];
@@ -324,18 +345,34 @@ export default function reportagens(fixo = "") {
       carregar(1);
     });
 
+  // o leitor carrega escondido por baixo da capa: o play já não espera por ele
+  const ENCHE = "position:absolute;inset:0;width:100%;height:100%;border:0;z-index:3";
+  function preparar(c: HTMLElement, v: Video) {
+    if (!v.id) return;
+    const media = c.querySelector<HTMLElement>(".tvsg-yt-featured-media")!;
+    media.style.position = "relative";
+    media.insertAdjacentHTML("beforeend", embutir(v));
+    const f = media.querySelector("iframe")!;
+    f.src = f.src.replace("autoplay=1", "autoplay=0").replace("&mute=1", "");
+    f.style.cssText = ENCHE + ";visibility:hidden";
+  }
+
   // o destaque toca no próprio cartão; no que está no ar, «Ver no cinema» abre o ecrã grande
   function tocarNoCartao(c: HTMLElement, v: Video) {
     const media = c.querySelector<HTMLElement>(".tvsg-yt-featured-media")!;
-    if (media.querySelector("iframe")) return;
-    media.dataset.antes = media.innerHTML;
-    media.innerHTML = v.id
-      ? embutir(v)
-      : '<iframe src="https://player.kick.com/TvSucesso?autoplay=true" title="Tv Sucesso em direto" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen frameborder="0"></iframe>';
-    media.querySelector("iframe")!.style.cssText = "position:absolute;inset:0;width:100%;height:100%;border:0";
+    if (media.classList.contains("a-tocar")) return;
+    media.classList.add("a-tocar");
     media.style.position = "relative";
     media.style.aspectRatio = "16/9";
     c.style.cursor = "default";
+    let f = media.querySelector("iframe");
+    if (f) {
+      f.style.visibility = "visible";
+      comSom({ target: f } as unknown as Event);
+    } else {
+      media.insertAdjacentHTML("beforeend", '<iframe src="https://player.kick.com/TvSucesso?autoplay=true" title="Tv Sucesso em direto" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen frameborder="0"></iframe>');
+      media.querySelector("iframe")!.style.cssText = ENCHE;
+    }
     if (!v.is_live) return;
     const cta = c.querySelector(".tvsg-yt-featured-cta")!,
       cinema = Object.assign(document.createElement("button"), { type: "button", className: "tvsg-yt-featured-cta", innerHTML: icone(16, PLAY) + " Ver no cinema" });
@@ -349,9 +386,12 @@ export default function reportagens(fixo = "") {
   }
   function pararDestaque() {
     const c = destaque.querySelector<HTMLElement>(".tvsg-yt-featured-card"),
-      media = c?.querySelector<HTMLElement>(".tvsg-yt-featured-media");
-    if (!c || !media?.dataset.antes || !media.querySelector("iframe")) return;
-    media.innerHTML = media.dataset.antes;
+      media = c?.querySelector<HTMLElement>(".a-tocar");
+    if (!c || !media) return;
+    media.classList.remove("a-tocar");
+    media.querySelector("iframe")!.remove();
+    const v = videos.get(c);
+    if (v) preparar(c, v);
     media.style.aspectRatio = "";
     c.style.cursor = "";
     // o botão volta a ser o de assistir
@@ -359,28 +399,44 @@ export default function reportagens(fixo = "") {
     if (b) b.replaceWith(Object.assign(document.createElement("span"), { className: "tvsg-yt-featured-cta", innerHTML: icone(16, PLAY) + " Assistir Agora" }));
   }
 
-  // o programa que está no ar, pela grelha de hoje; «Assistir Agora» toca-o no próprio cartão
-  function cartaoNoAr(p: { title: string; start: string; end: string; description?: string; poster?: string }) {
+  // os dados do cartão original do programa; o nome na grelha nem sempre é o nosso (ex.: «Feriha»)
+  function dadosDe(p: { title: string; start: string; end: string; description?: string; poster?: string }) {
     const limpo = (t = "") => simples(t).trim().replace(/\.$/, ""),
-      // o nome na grelha nem sempre é o nosso (ex.: «Feriha»): vale também a mesma descrição ou o mesmo horário
-      nosso =
-        TODOS.find((x) => simples(x.nome) == simples(p.title)) ||
-        TODOS.find((x) => p.description && limpo(x.texto) == limpo(p.description)) ||
-        TODOS.find((x) => x.horario?.includes(`${p.start} – ${p.end}`)),
-      texto = (p.description || nosso?.texto || "").trim().replace(/\.$/, ""),
+      mesmo = TODOS.find((x) => simples(x.nome) == simples(p.title)) || TODOS.find((x) => p.description && limpo(x.texto) == limpo(p.description)),
+      // só o horário não chega para tirar dele o nome e a descrição
+      nosso = mesmo || TODOS.find((x) => x.horario?.includes(`${p.start} – ${p.end}`));
+    return {
+      titulo: mesmo?.nome || p.title,
+      texto: (mesmo?.texto || p.description || nosso?.texto || "").trim().replace(/\.$/, ""),
+      imagem: nosso?.imagem || p.poster || "/logo.jpg",
+    };
+  }
+
+  // o programa que está no ar, pela grelha de hoje; «Assistir Agora» toca-o no próprio cartão
+  function cartaoNoAr(p: { title: string; start: string; end: string; description?: string; poster?: string }, emissao?: Video) {
+    const { titulo, texto, imagem } = dadosDe(p),
       c = document.createElement("article");
     c.className = "tvsg-yt-card tvsg-yt-featured-card is-live";
-    c.innerHTML = `<div class="tvsg-yt-featured-media"><img class="tvsg-yt-thumb" src="${esc(nosso?.imagem || p.poster || "/logo.jpg")}" alt="${esc(p.title)}"><span class="tvsg-yt-play-btn tvsg-yt-featured-play" aria-hidden="true">${icone(28, PLAY)}</span></div>
+    c.innerHTML = `<div class="tvsg-yt-featured-media"><img class="tvsg-yt-thumb" src="${esc(imagem)}" alt="${esc(titulo)}"><span class="tvsg-yt-play-btn tvsg-yt-featured-play" aria-hidden="true">${icone(28, PLAY)}</span></div>
       <div class="tvsg-yt-featured-body">
         <div class="tvsg-yt-featured-kicker"><span class="tvsg-yt-featured-badge is-live-badge"><span class="tvsg-live-dot" aria-hidden="true"></span>EM DIRETO AGORA</span><span class="tvsg-yt-featured-channel">${esc(p.start)} – ${esc(p.end)}</span></div>
-        <h2 class="tvsg-yt-featured-title">${esc(p.title)}</h2>
+        <h2 class="tvsg-yt-featured-title">${esc(titulo)}</h2>
         ${texto ? `<div class="tvsg-yt-featured-meta">${esc(texto)}</div>` : ""}
-        <div class="tvsg-yt-featured-actions"><span class="tvsg-yt-featured-cta">${icone(16, PLAY)} Assistir Agora</span></div>
+        <div class="tvsg-yt-featured-actions"><span class="tvsg-yt-featured-cta">${icone(16, PLAY)} Assistir Agora</span>${emissao?.url ? `<a class="tvsg-yt-featured-ext" href="${esc(emissao.url)}" target="_blank" rel="noopener noreferrer">Ver no YouTube ↗</a>` : ""}</div>
       </div>`;
-    const noAr = { id: "", title: p.title, is_live: true } as Video;
-    c.onclick = () => tocarNoCartao(c, noAr);
+    const noAr = emissao?.id ? emissao : ({ id: "", title: p.title, is_live: true } as Video);
+    c.setAttribute("role", "button");
+    c.tabIndex = 0;
+    c.setAttribute("aria-label", "Em direto — Reproduzir: " + titulo);
+    c.onclick = (e) => ((e.target as HTMLElement).closest("a") ? e.stopPropagation() : tocarNoCartao(c, noAr));
+    c.onkeydown = (e) => {
+      if ((e.key != "Enter" && e.key != " ") || (e.target as HTMLElement).closest("a")) return;
+      e.preventDefault();
+      tocarNoCartao(c, noAr);
+    };
     c.dataset.noAr = p.title + p.start;
     videos.set(c, noAr);
+    preparar(c, noAr);
     return c;
   }
 
