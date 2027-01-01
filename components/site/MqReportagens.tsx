@@ -42,6 +42,7 @@ export default function MqReportagens({ videos = [] }: { videos?: Video[] }) {
         <div className="tvsg-yt-filter-bar" aria-label="Pesquisa e filtros do YouTube">
           <div className="tvsg-yt-source-tabs">
             <button type="button" className="tvsg-yt-tab-btn" data-yt-source="streams">
+              <span className="tvsg-live-dot" aria-hidden="true" />
               {"Em Direto / Emissões"}
             </button>
           </div>

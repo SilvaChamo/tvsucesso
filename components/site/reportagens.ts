@@ -13,7 +13,7 @@ const idade = (q = "") => {
   return Number(m[1]) * (u == "seg" ? 1 / 3600 : u == "min" ? 1 / 60 : u == "h" ? 1 : u == "dia" ? 24 : u == "sem" ? 168 : u == "ano" ? 8760 : 730);
 };
 // sem duração ainda está no ar: só vai para o destaque, a grelha leva os gravados
-const gravado = (v: Video) => !v.is_live && !!v.duration;
+const gravado = (v: Video) => !v.is_live && (!!v.duration || !!(v as { painel?: boolean }).painel);
 
 // «fixo»: a página de um programa, que é esta mesma galeria já com ele escolhido
 export default function reportagens(fixo = "") {
@@ -77,7 +77,7 @@ export default function reportagens(fixo = "") {
       delete destaque.dataset.espera;
     }
     const actual = destaque.querySelector<HTMLElement>(".tvsg-yt-card"),
-      p = !fixo && !cat && !prog && !campo.value.trim() && !programa && emCurso();
+      p = !fixo && !cat && !prog && !campo.value.trim() && emCurso();
     if (!p || actual?.dataset.noAr === p.title + p.start) return;
     if (tocando()) {
       // o programa mudou com o vídeo a tocar: muda só o texto, o leitor não se toca
@@ -94,9 +94,22 @@ export default function reportagens(fixo = "") {
     if (v && gravado(v)) grelha.prepend(cartao(v, false)); // o mais recente passa para a grelha
     // os dados são os do programa; havendo emissão no YouTube, é ela que o play toca
     const emissao = actual && videos.get(actual);
-    destaque.replaceChildren(cartaoNoAr(p, emissao?.is_live ? emissao : undefined));
+    const novo = cartaoNoAr(p, emissao?.is_live ? emissao : undefined);
+    if (programa) programa = novo; // aberto por «Em Direto»: muda também com a hora
+    destaque.replaceChildren(novo);
     destaque.style.display = "";
   }
+  // «Em Direto / Emissões» aceso enquanto o destaque é o que está no ar
+  function acender() {
+    um(".tvsg-yt-source-tabs button").classList.toggle("is-active", !!programa || !!destaque.querySelector("[data-no-ar]"));
+  }
+  new MutationObserver(acender).observe(destaque, { childList: true });
+  // a hora muda de programa sem esperar pela leitura da grelha
+  setInterval(() => {
+    if (document.hidden || !pagina || !sec.classList.contains("on")) return;
+    // passada a meia-noite, a grelha guardada é a de ontem: lê-se a de hoje
+    emCurso() ? destacarNoAr() : lerGrelha();
+  }, 5000);
   function lerGrelha() {
     const [dia] = hojeEHora();
     fetch("/api/grelha-do-dia?date=" + dia)
@@ -408,7 +421,7 @@ export default function reportagens(fixo = "") {
     return {
       titulo: mesmo?.nome || p.title,
       texto: (mesmo?.texto || p.description || nosso?.texto || "").trim().replace(/\.$/, ""),
-      imagem: nosso?.imagem || p.poster || "/logo.jpg",
+      imagem: nosso?.imagem || p.poster,
     };
   }
 
@@ -417,7 +430,7 @@ export default function reportagens(fixo = "") {
     const { titulo, texto, imagem } = dadosDe(p),
       c = document.createElement("article");
     c.className = "tvsg-yt-card tvsg-yt-featured-card is-live";
-    c.innerHTML = `<div class="tvsg-yt-featured-media"><img class="tvsg-yt-thumb" src="${esc(imagem)}" alt="${esc(titulo)}"><span class="tvsg-yt-play-btn tvsg-yt-featured-play" aria-hidden="true">${icone(28, PLAY)}</span></div>
+    c.innerHTML = `<div class="tvsg-yt-featured-media"><img class="tvsg-yt-thumb" src="${esc(imagem || emissao?.thumbnail_hd || "/logo.jpg")}" alt="${esc(titulo)}"><span class="tvsg-yt-play-btn tvsg-yt-featured-play" aria-hidden="true">${icone(28, PLAY)}</span></div>
       <div class="tvsg-yt-featured-body">
         <div class="tvsg-yt-featured-kicker"><span class="tvsg-yt-featured-badge is-live-badge"><span class="tvsg-live-dot" aria-hidden="true"></span>EM DIRETO AGORA</span><span class="tvsg-yt-featured-channel">${esc(p.start)} – ${esc(p.end)}</span></div>
         <h2 class="tvsg-yt-featured-title">${esc(titulo)}</h2>

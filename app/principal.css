@@ -7094,3 +7094,9 @@ html.mq-noutra{overflow:hidden!important}
 .tvsg-nl .tvsg-nl-submit,.tvsg-nl-submit{display:inline-flex!important;height:36px!important;min-height:36px!important;padding:0 18px!important}
 /* Reportagens: o destaque guarda o lugar e só aparece já com o programa em curso */
 .tvsg-yt-featured-slot[data-espera]>*{visibility:hidden}
+/* o menu acende só a página que está à vista: nunca Reportagens e Entretenimento ao mesmo tempo */
+html body:has(#mq-reportagens.on) header a[data-go=entretenimento]:not(:hover,:focus-visible),html body:has(#mq-entretenimento.on) header a[data-go=reportagens]:not(:hover,:focus-visible){color:#fff!important}
+html body:has(#mq-reportagens.on) header a[data-go=entretenimento]:not(:hover,:focus-visible)::after,html body:has(#mq-entretenimento.on) header a[data-go=reportagens]:not(:hover,:focus-visible)::after{scale:0 1!important}
+/* a bola a pulsar no botão «Em Direto»: acompanha a cor do texto */
+#mq-reportagens .tvsg-yt-source-tabs button .tvsg-live-dot{width:8px;height:8px;margin-right:8px;background:currentColor;vertical-align:middle;position:relative;top:-1px}
+#mq-reportagens .tvsg-yt-source-tabs button.is-active .tvsg-live-dot{animation:tvsgPulse 1.4s ease-in-out infinite}
