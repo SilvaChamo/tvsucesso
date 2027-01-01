@@ -611,8 +611,8 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                   else setFileTypeFilter(e.target.value);
                 }}
               >
-                <option value="imagens">Imagens</option>
-                <option value="videos">Vídeos</option>
+                {/* a escolher uma fotografia, as imagens vêm à frente */}
+                {(pick ? ['imagens', 'videos'] : ['videos', 'imagens']).map((v) => <option key={v} value={v}>{v === 'videos' ? 'Vídeos' : 'Imagens'}</option>)}
                 <option value="documentos">Documentos</option>
                 <option value="pdf">PDF</option>
                 <option value="audio">Áudio</option>

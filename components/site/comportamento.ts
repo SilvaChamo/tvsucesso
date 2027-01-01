@@ -1901,7 +1901,7 @@ export default function arrancar() {
     // o selector de ficheiros da página de imagens: «Vídeos» mostra estes; os outros voltam à galeria
     const vtipo = el("select", null, "d-vtipo") as HTMLSelectElement;
     vtipo.setAttribute("aria-label", "Ficheiros");
-    vtipo.append(...[["imagens", "Imagens"], ["videos", "Vídeos"], ["documentos", "Documentos"], ["pdf", "PDF"], ["audio", "Áudio"]].map(([k, t]) => new Option(t, k)));
+    vtipo.append(...[["videos", "Vídeos"], ["imagens", "Imagens"], ["documentos", "Documentos"], ["pdf", "PDF"], ["audio", "Áudio"]].map(([k, t]) => new Option(t, k)));
     vcat.before(vtipo);
     vtipo.onchange = () => {
       const tipo = vtipo.value;
@@ -3539,7 +3539,8 @@ export default function arrancar() {
       // Carregar no menu pai volta à página principal dele e mostra o submenu
       const pai = b.matches(".mq-side>button") ? (b as HTMLElement) : null,
         dentro = pai && e.isTrusted && sec == b.dataset.sec ? (s!.querySelector(`.d-real[data-sec='${sec}']`) as HTMLIFrameElement | null) : null;
-      open(b.dataset.sec);
+      // a Biblioteca abre nos Vídeos; para escolher imagens usa-se o selector
+      open(pai && b.dataset.sec == "galeria" ? "videos" : b.dataset.sec);
       history.replaceState(null, "", "#producao/" + sec);
       if (dentro && dentro.contentWindow!.location.pathname !== (REAIS as any)[sec]) dentro.src = (REAIS as any)[sec];
       if (pai && e.isTrusted) abrirFly(pai);
