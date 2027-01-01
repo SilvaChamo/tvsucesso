@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { pedirSuperAdmin } from "@/lib/gestao-api-auth";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 import base from "@/lib/programas.json";
+import { COM_VIDEO } from "@/lib/com-video";
 
 export const dynamic = "force-dynamic";
 
@@ -10,6 +11,7 @@ const edicoes = async () => {
   return (db && (await db.from("definicoes").select("valor").eq("chave", "videos-edicoes").maybeSingle()).data?.valor) || {};
 };
 
+const RUBRICAS = ["Magia do Amor", "Terapia de Amor", "Porta da Esperança"];
 const CANAL = "UCFsS7qMsi7OLtsORePv0axg"; // @TVSucessomoz
 // Programas que já não cabem nos 15 últimos do canal: procuram-se pelo nome
 const PROCURAR = ["batidas", "magia de amor", "porta da esperança", "terapia de amor", "moçambique em concerto"];
@@ -167,8 +169,10 @@ export async function GET(req: Request) {
   const juntar = async (dados: { recentes: Video[]; arquivo: Video[] }) => {
     if (site) return NextResponse.json({ ...dados, edicoes: await edicoes() });
     const ja = new Set([...dados.recentes, ...dados.arquivo].map((v) => v.id));
-    const rep = (await reportagensDoSite()).filter((v) => !ja.has(v.id) && !!ja.add(v.id));
-    return NextResponse.json({ ...dados, arquivo: [...dados.arquivo, ...rep] });
+    // e os de cada programa que o site público mostra (Entretenimento, Infantil, rubricas do Concerto…)
+    const [rep, progs] = await Promise.all([reportagensDoSite(), Promise.all([...COM_VIDEO, ...RUBRICAS].map(doPrograma))]);
+    const mais = [...rep, ...progs.flat()].filter((v) => !ja.has(v.id) && !!ja.add(v.id));
+    return NextResponse.json({ ...dados, arquivo: [...dados.arquivo, ...mais] });
   };
   if (!guardado || Date.now() > guardado.ate) {
     const [novos, ...achados] = await Promise.all([recentes(), ...PROCURAR.map(procurar)]);
