@@ -3128,8 +3128,8 @@ html body [data-id="1e28c90"] .tvsg-fb-nav{width:42px!important;height:42px!impo
 /* destaque: categoria num rectângulo amarelo por cima do título */
 .elementor-1648 .tvsg-np-split-text .mq-cat{display:block;width:fit-content;margin-bottom:18px;padding:4px 16px;border:1px solid #e5a93c;border-radius:5px;background:transparent;color:#e5a93c;font-size:12px;font-weight:700;line-height:1.3}
 /* «Ver todas» dos destaques: contorno amarelo, curvas suaves, sem fundo */
-.elementor-1648 .elementor-element-4a0d4f0 .elementor-button{background:transparent!important;border:1px solid #e5a93c!important;border-radius:6px!important;color:#e5a93c!important;fill:#e5a93c!important;padding-block:8px!important;font-weight:400!important}
-.elementor-1648 .elementor-element-4a0d4f0 .elementor-button-text{font-weight:400}
+.elementor-1648 .elementor-element:is(.elementor-element-4a0d4f0,.elementor-element-6a326c7,.elementor-element-7915955,.elementor-element-9713ad7) .elementor-button{background:transparent!important;border:1px solid #e5a93c!important;border-radius:6px!important;color:#e5a93c!important;fill:#e5a93c!important;padding-block:8px!important;font-weight:400!important}
+.elementor-1648 .elementor-element:is(.elementor-element-4a0d4f0,.elementor-element-6a326c7,.elementor-element-7915955,.elementor-element-9713ad7) .elementor-button-text{font-weight:400}
 .elementor-1648 .tvsg-np-split-text .tvsg-np-meta{color:#fff;margin-top:0;padding-top:0} /* data branca e encostada ao resumo */
 /* destaques: a linha passa para baixo do título e do botão */
 .elementor-1648 .elementor-element-07a25a8{position:relative}
@@ -3163,9 +3163,37 @@ html body [data-id="1e28c90"] .tvsg-fb-nav{width:42px!important;height:42px!impo
 .elementor-1648 .mq-setas button{border-radius:0} .elementor-1648 .mq-setas button:first-child{border-radius:0 0 0 6px}
 .elementor-1648 .mq-setas button+button{border-left:1px solid rgba(255,255,255,.18)!important} /* separador suave entre as setas */
 
-/* secção original de categorias: dentro dos limites do conteúdo, cartões com 8px e cada quadro todo clicável */
-.elementor-1648 .elementor-element.elementor-element-ade6372{width:100%;max-width:1600px;margin-inline:auto;background:#121a2e!important;padding-block:clamp(30px,6vw,70px)!important}
-.elementor-1648 .elementor-element:is(.elementor-element-2602eaa,.elementor-element-df092bd,.elementor-element-36f5220,.elementor-element-9aaddd8){--border-radius:8px;border-radius:8px;overflow:hidden;position:relative;cursor:pointer}
+/* secção original de categorias: à largura toda, como no site original, cartões sem curvas e cada quadro todo clicável */
+.elementor-1648 .elementor-element.elementor-element-ade6372{width:100%;max-width:none;margin:0;padding:0!important;background:#121a2e!important}
+.elementor-1648 .elementor-element:is(.elementor-element-2602eaa,.elementor-element-df092bd,.elementor-element-36f5220,.elementor-element-9aaddd8){--border-radius:0;border-radius:0;overflow:hidden;position:relative;cursor:pointer}
 .elementor-1648 .elementor-element-ade6372 .elementor-widget-heading{position:static}
 .elementor-1648 .elementor-element-ade6372 .elementor-widget-heading a::after{content:"";position:absolute;inset:0;z-index:2}
 .elementor-1648 .elementor-element.elementor-element-9aaddd8{background:url("https://tvsucesso.co.mz/wp-content/uploads/2026/12/AP26348590528788.webp") center/cover}
+/* Entretenimento: sem desvanecer nas laterais; */
+.elementor-1648 .tvsg-fb-carousel-track{-webkit-mask-image:none;mask-image:none}
+/* Entretenimento: a categoria passa para o canto superior esquerdo do cartão, em etiqueta */
+.elementor-1648 .tvsg-fb-gallery .tvsg-fb-card{position:relative}
+.elementor-1648 .tvsg-fb-gallery .tvsg-fb-card .tvsg-fb-meta{position:static}
+.elementor-1648 .tvsg-fb-gallery .tvsg-fb-card .tvsg-fb-subtitle{position:absolute;top:10px;left:10px;z-index:3;display:inline-flex;align-items:center;height:22px;max-width:calc(100% - 20px);margin:0;padding:0 10px;overflow:hidden;white-space:nowrap;background:rgba(10,14,30,.75);border:1px solid #e5a93c;border-radius:5px;color:#e5a93c;font-size:11px;font-weight:700;line-height:1}
+/* Entretenimento: a parte do texto com o azul escuro do cartão do slide de notícias */
+.elementor-1648 .tvsg-fb-gallery .tvsg-fb-card{background:#121a2e;border-radius:8px;overflow:hidden}
+.elementor-1648 .tvsg-fb-gallery .tvsg-fb-card .tvsg-fb-meta{padding:12px}
+/* a imagem não leva curva em baixo: junta-se ao texto */
+.elementor-1648 .tvsg-fb-gallery .tvsg-fb-card :is(.tvsg-fb-thumb-wrap,.tvsg-fb-thumb){border-radius:8px 8px 0 0!important}
+/* Entretenimento sem deslizar: um cartão com o espaço de dois, os outros com um (--mq-n cartões à vista) */
+.elementor-1648 .mq-tira .tvsg-fb-carousel-wrap{container-type:inline-size;--mq-um:calc((100cqw - var(--mq-n) * 16px) / (var(--mq-n) + 1))}
+.elementor-1648 .mq-tira .mq-fila{display:flex;overflow:hidden;padding:4px 0 8px}
+.elementor-1648 .mq-tira .tvsg-fb-card{flex:0 0 var(--mq-um);min-width:0;margin-right:16px;transition:flex-basis .6s ease,margin .6s ease,opacity .6s ease}
+.elementor-1648 .mq-tira .tvsg-fb-card.mq-dois{flex-basis:calc(var(--mq-um) * 2 + 16px)}
+.elementor-1648 .mq-tira .tvsg-fb-card.mq-fora{flex-basis:0;margin-right:0;opacity:0;pointer-events:none}
+.elementor-1648 .mq-tira .tvsg-fb-card .tvsg-fb-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.8em}
+/* a imagem inteira dentro do cartão, sobre ela própria desfocada */
+.elementor-1648 .mq-tira.is-vertical.tvsg-fb-mode-carousel .tvsg-fb-card.is-reel .tvsg-fb-thumb-wrap{aspect-ratio:auto;height:calc(var(--mq-um) * 1.1);position:relative;overflow:hidden}
+.elementor-1648 .mq-tira .tvsg-fb-thumb-wrap::before{content:"";position:absolute;inset:-20px;background:var(--mq-img) center/cover;filter:blur(18px) brightness(.55)}
+/* a imagem tem sempre o tamanho do cartão grande: ao esticar só se destapa, sem zoom */
+.elementor-1648 .mq-tira .tvsg-fb-card .tvsg-fb-thumb{position:absolute;top:0;left:50%!important;width:calc(var(--mq-um) * 2 + 16px)!important;max-width:none!important;height:100%!important;object-fit:contain;transform:translateX(-50%)!important;transition:none!important}
+/* categorias: juntos, separados só por uma linha suave */
+.elementor-1648 .elementor-element.elementor-element-ade6372,.elementor-1648 .elementor-element.elementor-element-d64e363,.elementor-1648 .elementor-element.elementor-element-d64e363>.e-con-inner{--gap:0px;--row-gap:0px;--column-gap:0px;gap:0!important}
+.elementor-1648 .elementor-element-ade6372.e-lazyloaded .elementor-element.elementor-element-d64e363{border-inline:1px solid rgba(255,255,255,.25)}
+.elementor-1648 .elementor-element-ade6372.e-lazyloaded .elementor-element.elementor-element-36f5220{border-top:1px solid rgba(255,255,255,.25)}
+@media(max-width:767px){.elementor-1648 .elementor-element-ade6372.e-lazyloaded .elementor-element.elementor-element-d64e363{border-inline:0;border-block:1px solid rgba(255,255,255,.25)}}

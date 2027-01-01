@@ -1,5 +1,6 @@
 import PaginaInterior from "@/components/site/PaginaInterior";
 import Inicio from "@/components/site/paginas/Inicio";
+import PopupEntretenimento from "@/components/site/PopupEntretenimento";
 
 export const metadata = { title: "Página inicial | Tv Sucesso" };
 
@@ -21,6 +22,7 @@ export default function Pagina() {
         <link key={f} rel="preload" as="image" crossOrigin="anonymous" href={`/original/wp-content/uploads/${f}.webp`} />
       ))}
       <Inicio />
+      <PopupEntretenimento />
     </PaginaInterior>
   );
 }

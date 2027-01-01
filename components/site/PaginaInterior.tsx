@@ -19,7 +19,10 @@ export default function PaginaInterior({ classes, children }: { classes: string;
       <EPageTransition />
       <SkipLink />
       <Header />
-      {children}
+      {/* enquanto o conteúdo chega, o rodapé fica abaixo do ecrã; sem conteúdo, sobe para junto do aviso */}
+      {/* sem escapar as aspas no servidor: dava erro de hidratação */}
+      <style dangerouslySetInnerHTML={{ __html: `.mq-conteudo{min-height:100vh;transition:min-height .35s ease}.mq-conteudo:has([data-np-filtered-empty]:not([style*="display: none"])){min-height:0}` }} />
+      <div className="mq-conteudo">{children}</div>
       <Footer />
       <Flutuantes />
       <Interior />

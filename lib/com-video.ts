@@ -1,0 +1,2 @@
+// programas com vídeos no canal do YouTube (contados a 30/12/2026)
+export const COM_VIDEO = ["Moçambique em Concerto", "Momento de Oração", "Direito a Opinião", "6 às 9", "Expresso da Manhã", "Casos do Dia", "Jornal das 13", "A Nossa Hora", "Batidas", "Cidadão Repórter", "Jornal Principal", "Visão Política", "Quarto Poder", "De Frente com o Povo", "Revista Nacional", "Mundo Infantil", "Sucesso Sport", "Sensacional", "Roadblock", "Raios de Luz", "Panorama Internacional", "Red Carpet"];

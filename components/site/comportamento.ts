@@ -1,3 +1,4 @@
+import { COM_VIDEO } from "@/lib/com-video";
 // Comportamento da página principal e do painel da produção (antes dentro do HTML). Corre uma vez, depois de a marcação existir
 import { GIRA_HTML } from "@/components/Spinner";
 import { prepareImage } from "@/lib/client-image";
@@ -39,8 +40,6 @@ const daCasa = (p: any) => !p.pai && !["Novela", "Filme", "Documentário"].inclu
 let PRODUZIDOS: any[] = programasBase.filter(daCasa);
 const CATEGORIAS = ["Entretenimento", "Debate", "Notícias", "Música", "Magazine", "Desporto", "Infantil", "Religioso"];
 const CONCERTO = "mocambique-em-concerto";
-// programas com vídeos no canal do YouTube (contados a 30/12/2026)
-const COM_VIDEO = ["Moçambique em Concerto", "Momento de Oração", "Direito a Opinião", "6 às 9", "Expresso da Manhã", "Casos do Dia", "Jornal das 13", "A Nossa Hora", "Batidas", "Cidadão Repórter", "Jornal Principal", "Visão Política", "Quarto Poder", "De Frente com o Povo", "Revista Nacional", "Mundo Infantil", "Sucesso Sport", "Sensacional", "Roadblock", "Raios de Luz", "Panorama Internacional", "Red Carpet"];
 const secDe = (id: string) => (id == "casos-do-dia" ? "casos" : id);
 // secções com a lista de vídeos de um programa ou subprograma (o Concerto tem as suas)
 const DE_PROGRAMA: string[] = [];
