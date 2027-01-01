@@ -856,7 +856,15 @@ export default function arrancar() {
     let alcanceDe = "Batidas";
     let youtube: { recentes: any[]; arquivo: any[] } = { recentes: [], arquivo: [] };
     let edicoes: Record<string, any> = {};
-    let editarVideo: (r: any) => void, apagarVideo: (r: any) => void;
+    let editarVideo: (r: any) => void, apagarVideo: (r: any, eliminar?: boolean) => void;
+    let moverVideos: (lista: any[], marca: object | null) => Promise<void>;
+    // «Arquivadas» e «Lixo», como na página de imagens: «apagado» tira do site, as outras marcas dizem onde está
+    let estado = "",
+      vista = "";
+    const escolhidos = new Set<any>();
+    let massa = false,
+      falha = "";
+    const idDe = (r: any) => (r.novo ? r.id : r.chave);
     const videos = () => {
       const seen = {};
       $(".tvsg-fb-card[data-tvsg-fb-video]").forEach((c) => {
@@ -906,7 +914,9 @@ export default function arrancar() {
           // com outro link, as contagens do vídeo antigo deixam de valer
           return { ...v, chave: v.url, ...e, ...(e?.url && e.url != v.url ? { vistas: undefined, yt: undefined } : {}) };
         })
-        .filter((v: any) => !v.apagado);
+        .filter((v: any) =>
+          estado == "lixo" ? v.apagado && !v.arquivado && !v.eliminado && v.titulo : estado == "arquivo" ? v.arquivado && !v.eliminado && v.titulo : !v.apagado,
+        );
     };
     const blobs = {};
     const reading = (name?: any, head?: any) => ({
@@ -1248,16 +1258,25 @@ export default function arrancar() {
       if (!l.length) g!.append(el("p", "Ainda não há interessados"));
     }
     function vids(t?: any) {
-      const g = s!.querySelector(".mq-cards"),
-        l = (SECS as any)[sec].rows().filter(
+      const g = s!.querySelector<HTMLElement>(".mq-cards")!;
+      estado = vista;
+      const todos = (SECS as any)[sec].rows();
+      estado = "";
+      const anos = ([...new Set(todos.map(anoDe).filter(Boolean))] as string[]).sort().reverse();
+      const ano = vano.value;
+      vano.replaceChildren(new Option("Todas as datas", ""), ...anos.map((a) => new Option(a, a)));
+      vano.value = anos.includes(ano) ? ano : "";
+      escolhaDoPainel(vano, true);
+      const l = todos.filter(
           (r: any) =>
+            (!vano.value || anoDe(r) == vano.value) &&
             (r.prog + " " + r.titulo).toLocaleLowerCase("pt").includes(t) &&
             (!vcat.selectedIndex || catVideo(r.prog, r.cat) == vcat.value) &&
             (sel!.selectedIndex < 1 || r.prog == sel!.value),
         );
       // 20 vídeos por página; outra secção, procura ou filtro volta à primeira
-      const chave = [sec, t, vcat.value, sel!.value].join("|");
-      if (chave != procurado) (procurado = chave), (pagina = 1);
+      const chave = [sec, vista, t, vano.value, vcat.value, sel!.value].join("|");
+      if (chave != procurado) (procurado = chave), (pagina = 1), escolhidos.clear(), (falha = "");
       const paginas = Math.max(1, Math.ceil(l.length / 20));
       pagina = Math.min(pagina, paginas);
       g!.replaceChildren(
@@ -1272,10 +1291,16 @@ export default function arrancar() {
           a.target = "_blank";
           a.rel = "noopener";
           a.setAttribute("aria-label", "Ver o vídeo: " + r.titulo);
+          const escolher = () => {
+            escolhidos.has(idDe(r)) ? escolhidos.delete(idDe(r)) : escolhidos.add(idDe(r));
+            draw();
+          };
           a.onclick = (e?: any) => {
             e.preventDefault();
-            ver(r);
+            massa ? escolher() : ver(r);
           };
+          c.classList.toggle("sel", massa && escolhidos.has(idDe(r)));
+          if (massa) c.onclick = (e: Event) => !(e.target as HTMLElement).closest("a,button") && escolher();
           if (r.img) i.src = r.img;
           i.alt = "";
           i.loading = "lazy";
@@ -1298,10 +1323,12 @@ export default function arrancar() {
             (menu as any).dono = mais;
             row = r;
             menu!.replaceChildren(
-              ...[
-                ["Editar", "editar-video"],
-                ["Eliminar", "apagar-video"],
-              ].map(([nome, acto]) => {
+              ...(vista == "lixo"
+                ? [["Restaurar", "restaurar-video"], ["Eliminar para sempre", "eliminar-video"]]
+                : vista == "arquivo"
+                  ? [["Restaurar", "restaurar-video"], ["Eliminar", "apagar-video"]]
+                  : [["Editar", "editar-video"], ["Arquivar", "arquivar-video"], ["Eliminar", "apagar-video"]]
+              ).map(([nome, acto]) => {
                 const m = el("button", nome);
                 m.type = "button";
                 m.dataset.act = acto;
@@ -1314,12 +1341,53 @@ export default function arrancar() {
             m.style.left = Math.max(8, r2.right - m.offsetWidth) + "px";
             m.style.top = r2.bottom + 6 + "px";
           };
-          c.append(a, mais, f);
+          c.append(a, mais, f, el("span", r.prog, "d-prog-col"));
           return c;
         }),
       );
-      if (!l.length) g!.append(el("p", s!.dataset.aLerVideos ? "" : "Sem resultados")); // a ler: só o spinner
-      else g!.append(rodapePaginas(g as HTMLElement, l.length, ["vídeo", "vídeos"], paginas));
+      const emLista = localStorage.getItem("mqVistaVideos") == "lista";
+      g.classList.toggle("lista", emLista);
+      g.classList.toggle("massa", massa);
+      bLista.setAttribute("aria-pressed", String(emLista));
+      bGrelha.setAttribute("aria-pressed", String(!emLista));
+      bArquivo.setAttribute("aria-pressed", String(vista == "arquivo"));
+      bLixo.setAttribute("aria-pressed", String(vista == "lixo"));
+      if (emLista && l.length) {
+        const cab = el("div", null, "d-cab-lista");
+        cab.append(el("span", "Vídeo"), el("span"), el("span", "Programa"), el("span", "Acções"));
+        g.prepend(cab);
+      }
+      if (!l.length) g!.append(el("p", s!.dataset.aLerVideos ? "" : vista == "lixo" ? "O lixo está vazio" : vista ? "Não há vídeos arquivados" : "Sem resultados")); // a ler: só o spinner
+      // a barra: selecção em massa, total e páginas
+      const marcados = todos.filter((r: any) => escolhidos.has(idDe(r)));
+      // o checkbox marca os vídeos à vista; desmarcar sai da selecção
+      const aVista = l.slice((pagina - 1) * 20, pagina * 20);
+      todosBox.checked = massa && !!aVista.length && aVista.every((r: any) => escolhidos.has(idDe(r)));
+      todosBox.onchange = () => {
+        massa = todosBox.checked;
+        if (massa) aVista.forEach((r: any) => escolhidos.add(idDe(r)));
+        else escolhidos.clear();
+        draw();
+      };
+      const liga = (texto: string, cls: string, f: () => void) => {
+        const b = botao("d-liga " + cls, texto, "", f);
+        b.textContent = `${texto} (${marcados.length})`;
+        b.disabled = !marcados.length;
+        return b;
+      };
+      accoes.hidden = !massa && !falha;
+      accoes.replaceChildren(
+        ...(!massa
+          ? []
+          : [
+              ...(vista
+                ? [liga("Restaurar", "", () => moverVideos(marcados, null))]
+                : [liga("Arquivar", "", () => moverVideos(marcados, { apagado: true, arquivado: true }))]),
+              liga(vista == "lixo" ? "Eliminar para sempre" : "Mover para o lixo", "lixo", () => apagarVideo(marcados, vista == "lixo")),
+            ]),
+        ...(falha ? [el("span", falha, "d-falha")] : []),
+      );
+      conta.replaceChildren(rodapePaginas(g, l.length, ["vídeo", "vídeos"], paginas));
     }
     // Total e paginação, como na Galeria: «‹ 1 de 3 ›»
     function rodapePaginas(g: HTMLElement, total: number, nome: string[], paginas: number) {
@@ -1333,7 +1401,8 @@ export default function arrancar() {
         b.onclick = () => {
           pagina += passo;
           draw();
-          g.scrollIntoView({ block: "nearest" });
+          // nos Vídeos a barra está no topo: a página fica onde está
+          if (!SEC_VIDEOS.includes(sec)) g.scrollIntoView({ block: "nearest" });
         };
         return b;
       };
@@ -1792,6 +1861,21 @@ export default function arrancar() {
           (menu as any)!.style.width = r.width + "px";
           (menu as any)!.style.left = Math.max(8, Math.min(r.left, innerWidth - (menu as any)!.offsetWidth - 8)) + "px";
           (menu as any)!.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - (menu as any)!.offsetHeight - 8)) + "px";
+          // a largura é a do selector; se um texto à vista não couber, o menu acompanha-o (também ao rolar)
+          const m = menu as unknown as HTMLElement,
+            rolo = m.querySelector<HTMLElement>(".d-nomes");
+          const seguir = () => {
+            const lim = (rolo || m).getBoundingClientRect();
+            const preciso = Math.max(
+              0,
+              ...[...m.querySelectorAll("button")].filter((x) => x.getBoundingClientRect().top < lim.bottom - 4 && x.getBoundingClientRect().bottom > lim.top + 4).map((x) => x.scrollWidth),
+            );
+            if (preciso <= m.offsetWidth) return;
+            m.style.width = preciso + "px";
+            m.style.left = Math.max(8, Math.min(r.left, innerWidth - preciso - 8)) + "px";
+          };
+          if (rolo) rolo.onscroll = seguir;
+          seguir();
         };
       }
       b.hidden = !usar;
@@ -1814,7 +1898,7 @@ export default function arrancar() {
     // o selector de ficheiros da página de imagens: «Vídeos» mostra estes; os outros voltam à galeria
     const vtipo = el("select", null, "d-vtipo") as HTMLSelectElement;
     vtipo.setAttribute("aria-label", "Ficheiros");
-    vtipo.append(...[["imagens", "Imagens"], ["videos", "Vídeos"], ["documentos", "Documentos"], ["pdf", "PDF"], ["audio", "Áudio"], ["todos", "Todos os ficheiros"]].map(([k, t]) => new Option(t, k)));
+    vtipo.append(...[["imagens", "Imagens"], ["videos", "Vídeos"], ["documentos", "Documentos"], ["pdf", "PDF"], ["audio", "Áudio"]].map(([k, t]) => new Option(t, k)));
     vcat.before(vtipo);
     vtipo.onchange = () => {
       const tipo = vtipo.value;
@@ -1857,7 +1941,64 @@ export default function arrancar() {
     vsel.append(...[...vtabs.children].map((b) => new Option(b.textContent!, (b as HTMLElement).dataset.vista)));
     vsel.onchange = () => (vtabs.querySelector(`[data-vista="${vsel.value}"]`) as HTMLElement).click();
     s!.querySelector(".tvsg-fb-filter-bar")!.prepend(vtabs, vsel);
+    const filtros = s!.querySelector(".tvsg-fb-filter-bar")!,
+      casaSel = document.createComment("selector de programas"),
+      busca = s!.querySelector<HTMLInputElement>(".tvsg-fb-search-box input")!,
+      procurarAntes = busca.placeholder;
+    sel!.before(casaSel);
+    const botao = (cls: string, rotulo: string, html: string, f: () => void) => {
+      const b = el("button", null, cls) as HTMLButtonElement;
+      b.type = "button";
+      b.innerHTML = html;
+      b.setAttribute("aria-label", rotulo);
+      b.title = rotulo;
+      b.onclick = f;
+      return b;
+    };
+    const traco = (d: string) => `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const mudarVista = (v: string) => {
+      vista = vista == v ? "" : v;
+      massa = false;
+      draw();
+    };
+    const arq = el("div", null, "d-arq"),
+      bArquivo = botao("d-ib", "Arquivados", traco('<path d="M3 4h18v4H3zM5 8v12h14V8M10 12h4"/>'), () => mudarVista("arquivo")),
+      bLixo = botao("d-ib lixo", "Lixo", traco('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v5M14 11v5"/>'), () => mudarVista("lixo"));
+    arq.append(bArquivo, bLixo);
+    const barra = el("div", null, "d-barra"),
+      vano = el("select") as HTMLSelectElement,
+      todosBox = el("input") as HTMLInputElement,
+      accoes = el("div", null, "d-massa"),
+      conta = el("div", null, "d-conta");
+    vano.setAttribute("aria-label", "Data");
+    vano.append(new Option("Todas as datas", ""));
+    vano.onchange = () => draw();
+    todosBox.type = "checkbox";
+    todosBox.setAttribute("aria-label", "Selecção em massa");
+    todosBox.title = "Selecção em massa";
+
+    const emGrelha = (lista: boolean) => {
+      localStorage.setItem("mqVistaVideos", lista ? "lista" : "");
+      draw();
+    };
+    const bLista = botao("d-ib limpo", "Ver em lista", traco('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'), () => emGrelha(true)),
+      bGrelha = botao("d-ib limpo", "Ver em grelha", traco('<path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/>'), () => emGrelha(false));
+    barra.append(todosBox, bLista, bGrelha, vano, accoes, conta);
+    arq.hidden = barra.hidden = true;
+    filtros.append(arq, barra);
+    // o ano de cada vídeo: o dia em que foi acrescentado ou a data escrita no título
+    const anoDe = (r: any) => (r.criado || "").slice(0, 4) || /\b\d{1,2}\s*[|/.-]\s*\d{1,2}\s*[|/.-]\s*(20\d\d)\b/.exec(r.titulo)?.[1] || "";
+    const comBotao = (x: Element) => (x.nextElementSibling?.matches(".d-cat") ? [x, x.nextElementSibling] : [x]);
     function draw() {
+      const emVideos = SEC_VIDEOS.includes(sec);
+      arq.hidden = barra.hidden = !emVideos;
+      busca.placeholder = emVideos ? "Procurar vídeos..." : procurarAntes;
+      // os selectores dos vídeos descem para a barra; nas outras secções voltam ao sítio
+      if (emVideos && sel!.parentNode != barra) accoes.before(...comBotao(vtipo), vano, ...comBotao(vano).slice(1), ...comBotao(vcat), ...comBotao(sel!));
+      else if (!emVideos && sel!.parentNode == barra) {
+        casaSel.after(...comBotao(sel!));
+        casaSel.before(...comBotao(vcat), ...comBotao(vtipo));
+      }
       vtabs.hidden = !SEC_VIDEOS.includes(sec);
       if (SEC_VIDEOS.includes(sec)) (vsel.value = sec), (vtipo.value = "videos");
       escolhaDoPainel(vtipo, SEC_VIDEOS.includes(sec));
@@ -3038,20 +3179,43 @@ export default function arrancar() {
         if (r?.ok) edicoes[url] = dados;
         return !!r?.ok;
       };
-      apagarVideo = (r: any) => {
-        const ff = el("form"),
-          aviso = el("p", r.novo ? "" : "Sai só do painel; continua no YouTube ou no Facebook");
-        ff.append(el("p", `Eliminar o vídeo «${r.titulo}»?`), aviso, accao("Eliminar", "d-ok"));
+      const marcar = async (r: any, marca: object | null) => {
+        if (r.novo) {
+          const n = db.novos.find((v: any) => v.id == r.id);
+          if (!n) return false;
+          delete n.apagado;
+          delete n.arquivado;
+          delete n.eliminado;
+          Object.assign(n, marca);
+          if (n.eliminado) db.novos = db.novos.filter((v: any) => v != n);
+          save();
+          return true;
+        }
+        const { apagado, arquivado, eliminado, ...antes } = edicoes[r.chave] || {};
+        return guardar(r.chave, { titulo: r.titulo, prog: r.prog, cat: r.cat, img: r.img, url: r.url, ...antes, ...marca });
+      };
+      moverVideos = async (lista, marca) => {
+        falha = "";
+        for (const r of lista)
+          if (await marcar(r, marca)) escolhidos.delete(idDe(r));
+          else falha = "Não foi possível guardar. Tente de novo";
+        draw();
+      };
+      apagarVideo = (r: any, eliminar?: boolean) => {
+        const lista = [].concat(r) as any[],
+          nome = lista.length == 1 ? `o vídeo «${lista[0].titulo}»` : `${lista.length} vídeos`,
+          ff = el("form");
+        ff.append(
+          el("p", eliminar ? `Eliminar para sempre ${nome}?` : `Mover ${nome} para o lixo?`),
+          el("p", "Sai do painel e do Entretenimento; continua nas Reportagens, no YouTube e no Facebook"),
+          accao("Eliminar", "d-ok"),
+        );
         const dj = janela("Eliminar vídeo", ff);
         dj.querySelector(".d-faixa>span")!.textContent = "Vídeos";
         ff.onsubmit = async (e?: any) => {
           e.preventDefault();
-          if (r.novo) {
-            db.novos = db.novos.filter((v: any) => v.id != r.id);
-            save();
-          } else if (!(await guardar(r.chave, { apagado: true }))) return void (aviso.textContent = "Não foi possível eliminar. Tente de novo");
+          await moverVideos(lista, eliminar ? { apagado: true, eliminado: true } : { apagado: true });
           dj.close();
-          draw();
         };
       };
       // um fotograma do ficheiro, pequeno, para a capa
@@ -3425,6 +3589,9 @@ export default function arrancar() {
       }
       if (k == "editar-video") return editarVideo(row);
       if (k == "apagar-video") return apagarVideo(row);
+      if (k == "eliminar-video") return apagarVideo(row, true);
+      if (k == "arquivar-video") return moverVideos([row], { apagado: true, arquivado: true });
+      if (k == "restaurar-video") return moverVideos([row], null);
       if (k == "ver-prog" || k == "editar-prog" || k == "apagar-prog") {
         (menu as any)!.hidePopover();
         return ({ "ver-prog": verProg, "editar-prog": editarProg, "apagar-prog": apagarProg } as any)[k](row);

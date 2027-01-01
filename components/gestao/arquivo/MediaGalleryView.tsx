@@ -780,11 +780,11 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
               <div
                 key={file.name}
                 onClick={() => (isBulkMode ? toggleSelect(file.name) : openDetails(file))}
-                className={`aspect-square relative bg-white border cursor-pointer overflow-hidden group ${selectedIds.has(file.name) ? 'ring-[3px] ring-[color:var(--cor-principal)] ring-inset' : 'border-[#ccd0d4]'}`}
+                className={`aspect-square relative bg-white border cursor-pointer overflow-hidden group border-[#ccd0d4]`}
               >
                 <FileThumb name={file.name} url={getPublicUrl(file.name)} />
                 {isBulkMode && (
-                  <div className={`absolute top-1 right-1 w-5 h-5 rounded-sm border flex items-center justify-center ${selectedIds.has(file.name) ? 'bg-[var(--cor-principal)] border-[color:var(--cor-principal)]' : 'bg-white border-[#ccd0d4]'}`}>
+                  <div className={`absolute top-1 left-1 w-5 h-5 rounded-sm border flex items-center justify-center ${selectedIds.has(file.name) ? 'bg-[var(--cor-principal)] border-[color:var(--cor-principal)]' : 'bg-white border-[#ccd0d4]'}`}>
                     {selectedIds.has(file.name) && <Check className="w-3.5 h-3.5 text-white" />}
                   </div>
                 )}
@@ -799,14 +799,12 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
               <div 
                 key={file.name}
                 onClick={() => pick ? choose(file) : isBulkMode ? toggleSelect(file.name) : openDetails(file)}
-                className={`aspect-square relative bg-white border cursor-pointer overflow-hidden group ${
-                  selectedIds.has(file.name) ? 'ring-[3px] ring-[color:var(--cor-principal)] ring-inset' : 'border-[#ccd0d4]'
-                }`}
+                className={`aspect-square relative bg-white border cursor-pointer overflow-hidden group border-[#ccd0d4]`}
               >
                 <FileThumb name={file.name} url={getPublicUrl(file.name)} />
                 
                 {isBulkMode && (
-                  <div className={`absolute top-1 right-1 w-5 h-5 rounded-sm border flex items-center justify-center ${
+                  <div className={`absolute top-1 left-1 w-5 h-5 rounded-sm border flex items-center justify-center ${
                     selectedIds.has(file.name) ? 'bg-[var(--cor-principal)] border-[color:var(--cor-principal)]' : 'bg-white border-[#ccd0d4]'
                   }`}>
                     {selectedIds.has(file.name) && <Check className="w-3.5 h-3.5 text-white" />}

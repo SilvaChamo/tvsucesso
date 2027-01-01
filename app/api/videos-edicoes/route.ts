@@ -26,7 +26,7 @@ export async function PUT(req: NextRequest) {
   const { url, dados } = (await req.json().catch(() => null)) ?? {};
   if (typeof url !== "string" || !url.startsWith("https://") || url.length > 500 || !dados || typeof dados !== "object") return erro("Vídeo inválido", 400);
   const registo: Record<string, string | boolean> = Object.fromEntries(CAMPOS.filter((c) => typeof dados[c] === "string").map((c) => [c, dados[c].slice(0, 2000)]));
-  if (dados.apagado === true) registo.apagado = true;
+  for (const marca of ["apagado", "arquivado", "eliminado"]) if (dados[marca] === true) registo[marca] = true;
   const db = getSupabaseAdmin();
   if (!db) return erro("A base de dados não está configurada", 500);
   const { data, error } = await ler(db);
