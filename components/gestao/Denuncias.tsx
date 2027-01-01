@@ -51,7 +51,7 @@ export default function Denuncias({ pauta: naPauta = false }: { pauta?: boolean 
     ['E-mail', () => { window.location.href = `mailto:?subject=${encodeURIComponent('Pauta da redacção')}&body=${encodeURIComponent(texto())}`; }],
     ['Copiar', () => void navigator.clipboard.writeText(texto())],
   ] as const;
-  const campo = 'mt-1 w-full px-3 text-[13px]';
+  const campo = 'w-full px-3 text-[13px] font-normal';
   const botao = (on: boolean) => `h-8 whitespace-nowrap rounded-md border px-4 text-[13px] font-medium ${on ? 'border-[#1C2E5C] bg-[#1C2E5C] text-white' : 'border-[#ccd0d4] bg-white text-[#50575e] hover:bg-[#f6f7f7]'}`;
 
   return (
@@ -98,7 +98,12 @@ export default function Denuncias({ pauta: naPauta = false }: { pauta?: boolean 
         </ul>
       )}
 
-      <dialog ref={janela} className="popup-escuro w-[min(440px,calc(100vw-24px))] p-5">
+      <dialog ref={janela} className="popup-escuro modelo">
+        <div className="faixa">
+          <img src="/maquete-ficheiros/cbfe1cfb287e.jpg" alt="Tv Sucesso" />
+          <span>Criar pauta</span>
+          <button type="button" aria-label="Fechar" onClick={() => janela.current?.close()}>×</button>
+        </div>
         <form
           onSubmit={async (e) => {
             e.preventDefault();
@@ -109,19 +114,16 @@ export default function Denuncias({ pauta: naPauta = false }: { pauta?: boolean 
               janela.current?.close();
             }
           }}
-          className="space-y-3 text-[12px]"
         >
-          <h3 className="text-[16px] font-bold">Criar pauta</h3>
-          <label className="block">Assunto<input name="assunto" required maxLength={200} placeholder="O que vai ser coberto" className={`${campo} h-9`} /></label>
-          <label className="block">Local<input name="local" maxLength={200} placeholder="Bairro e cidade" className={`${campo} h-9`} /></label>
-          <label className="block">Data da cobertura<input name="data" type="date" required defaultValue={hoje()} className={`${campo} h-9`} /></label>
-          <div>Responsável<AdminSelect aria-label="Responsável" value={responsavel} onChange={(e) => setResponsavel(e.target.value)} className={`${campo} h-9`}>{opcoes}</AdminSelect></div>
-          <label className="block">Notas<textarea name="notas" rows={3} maxLength={2000} placeholder="Detalhes para a equipa" className={`${campo} py-2`} /></label>
-          {erro && <p role="alert" className="text-[#f87171]">{erro}</p>}
-          <div className="flex justify-end gap-2">
-            <button type="button" onClick={() => janela.current?.close()} className="h-9 rounded-md border border-[#ccd0d4] bg-white px-4">Cancelar</button>
-            <button type="submit" className="h-9 rounded-md bg-[var(--cor-principal)] px-4 font-semibold text-white">Guardar</button>
+          <label>Assunto<input name="assunto" required maxLength={200} placeholder="O que vai ser coberto" className={campo} /></label>
+          <div className="par">
+            <label>Local<input name="local" maxLength={200} placeholder="Bairro e cidade" className={campo} /></label>
+            <label>Data da cobertura<input name="data" type="date" required defaultValue={hoje()} className={campo} /></label>
           </div>
+          <div className="coluna"><span>Responsável</span><AdminSelect aria-label="Responsável" value={responsavel} onChange={(e) => setResponsavel(e.target.value)} className={`${campo} h-9`}>{opcoes}</AdminSelect></div>
+          <label>Notas<textarea name="notas" rows={5} maxLength={2000} placeholder="Detalhes para a equipa" className="px-3 py-2 text-[13px]" /></label>
+          {erro && <p role="alert" className="text-[#f87171]">{erro}</p>}
+          <button type="submit" className="cor-principal h-9 self-start rounded-md bg-[var(--cor-principal)] px-[22px] font-semibold text-white">Guardar</button>
         </form>
       </dialog>
     </div>
