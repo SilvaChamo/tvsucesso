@@ -7,12 +7,12 @@ import type { Video } from "./leitor";
 const ler = unstable_cache(
   async (): Promise<Video[]> => {
     const j = await (await GET(new Request("http://local/api/videos-youtube?reportagens=1&source=all&search=&page=1&per_page=16"))).json();
-    const lista = ((j.items || []) as Video[]).filter((v) => !v.is_live && v.duration).slice(0, 13);
+    const lista = ((j.items || []) as Video[]).filter((v) => !v.is_live && (v.duration || (v as { painel?: boolean }).painel)).slice(0, 13);
     if (!lista.length) throw new Error("sem vídeos"); // uma falha não fica guardada
     return lista;
   },
   ["reportagens-iniciais"],
-  { revalidate: 120 },
+  { revalidate: 120, tags: ["videos"] },
 );
 
 export default async function ReportagensIniciais() {

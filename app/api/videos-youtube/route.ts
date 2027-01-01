@@ -12,6 +12,43 @@ const edicoes = async () => {
 };
 
 const RUBRICAS = ["Magia do Amor", "Terapia de Amor", "Porta da Esperança"];
+type Item = { id: string; title: string; duration?: string; thumbnail?: string; thumbnail_hd?: string; url?: string; embed_url?: string; views?: string; is_live?: boolean; painel?: boolean };
+const idDe = (u = "") => u.match(/(?:[?&]v=|youtu\.be\/|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/)?.[1];
+const doId = (id: string) => ({ id, url: "https://www.youtube.com/watch?v=" + id, embed_url: "https://www.youtube-nocookie.com/embed/" + id, thumbnail: `https://i.ytimg.com/vi/${id}/mqdefault.jpg`, thumbnail_hd: `https://i.ytimg.com/vi/${id}/maxresdefault.jpg` });
+
+// a capa escolhida no painel; a do YouTube que o painel guarda sozinho não conta (a original é maior)
+const capa = (e: any) => (e.img && !e.img.includes("i.ytimg.com") ? { thumbnail: e.img, thumbnail_hd: e.img } : {});
+
+/** Fora do site o que o painel apagou, arquivou ou eliminou (todos levam «apagado») */
+async function semApagados<T extends { id: string }>(lista: T[]) {
+  const fora = new Set(Object.entries((await edicoes()) as Record<string, any>).flatMap(([u, e]) => (e.apagado ? [idDe(u)] : [])));
+  return lista.filter((v) => !fora.has(v.id));
+}
+
+/** O painel manda no que o site mostra: o que lá se apaga ou arquiva sai, os títulos e ligações mudados valem e os acrescentados entram no topo */
+async function comPainel(dados: any, q: URLSearchParams) {
+  if (!Array.isArray(dados?.items)) return dados;
+  const ed: Record<string, any> = await edicoes();
+  const porId = new Map(Object.entries(ed).flatMap(([u, e]) => (idDe(u) ? [[idDe(u)!, e] as const] : [])));
+  let items: Item[] = (dados.items as Item[]).flatMap((v) => {
+    const e = porId.get(v.id);
+    if (!e) return [v];
+    if (e.apagado) return [];
+    const outro = idDe(e.url);
+    return [{ ...v, ...(outro && outro !== v.id ? { ...doId(outro), views: undefined } : {}), ...(e.titulo ? { title: e.titulo } : {}), ...capa(e) }];
+  });
+  if (q.get("reportagens") !== "latest" && Number(q.get("page") || 1) === 1 && q.get("source") !== "streams") {
+    const procura = simples(q.get("search") ?? "").trim();
+    const novos = Object.entries(ed)
+      .filter(([u, e]) => e.criado && !e.apagado && idDe(e.url || u) && simples(`${e.titulo} ${e.prog ?? ""}`).includes(procura))
+      .sort(([, x], [, y]) => y.criado.localeCompare(x.criado))
+      .map(([u, e]): Item => ({ ...doId(idDe(e.url || u)!), title: e.titulo ?? "", is_live: false, painel: true, ...capa(e) }));
+    const ja = new Set(novos.map((v) => v.id));
+    items = [...novos, ...items.filter((v) => !ja.has(v.id))];
+  }
+  return { ...dados, items };
+}
+
 const CANAL = "UCFsS7qMsi7OLtsORePv0axg"; // @TVSucessomoz
 // Programas que já não cabem nos 15 últimos do canal: procuram-se pelo nome
 const PROCURAR = ["batidas", "magia de amor", "porta da esperança", "terapia de amor", "moçambique em concerto"];
@@ -99,10 +136,10 @@ async function reportagens(q: URLSearchParams) {
   const serve = g && Date.now() - g.ate < 7 * 86400_000 ? g : undefined; // a cópia sai logo até 7 dias e renova-se por trás
   if (serve && serve.ate < Date.now()) ler().catch(() => {});
   try {
-    if (!serve) return NextResponse.json(await ler());
+    if (!serve) return NextResponse.json(await comPainel(await ler(), q));
     // numa cópia com mais de 10 min o que estava no ar já pode ter acabado
     const d = serve.dados as { items?: { is_live: boolean }[] };
-    return NextResponse.json(Date.now() - serve.ate > 600000 && d.items ? { ...d, items: d.items.map((v) => ({ ...v, is_live: false })) } : d);
+    return NextResponse.json(await comPainel(Date.now() - serve.ate > 600000 && d.items ? { ...d, items: d.items.map((v) => ({ ...v, is_live: false })) } : d, q));
   } catch {
     return NextResponse.json({ error: "Sem resposta" }, { status: 502 });
   }
@@ -138,6 +175,57 @@ async function lerReportagens() {
   return lista;
 }
 
+// O canal inteiro, para o painel mandar em todos os vídeos. A fonte só dá as páginas por ordem: percorre-se uma vez,
+// guarda-se em «definicoes» e depois só se juntam os novos. shortcut: um registo de cerca de 1 MB; passar a tabela própria se o canal crescer muito
+const CANAL_TODO = "videos-canal";
+let canal: { lista: Video[]; ate: number; completo?: boolean } | null = null;
+let aPercorrer = false;
+async function percorrer() {
+  if (aPercorrer) return;
+  aPercorrer = true;
+  const db = getSupabaseAdmin();
+  const todos = new Map((canal?.lista ?? []).map((v) => [v.id, v]));
+  const novos: Video[] = [];
+  let fim = false;
+  const guardar = async (completo: boolean) => {
+    const lista = [...new Map([...novos, ...todos.values()].map((v) => [v.id, v])).values()];
+    // por completar (a fonte ainda a carregar páginas antigas) volta a tentar daí a 10 minutos, não a cada pedido
+    canal = { lista, ate: Date.now() + (completo ? 3600_000 : 600_000), completo };
+    await db?.from("definicoes").upsert({ chave: CANAL_TODO, valor: canal, updated_at: new Date().toISOString() });
+  };
+  const antes = !!canal?.completo;
+  try {
+    for (let page = 1, vazias = 0; page <= 400; ) {
+      const j = await fetch(OFICIAL + "?" + new URLSearchParams({ channel_id: CANAL, source: "all", page: String(page), per_page: "48" }), { cache: "no-store", signal: AbortSignal.timeout(30000) })
+        .then((r) => (r.ok ? r.json() : null))
+        .catch(() => null);
+      const items: Item[] = j?.items ?? [];
+      if (!items.length) {
+        if (j && !j.has_more) { fim = true; break; }
+        if (++vazias > 3) break;
+        await new Promise((r) => setTimeout(r, 3000));
+        continue;
+      }
+      vazias = 0;
+      const desta = items.filter((v) => v.duration).map((v): Video => ({ id: v.id, titulo: v.title, vistas: soNumero(v.views) }));
+      // com o canal já completo, pára na primeira página sem nada de novo
+      const conhecidos = desta.every((v) => todos.has(v.id));
+      novos.push(...desta);
+      if (!j.has_more || (antes && conhecidos)) { fim = true; break; }
+      if (page % 20 === 0) await guardar(antes);
+      page++;
+    }
+    await guardar(antes || fim);
+  } finally {
+    aPercorrer = false;
+  }
+}
+async function canalTodo() {
+  canal ??= (await getSupabaseAdmin()?.from("definicoes").select("valor").eq("chave", CANAL_TODO).maybeSingle())?.data?.valor ?? null;
+  if (!canal || Date.now() > canal.ate) percorrer().catch(() => {});
+  return canal?.lista ?? [];
+}
+
 // sem duração pode estar no ar ou só agendado: só o YouTube sabe
 // shortcut: lê a página do vídeo; passar à API do YouTube se a página mudar ou bloquear o servidor
 async function marcarNoAr(items: { id: string; duration: string; is_live: boolean }[]) {
@@ -162,16 +250,16 @@ export async function GET(req: Request) {
   const q = new URL(req.url).searchParams;
   if (q.has("reportagens")) return reportagens(q);
   const nomes = new URL(req.url).searchParams.getAll("programa").filter((n) => base.some((p) => p.nome === n)).slice(0, 30);
-  if (nomes.length) return NextResponse.json({ videos: (await Promise.all(nomes.map(doPrograma))).flat() });
+  if (nomes.length) return NextResponse.json({ videos: await semApagados((await Promise.all(nomes.map(doPrograma))).flat()) });
   // «site»: a página pública mostra a mesma lista do painel, com o que lá se mudou, apagou ou acrescentou
   const site = new URL(req.url).searchParams.has("site");
   if (!site && !(await pedirSuperAdmin())) return NextResponse.json({ error: "Inicie a sessão" }, { status: 401 });
   const juntar = async (dados: { recentes: Video[]; arquivo: Video[] }) => {
-    if (site) return NextResponse.json({ ...dados, edicoes: await edicoes() });
+    if (site) return NextResponse.json({ recentes: await semApagados(dados.recentes), arquivo: await semApagados(dados.arquivo), edicoes: await edicoes() });
     const ja = new Set([...dados.recentes, ...dados.arquivo].map((v) => v.id));
     // e os de cada programa que o site público mostra (Entretenimento, Infantil, rubricas do Concerto…)
-    const [rep, progs] = await Promise.all([reportagensDoSite(), Promise.all([...COM_VIDEO, ...RUBRICAS].map(doPrograma))]);
-    const mais = [...rep, ...progs.flat()].filter((v) => !ja.has(v.id) && !!ja.add(v.id));
+    const [rep, progs, todo] = await Promise.all([reportagensDoSite(), Promise.all([...COM_VIDEO, ...RUBRICAS].map(doPrograma)), canalTodo()]);
+    const mais = [...rep, ...progs.flat(), ...todo].filter((v) => !ja.has(v.id) && !!ja.add(v.id));
     return NextResponse.json({ ...dados, arquivo: [...dados.arquivo, ...mais] });
   };
   if (!guardado || Date.now() > guardado.ate) {

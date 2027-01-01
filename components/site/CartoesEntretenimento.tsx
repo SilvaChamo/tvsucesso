@@ -59,7 +59,7 @@ const lerVideos = unstable_cache(
     );
   },
   ["entretenimento-capa-5"],
-  { revalidate: 3600 },
+  { revalidate: 3600, tags: ["videos"] },
 );
 
 export default async function CartoesEntretenimento() {

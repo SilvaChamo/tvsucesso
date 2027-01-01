@@ -4,6 +4,7 @@ import PopupEntretenimento from "@/components/site/PopupEntretenimento";
 
 import { ultimasDoSite } from "@/lib/noticias-site";
 import { actualizarNoticias } from "@/lib/trazer-wp";
+import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
 export const metadata = { title: "Página inicial | Tv Sucesso" };
 // as notícias em destaque vêm da nossa base: a página renova-se de minuto a minuto
@@ -12,6 +13,9 @@ export const revalidate = 60;
 export default async function Pagina() {
   actualizarNoticias();
   const noticias = await ultimasDoSite();
+  // os vídeos fixos desta página também obedecem ao painel: o que lá se apaga ou arquiva não se mostra
+  const edicoes: Record<string, { apagado?: boolean }> = (await getSupabaseAdmin()?.from("definicoes").select("valor").eq("chave", "videos-edicoes").maybeSingle())?.data?.valor ?? {};
+  const fora = Object.entries(edicoes).flatMap(([u, e]) => (e.apagado ? [u.match(/(?:v=|youtu\.be\/|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/)?.[1]] : [])).filter(Boolean);
   return (
     <PaginaInterior classes="home wp-singular page-template page-template-elementor_header_footer page page-id-1648 wp-embed-responsive wp-theme-hello-elementor hello-elementor-default elementor-default elementor-template-full-width elementor-kit-41 elementor-page elementor-page-1648">
       {/* o painel e os atalhos antigos («/#producao», «/#perfis»…) vivem agora no Entretenimento */}
@@ -26,6 +30,7 @@ export default async function Pagina() {
       ))}
       {/* a grelha do dia é pedida já com a página, para o cartão não esperar pelos scripts */}
       <link rel="preload" as="fetch" crossOrigin="anonymous" href={`/api/grelha-do-dia?date=${new Date().toLocaleDateString("sv-SE", { timeZone: "Africa/Maputo" })}&channel_id=1`} />
+      {fora.length > 0 && <style>{fora.map((id) => `.tvsg-yt-gallery [data-video-id="${id}"]`).join() + "{display:none!important}"}</style>}
       <Inicio noticias={noticias} />
       <PopupEntretenimento />
       {/* a linha de tempo monta-se já, para estar pronta quando a imagem do banner parar (o resto liga-se depois, em Originais) */}

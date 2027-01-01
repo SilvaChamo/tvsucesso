@@ -20,7 +20,7 @@ export default function VideosNoticia({ noticias }: { noticias?: Relacionada[] }
       .then((d) =>
         setVideos(
           (d.items || [])
-            .filter((v: Video) => v.duration)
+            .filter((v: Video) => v.duration || (v as Video & { painel?: boolean }).painel)
             .slice(0, 12)
             .map((v: Video) => ({ ...v, url: "https://www.youtube.com/watch?v=" + v.id, embed_url: "https://www.youtube-nocookie.com/embed/" + v.id })),
         ),

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { pedirSuperAdmin } from "@/lib/gestao-api-auth";
 import { getSupabaseAdmin } from "@/lib/supabase-admin";
 
@@ -33,5 +34,7 @@ export async function PUT(req: NextRequest) {
   if (error) return erro("Não foi possível guardar", 500);
   const valor = { ...((data?.valor as object) ?? {}), [url]: registo };
   const gravar = await db.from("definicoes").upsert({ chave: CHAVE, valor, updated_at: new Date().toISOString() });
-  return gravar.error ? erro("Não foi possível guardar", 500) : NextResponse.json({ ok: true });
+  if (gravar.error) return erro("Não foi possível guardar", 500);
+  revalidateTag("videos"); // o site mostra logo a mudança
+  return NextResponse.json({ ok: true });
 }
