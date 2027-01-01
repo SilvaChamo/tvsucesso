@@ -1271,16 +1271,17 @@ export default function arrancar() {
           (r: any) =>
             (!vano.value || anoDe(r) == vano.value) &&
             (r.prog + " " + r.titulo).toLocaleLowerCase("pt").includes(t) &&
-            (!vcat.selectedIndex || catVideo(r.prog, r.cat) == vcat.value) &&
+            (!vcat.selectedIndex || naCategoria(catVideo(r.prog, r.cat))) &&
             (sel!.selectedIndex < 1 || r.prog == sel!.value),
         );
-      // 20 vídeos por página; outra secção, procura ou filtro volta à primeira
-      const chave = [sec, vista, t, vano.value, vcat.value, sel!.value].join("|");
+      // «Por página» (0 = todos); outra secção, procura, filtro ou quantidade volta à primeira
+      const porPag = Number(localStorage.getItem("mqVideosPorPagina") ?? 20) || Math.max(1, l.length);
+      const chave = [sec, vista, t, vano.value, vcat.value, sel!.value, localStorage.getItem("mqVideosPorPagina")].join("|");
       if (chave != procurado) (procurado = chave), (pagina = 1), escolhidos.clear(), (falha = "");
-      const paginas = Math.max(1, Math.ceil(l.length / 20));
+      const paginas = Math.max(1, Math.ceil(l.length / porPag));
       pagina = Math.min(pagina, paginas);
       g!.replaceChildren(
-        ...l.slice((pagina - 1) * 20, pagina * 20).map((r: any) => {
+        ...l.slice((pagina - 1) * porPag, pagina * porPag).map((r: any) => {
           const c = el("article", null, "d-vid"),
             a = el("a"),
             i = el("img"),
@@ -1358,10 +1359,10 @@ export default function arrancar() {
         g.prepend(cab);
       }
       if (!l.length) g!.append(el("p", s!.dataset.aLerVideos ? "" : vista == "lixo" ? "O lixo está vazio" : vista ? "Não há vídeos arquivados" : "Sem resultados")); // a ler: só o spinner
-      // a barra: selecção em massa, total e páginas
+      // a barra: selecção em massa
       const marcados = todos.filter((r: any) => escolhidos.has(idDe(r)));
       // o checkbox marca os vídeos à vista; desmarcar sai da selecção
-      const aVista = l.slice((pagina - 1) * 20, pagina * 20);
+      const aVista = l.slice((pagina - 1) * porPag, pagina * porPag);
       todosBox.checked = massa && !!aVista.length && aVista.every((r: any) => escolhidos.has(idDe(r)));
       todosBox.onchange = () => {
         massa = todosBox.checked;
@@ -1387,7 +1388,23 @@ export default function arrancar() {
             ]),
         ...(falha ? [el("span", falha, "d-falha")] : []),
       );
-      conta.replaceChildren(rodapePaginas(g, l.length, ["vídeo", "vídeos"], paginas));
+      // total e páginas por baixo dos vídeos, como nos Programas
+      if (l.length) {
+        const rodape = rodapePaginas(g, l.length, ["vídeo", "vídeos"], paginas),
+          rotulo = el("div", "Por página:", "d-porpag"),
+          quantos = el("select") as HTMLSelectElement;
+        quantos.setAttribute("aria-label", "Por página");
+        quantos.append(...[20, 40, 60, 100, 0].map((n) => new Option(n ? String(n) : "Todos", String(n))));
+        quantos.value = localStorage.getItem("mqVideosPorPagina") ?? "20";
+        quantos.onchange = () => {
+          localStorage.setItem("mqVideosPorPagina", quantos.value);
+          draw();
+        };
+        rotulo.append(quantos);
+        rodape.prepend(rotulo);
+        g.append(rodape);
+        escolhaDoPainel(quantos, true);
+      }
     }
     // Total e paginação, como na Galeria: «‹ 1 de 3 ›»
     function rodapePaginas(g: HTMLElement, total: number, nome: string[], paginas: number) {
@@ -1401,7 +1418,7 @@ export default function arrancar() {
         b.onclick = () => {
           pagina += passo;
           draw();
-          // nos Vídeos a barra está no topo: a página fica onde está
+          // nos Vídeos a página fica onde está, para continuar a ver daí
           if (!SEC_VIDEOS.includes(sec)) g.scrollIntoView({ block: "nearest" });
         };
         return b;
@@ -1861,7 +1878,10 @@ export default function arrancar() {
           const r = b.getBoundingClientRect();
           (menu as any)!.style.width = r.width + "px";
           (menu as any)!.style.left = Math.max(8, Math.min(r.left + (r.width - (menu as any)!.offsetWidth) / 2, innerWidth - (menu as any)!.offsetWidth - 8)) + "px";
-          (menu as any)!.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - (menu as any)!.offsetHeight - 8)) + "px";
+          const alto = (menu as any)!.offsetHeight;
+          // «Por página» fica no fundo: sem espaço por baixo, o menu abre para cima em vez de tapar o campo
+          const acima = sel.closest(".d-porpag") && r.bottom + 6 + alto > innerHeight - 8;
+          (menu as any)!.style.top = Math.max(8, acima ? r.top - 6 - alto : Math.min(r.bottom + 6, innerHeight - alto - 8)) + "px";
           // a largura é a do selector; se um texto à vista não couber, o menu acompanha-o (também ao rolar)
           const m = menu as unknown as HTMLElement,
             rolo = m.querySelector<HTMLElement>(".d-nomes");
@@ -1893,6 +1913,8 @@ export default function arrancar() {
       const p = programas.find((x: any) => (RUBRICAS.includes(prog) ? x.id == CONCERTO : x.nome == prog));
       return p ? categoria(p) : generoDe(prog) || "Outros";
     };
+    // «Reportagem» junta Notícias e Debate
+    const naCategoria = (c: string) => (vcat.value == "Reportagem" ? REPORTAGEM.includes(c) : c == vcat.value);
     // as categorias de cada vista
     const generosDe = (vista: string) => (vista == "reportagens" ? REPORTAGEM : vista == "entrevideos" ? GENEROS.filter((g) => !REPORTAGEM.includes(g)) : GENEROS);
     const vcat = el("select", null, "d-vcat") as HTMLSelectElement;
@@ -1917,17 +1939,17 @@ export default function arrancar() {
     });
     const porCategoria = () => {
       const todos = (SECS as any)[sec].states as string[];
-      sel!.replaceChildren(...["Todos os programas", ...todos.filter((p) => !vcat.selectedIndex || catVideo(p) == vcat.value)].map((t) => el("option", t)));
+      sel!.replaceChildren(...["Todos os programas", ...todos.filter((p) => !vcat.selectedIndex || naCategoria(catVideo(p)))].map((t) => el("option", t)));
       escolhaDoPainel(sel!, true);
     };
     vcat.onchange = () => {
       porCategoria();
       draw();
     };
-    // Todos, Reportagem e Entretenimento: botões iguais aos da página de imagens
+    // «Todos os vídeos», igual aos separadores da página de imagens; as categorias escolhem-se no selector
     const vtabs = el("div", null, "d-vtabs") as HTMLElement;
     vtabs.append(
-      ...[["videos", "Todos os vídeos"], ["reportagens", "Reportagem"], ["entrevideos", "Entretenimento"]].map(([k, t]) => {
+      ...[["videos", "Todos os vídeos"]].map(([k, t]) => {
         const b = el("button", t) as HTMLButtonElement;
         b.type = "button";
         b.dataset.vista = k;
@@ -1938,12 +1960,7 @@ export default function arrancar() {
         return b;
       }),
     );
-    // no telemóvel os separadores passam a um selector, como na página de imagens
-    const vsel = el("select", null, "d-vsel") as HTMLSelectElement;
-    vsel.setAttribute("aria-label", "Vídeos a mostrar");
-    vsel.append(...[...vtabs.children].map((b) => new Option(b.textContent!, (b as HTMLElement).dataset.vista)));
-    vsel.onchange = () => (vtabs.querySelector(`[data-vista="${vsel.value}"]`) as HTMLElement).click();
-    s!.querySelector(".tvsg-fb-filter-bar")!.prepend(vtabs, vsel);
+    s!.querySelector(".tvsg-fb-filter-bar")!.prepend(vtabs);
     const filtros = s!.querySelector(".tvsg-fb-filter-bar")!,
       casaSel = document.createComment("selector de programas"),
       busca = s!.querySelector<HTMLInputElement>(".tvsg-fb-search-box input")!,
@@ -1971,8 +1988,7 @@ export default function arrancar() {
     const barra = el("div", null, "d-barra"),
       vano = el("select") as HTMLSelectElement,
       todosBox = el("input") as HTMLInputElement,
-      accoes = el("div", null, "d-massa"),
-      conta = el("div", null, "d-conta");
+      accoes = el("div", null, "d-massa");
     vano.setAttribute("aria-label", "Data");
     vano.append(new Option("Todas as datas", ""));
     vano.onchange = () => draw();
@@ -1986,9 +2002,9 @@ export default function arrancar() {
     };
     const bLista = botao("d-ib limpo", "Ver em lista", traco('<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'), () => emGrelha(true)),
       bGrelha = botao("d-ib limpo", "Ver em grelha", traco('<path d="M3 3h7v7H3zM14 3h7v7h-7zM14 14h7v7h-7zM3 14h7v7H3z"/>'), () => emGrelha(false));
-    barra.append(todosBox, bLista, bGrelha, vano, accoes, conta);
+    barra.append(todosBox, bLista, bGrelha, vano, accoes, arq);
     arq.hidden = barra.hidden = true;
-    filtros.append(arq, barra);
+    filtros.append(barra);
     // o ano de cada vídeo: o dia em que foi acrescentado ou a data escrita no título
     const anoDe = (r: any) => (r.criado || "").slice(0, 4) || /\b\d{1,2}\s*[|/.-]\s*\d{1,2}\s*[|/.-]\s*(20\d\d)\b/.exec(r.titulo)?.[1] || "";
     const comBotao = (x: Element) => (x.nextElementSibling?.matches(".d-cat") ? [x, x.nextElementSibling] : [x]);
@@ -2003,11 +2019,11 @@ export default function arrancar() {
         casaSel.before(...comBotao(vcat), ...comBotao(vtipo));
       }
       vtabs.hidden = !SEC_VIDEOS.includes(sec);
-      if (SEC_VIDEOS.includes(sec)) (vsel.value = sec), (vtipo.value = "videos");
+      s!.querySelectorAll<HTMLElement>(".d-gsub>button[data-item]").forEach((b) => b.classList.toggle("on", (b.dataset.item == "videos") == SEC_VIDEOS.includes(sec)));
+      if (SEC_VIDEOS.includes(sec)) vtipo.value = "videos";
       escolhaDoPainel(vtipo, SEC_VIDEOS.includes(sec));
-      escolhaDoPainel(vsel, SEC_VIDEOS.includes(sec));
-      // fora dos Vídeos nenhum dos dois aparece (sem isto surgiam como listas do navegador na Programação)
-      vsel.hidden = vtipo.hidden = !emVideos;
+      // fora dos Vídeos não aparece (sem isto surgia como lista do navegador na Programação)
+      vtipo.hidden = !emVideos;
       vtabs.querySelectorAll<HTMLElement>("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista == sec)));
       const novo = s!.querySelector(".d-add");
       if (novo) novo.textContent = sec == "programas" ? "Adicionar programa" : "Adicionar vídeo";
@@ -2803,7 +2819,7 @@ export default function arrancar() {
       s!.classList.toggle("semsel", !c.states);
       sel!.replaceChildren(...[c.all || "Todos os estados", ...(c.states || [])].map((t) => el("option", t)));
       escolhaDoPainel(sel!, !!c.states);
-      vcat.replaceChildren(...["Todas as categorias", ...generosDe(sec)].map((t) => el("option", t)));
+      vcat.replaceChildren(...["Todas as categorias", ...(sec == "videos" ? ["Reportagem"] : []), ...generosDe(sec)].map((t) => el("option", t)));
       escolhaDoPainel(vcat, SEC_VIDEOS.includes(sec));
       vcat.style.display = "none";
       draw();
@@ -3421,10 +3437,27 @@ export default function arrancar() {
       ["planos", "Planos e pagamento", "/gestao/subscricoes/planos"],
       ["exclusivas", "Notícias exclusivas", "/gestao/subscricoes/exclusivas"],
     ]);
-    // a Biblioteca não tem submenu; este contentor escondido guarda o botão antigo dos Vídeos (dá o título e a descrição)
-    const guardados = el("div", null, "d-gsub") as HTMLElement;
-    guardados.hidden = true;
-    s!.querySelector(".mq-side")!.append(guardados);
+    submenu("d-gsub", "galeria", [
+      ["videos", "Vídeos"],
+      ["biblioteca", "Imagens"],
+    ]);
+    {
+      const [bVideos, bImagens] = s!.querySelectorAll<HTMLButtonElement>(".d-gsub>button[data-item]");
+      const ir = (v: "videos" | "imagens") => (e: Event) => {
+        e.stopPropagation();
+        fecharFly();
+        if (v == "videos") {
+          open("videos");
+          return history.replaceState(null, "", "#producao/videos");
+        }
+        sessionStorage.setItem("mqTipo", v); // a galeria ainda pode estar a abrir
+        open("galeria");
+        history.replaceState(null, "", "#producao/galeria");
+        (criar("galeria") as HTMLIFrameElement).contentWindow?.postMessage({ mqTipo: v }, location.origin);
+      };
+      bVideos.onclick = ir("videos");
+      bImagens.onclick = ir("imagens");
+    }
     submenu("d-asub", "arquivo", [
       ["fotos", "Arquivo de fotos", "/gestao/arquivo"],
       ["partilhado", "Arquivos partilhados", "/gestao/arquivo/partilhado"],
