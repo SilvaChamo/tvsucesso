@@ -1,6 +1,7 @@
 // Gerado a partir da página original (noticia): mesma marcação e classes
 /* eslint-disable @next/next/no-img-element */
 import "./Noticia.css";
+import VideosNoticia from "../VideosNoticia";
 
 export default function Noticia() {
   return (
@@ -684,6 +685,7 @@ export default function Noticia() {
 </section>
 {" "}
 </div>
+<VideosNoticia />
 {" "}
 </div>
 {" "}

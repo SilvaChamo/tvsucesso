@@ -1,6 +1,6 @@
 import MqEntretenimento from "./MqEntretenimento";
 import MqPrograma from "./MqPrograma";
-import MqReportagens from "./MqReportagens";
+import ReportagensIniciais from "./ReportagensIniciais";
 
 export default function IsLandscape() {
   return (
@@ -78,7 +78,7 @@ export default function IsLandscape() {
         </div>
       </div>
       <MqEntretenimento />
-      <MqReportagens />
+      <ReportagensIniciais />
       <MqPrograma />
       <section className="mq-screen" id="mq-batidas">
         <div className="mq-live" data-player="batidas" />

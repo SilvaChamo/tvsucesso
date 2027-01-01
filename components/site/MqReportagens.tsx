@@ -1,5 +1,40 @@
+import type { Video } from "./leitor";
+
 /** Reportagens: a marcação da galeria da página oficial; os vídeos entram por reportagens.ts */
-export default function MqReportagens() {
+/* eslint-disable @next/next/no-img-element */
+function Cartao({ v, grande }: { v: Video; grande?: boolean }) {
+  const meta = [v.views, v.published_rel].filter(Boolean).join(" · ");
+  const midia = (
+    <>
+      <img className="tvsg-yt-thumb" src={(grande && v.thumbnail_hd) || v.thumbnail} alt={v.title} loading={grande ? undefined : "lazy"} />
+      <span className={"tvsg-yt-play-btn" + (grande ? " tvsg-yt-featured-play" : "")} aria-hidden="true">
+        <svg viewBox="0 0 24 24" width={grande ? 28 : 22} height={grande ? 28 : 22} fill="currentColor"><polygon points="6 4 20 12 6 20 6 4" /></svg>
+      </span>
+      <span className="tvsg-yt-duration">{v.duration}</span>
+    </>
+  );
+  return grande ? (
+    <article className="tvsg-yt-card tvsg-yt-featured-card">
+      <div className="tvsg-yt-featured-media">{midia}</div>
+      <div className="tvsg-yt-featured-body">
+        <div className="tvsg-yt-featured-kicker"><span className="tvsg-yt-featured-badge">Mais recente</span><span className="tvsg-yt-featured-channel">TV Sucessomoz</span></div>
+        <h2 className="tvsg-yt-featured-title">{v.title}</h2>
+        {meta && <div className="tvsg-yt-featured-meta">{meta}</div>}
+        <div className="tvsg-yt-featured-actions">
+          <span className="tvsg-yt-featured-cta"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4" /></svg> Assistir Agora</span>
+          <a className="tvsg-yt-featured-ext" href={v.url} target="_blank" rel="noopener noreferrer">Ver no YouTube ↗</a>
+        </div>
+      </div>
+    </article>
+  ) : (
+    <article className="tvsg-yt-card">
+      <div className="tvsg-yt-thumb-wrap">{midia}</div>
+      <div className="tvsg-yt-meta"><h3 className="tvsg-yt-title">{v.title}</h3>{meta && <div className="tvsg-yt-subtitle">{meta}</div>}</div>
+    </article>
+  );
+}
+
+export default function MqReportagens({ videos = [] }: { videos?: Video[] }) {
   return (
     <section className="mq-screen" id="mq-reportagens">
       <div className="tvsg-yt-gallery tvsg-yt-mode-grid" style={{ "--tvsg-yt-cols": 3 } as React.CSSProperties} role="region" aria-label="Vídeos do Canal do YouTube">
@@ -31,8 +66,8 @@ export default function MqReportagens() {
             </div>
           </div>
         </div>
-        <div className="tvsg-yt-featured-slot" />
-        <div className="tvsg-yt-grid" />
+        <div className="tvsg-yt-featured-slot">{videos[0] && <Cartao v={videos[0]} grande />}</div>
+        <div className="tvsg-yt-grid">{videos.slice(1).map((v) => <Cartao key={v.id} v={v} />)}</div>
         <div className="tvsg-yt-filter-empty tvsg-empty-state" style={{ display: "none" }} role="status">
           <p>{"Nenhum vídeo encontrado para esta pesquisa"}</p>
         </div>

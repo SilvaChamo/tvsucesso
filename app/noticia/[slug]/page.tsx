@@ -4,9 +4,13 @@ import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import PaginaInterior from "@/components/site/PaginaInterior";
 import InfoWidgets from "@/components/site/InfoWidgets";
+import VideosNoticia from "@/components/site/VideosNoticia";
 import { RESUMOS } from "@/lib/resumos";
 import { sanitizarCorpo } from "@/lib/corpo-noticia";
 import "@/components/site/paginas/Noticia.css";
+import CommentsSection from "@/components/comentarios/CommentsSection";
+import ExclusivaGate from "@/components/assinaturas/ExclusivaGate";
+import { findNoticia, registarVisualizacaoNoticia, type Noticia } from "@/lib/noticias";
 
 type Post = {
   id: number;
@@ -45,7 +49,24 @@ const partes = (d: string) => ({ a: d.slice(0, 4), m: MESES[+d.slice(5, 7) - 1],
 const curta = (d: string) => `${partes(d).d} ${partes(d).m.slice(0, 3)} ${partes(d).a}`;
 const href = (p: Post) => "/noticia/" + p.slug;
 
-const umPost = async (slug: string) => (await ler("slug=" + encodeURIComponent(slug)))[0];
+// uma notícia escrita no painel, que não está no site antigo, lê-se no mesmo modelo
+const doPainel = (n: Noticia): Post => ({
+  id: 0,
+  slug: n.slug,
+  date: new Date(n.publicada || Date.now()).toLocaleString("sv-SE", { timeZone: "Africa/Maputo" }).replace(" ", "T"),
+  title: { rendered: n.title },
+  excerpt: { rendered: n.excerpt },
+  content: { rendered: n.body.map((b) => (/<[a-z][\s\S]*>/i.test(b) ? b : `<p>${b.replace(/</g, "&lt;")}</p>`)).join("") },
+  categories: [],
+  _embedded: { "wp:featuredmedia": [{ source_url: n.image }], "wp:term": [n.categorias?.[0] ? [{ id: 0, name: n.categorias[0], slug: n.categorias[0].normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\W+/g, "-") }] : []] },
+});
+
+const umPost = async (slug: string): Promise<Post | undefined> => {
+  const wp = (await ler("slug=" + encodeURIComponent(slug)).catch(() => [] as Post[]))[0];
+  if (wp) return wp;
+  const n = await findNoticia(slug);
+  return n && doPainel(n);
+};
 
 export async function generateMetadata({ params }: { params: { slug: string } }) {
   const p = await umPost(params.slug).catch(() => undefined);
@@ -66,11 +87,16 @@ const REDES = [
 export default async function Pagina({ params }: { params: { slug: string } }) {
   const p = await umPost(params.slug);
   if (!p) notFound();
+  const painel = await findNoticia(params.slug);
+  if (painel) await registarVisualizacaoNoticia(painel.slug);
   const cat = categoria(p);
   // o resto não pode impedir a leitura da notícia
-  const [ultimas, mais, antes, depois] = await Promise.all(
-    ["per_page=5&exclude=" + p.id, `per_page=3&categories=${cat.id}&exclude=${p.id}`, "per_page=1&before=" + p.date, "per_page=1&order=asc&after=" + p.date].map((q) => ler(q).catch(() => [] as Post[])),
+  const [ultimas, mais, antes, depois, relacionadas] = await Promise.all(
+    ["per_page=5&exclude=" + p.id, `per_page=3&categories=${cat.id}&exclude=${p.id}`, "per_page=1&before=" + p.date, "per_page=1&order=asc&after=" + p.date, `per_page=12&categories=${cat.id}&exclude=${p.id}`].map((q) => ler(q).catch(() => [] as Post[])),
   );
+
+  // poucas na mesma categoria: completa com as últimas, até haver para onde andar
+  const outras = relacionadas.length >= 5 ? relacionadas : [...relacionadas, ...(await ler("per_page=12&exclude=" + p.id).catch(() => [] as Post[])).filter((o) => !relacionadas.some((r) => r.id === o.id))].slice(0, 8);
 
   const h = headers();
   const host = h.get("host") ?? "";
@@ -156,7 +182,11 @@ export default async function Pagina({ params }: { params: { slug: string } }) {
                 </figure>
               )}
               <p className="tvsg-ns-standfirst mq-resumo">{RESUMOS[p.slug] ?? texto(p.excerpt.rendered).replace(/\.$/, "")}</p>
-              <div className="tvsg-ns-body" data-tvsg-article-body="" dangerouslySetInnerHTML={{ __html: sanitizarCorpo(p.content.rendered) }} />
+              {painel?.exclusiva ? (
+                <div className="tvsg-ns-body" data-tvsg-article-body=""><ExclusivaGate slug={p.slug} inicio={painel.body[0] ?? ""} /></div>
+              ) : (
+                <div className="tvsg-ns-body" data-tvsg-article-body="" dangerouslySetInnerHTML={{ __html: sanitizarCorpo(p.content.rendered) }} />
+              )}
               <div className="tvsg-ns-share-strip" aria-label="Partilhar esta notícia">
                 <span className="tvsg-ns-share-strip-label">Partilhar esta notícia:</span>
                 <div className="tvsg-ns-share-actions">
@@ -180,6 +210,7 @@ export default async function Pagina({ params }: { params: { slug: string } }) {
                   )}
                 </nav>
               </footer>
+              <CommentsSection slug={p.slug} />
             </article>
             <aside className="tvsg-ns-sidebar" aria-label="Destaques">
               <section className="tvsg-ns-side-box tvsg-ns-side-info" aria-label="Relógio, Tempo e Câmbio">
@@ -222,6 +253,7 @@ export default async function Pagina({ params }: { params: { slug: string } }) {
             </aside>
           </div>
         </div>
+        <VideosNoticia noticias={outras.map((o) => ({ href: href(o), titulo: titulo(o), img: imagem(o), meta: `${curta(o.date)} · ${categoria(o).name}` }))} />
       </div>
       {/* letras do artigo dentro do que o projecto permite no site público */}
       <style>{".tvsg-ns .tvsg-ns-title{font-size:clamp(16px,2.6vw,22px)!important;text-transform:uppercase}.tvsg-ns .mq-resumo{margin:18px 0 20px!important;font-size:clamp(15px,1.2vw,16px)!important}.tvsg-ns .tvsg-ns-body,.tvsg-ns .tvsg-ns-body p{font-size:clamp(14px,1.1vw,15px)!important}"}</style>

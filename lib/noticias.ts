@@ -30,6 +30,7 @@ export type Noticia = {
   legenda?: string;
   destaque?: boolean;
   exclusiva?: boolean;
+  publicada?: string;
 };
 
 export const noticias: Noticia[] = [];
@@ -49,6 +50,7 @@ type NoticiaRow = {
   legenda?: string | null;
   destaque?: boolean | null;
   exclusiva?: boolean | null;
+  published_at?: string | null;
 };
 
 function fromRow(row: NoticiaRow): Noticia {
@@ -60,6 +62,7 @@ function fromRow(row: NoticiaRow): Noticia {
     image: row.image,
     body: row.exclusiva ? [inicioDoTexto(row.body ?? [])] : row.body ?? [],
     exclusiva: row.exclusiva ?? false,
+    publicada: row.published_at ?? "",
     views: row.views ?? 0,
     categorias: row.categorias ?? [],
     legenda: row.legenda ?? "",
@@ -121,7 +124,7 @@ export async function findNoticia(slug: string): Promise<Noticia | undefined> {
   if (!supabase) return getNoticia(slug);
   const { data, error } = await supabase
     .from("noticias")
-    .select("slug, date_label, title, excerpt, image, body, categorias, legenda, exclusiva")
+    .select("slug, date_label, title, excerpt, image, body, categorias, legenda, exclusiva, published_at")
     .eq("slug", slug)
     .eq("estado", "publicado")
     .maybeSingle();

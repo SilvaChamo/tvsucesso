@@ -1191,6 +1191,9 @@
 					...guardados.map( p => ( { ...p, is_live: false } ) ),
 				].filter( p => ! vistos.has( chave( p ) ) && vistos.add( chave( p ) ) );
 				total = remaining.length;
+				const igual = ( l ) => l.map( p => chave( p ) + !! p.is_live + p.start ).join();
+				const postos = [ ...gridEl.querySelectorAll( '[data-tvsg-program]' ) ].map( c => JSON.parse( c.dataset.tvsgProgram ) );
+				if ( gridEl.dataset.final && igual( postos ) === igual( remaining ) ) { remaining = []; loadWrap.style.display = 'none'; return; }
 				gridEl.innerHTML = '';
 				while ( remaining.length ) appendNextBatch();
 				loadWrap.style.display = 'none';

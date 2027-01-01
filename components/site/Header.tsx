@@ -1,5 +1,10 @@
+"use client";
+import { usePathname } from "next/navigation";
 import CinemaDireto from "./CinemaDireto";
 export default function Header() {
+  // a linha do menu vem certa logo do servidor: antes o Entretenimento aparecia activo e só depois mudava
+  const caminho = usePathname();
+  const aqui = (h: string) => h.replace("#entretenimento", "") === caminho || (h === "/programacao" && caminho.startsWith("/programacao/"));
   return (
     <>
       <CinemaDireto />
@@ -40,31 +45,31 @@ export default function Header() {
                   {" "}
                   <ul id="menu-1-c2a5d16" className="elementor-nav-menu">
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-home menu-item-2536">
-                      <a href="/" className="elementor-item">
+                      <a href="/" aria-current={aqui("/") ? "page" : undefined} className={"elementor-item" + (aqui("/") ? " elementor-item-active" : "")}>
                         {"Página inicial"}
                       </a>
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-4219">
-                      <a href="/programacao" className="elementor-item">
+                      <a href="/programacao" aria-current={aqui("/programacao") ? "page" : undefined} className={"elementor-item" + (aqui("/programacao") ? " elementor-item-active" : "")}>
                         {"Programação"}
                       </a>
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-5098">
-                      <a href="/noticia" className="elementor-item">
+                      <a href="/noticia" aria-current={aqui("/noticia") ? "page" : undefined} className={"elementor-item" + (aqui("/noticia") ? " elementor-item-active" : "")}>
                         {"Notícia"}
                       </a>
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-1634">
-                      <a href="/entretenimento#reportagens" data-go="reportagens" className="elementor-item">
+                      <a href="/entretenimento#reportagens" data-go="reportagens" aria-current={aqui("/entretenimento#reportagens") ? "page" : undefined} className={"elementor-item" + (aqui("/entretenimento#reportagens") ? " elementor-item-active" : "")}>
                         {"Reportagens"}
                       </a>
                     </li>
                     {" "}
-                    <li className="menu-item menu-item-type-post_type menu-item-object-page current-menu-item page_item page-item-4240 current_page_item menu-item-4254">
-                      <a href="/entretenimento#entretenimento" data-go="entretenimento" aria-current="page" className="elementor-item elementor-item-active">
+                    <li className={"menu-item menu-item-type-post_type menu-item-object-page menu-item-4254" + (aqui("/entretenimento") ? " current-menu-item page_item page-item-4240 current_page_item" : "")}>
+                      <a href="/entretenimento#entretenimento" data-go="entretenimento" aria-current={aqui("/entretenimento") ? "page" : undefined} className={"elementor-item" + (aqui("/entretenimento") ? " elementor-item-active" : "")}>
                         {"Entretenimento"}
                       </a>
                     </li>
@@ -88,31 +93,31 @@ export default function Header() {
                   {" "}
                   <ul id="menu-2-c2a5d16" className="elementor-nav-menu">
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-home menu-item-2536">
-                      <a href="/" className="elementor-item" tabIndex={-1}>
+                      <a href="/" aria-current={aqui("/") ? "page" : undefined} className={"elementor-item" + (aqui("/") ? " elementor-item-active" : "")} tabIndex={-1}>
                         {"Página inicial"}
                       </a>
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-4219">
-                      <a href="/programacao" className="elementor-item" tabIndex={-1}>
+                      <a href="/programacao" aria-current={aqui("/programacao") ? "page" : undefined} className={"elementor-item" + (aqui("/programacao") ? " elementor-item-active" : "")} tabIndex={-1}>
                         {"Programação"}
                       </a>
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-5098">
-                      <a href="/noticia" className="elementor-item" tabIndex={-1}>
+                      <a href="/noticia" aria-current={aqui("/noticia") ? "page" : undefined} className={"elementor-item" + (aqui("/noticia") ? " elementor-item-active" : "")} tabIndex={-1}>
                         {"Notícia"}
                       </a>
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-1634">
-                      <a href="/entretenimento#reportagens" data-go="reportagens" className="elementor-item" tabIndex={-1}>
+                      <a href="/entretenimento#reportagens" data-go="reportagens" aria-current={aqui("/entretenimento#reportagens") ? "page" : undefined} className={"elementor-item" + (aqui("/entretenimento#reportagens") ? " elementor-item-active" : "")} tabIndex={-1}>
                         {"Reportagens"}
                       </a>
                     </li>
                     {" "}
-                    <li className="menu-item menu-item-type-post_type menu-item-object-page current-menu-item page_item page-item-4240 current_page_item menu-item-4254">
-                      <a href="/entretenimento#entretenimento" data-go="entretenimento" aria-current="page" className="elementor-item elementor-item-active" tabIndex={-1}>
+                    <li className={"menu-item menu-item-type-post_type menu-item-object-page menu-item-4254" + (aqui("/entretenimento") ? " current-menu-item page_item page-item-4240 current_page_item" : "")}>
+                      <a href="/entretenimento#entretenimento" data-go="entretenimento" aria-current={aqui("/entretenimento") ? "page" : undefined} className={"elementor-item" + (aqui("/entretenimento") ? " elementor-item-active" : "")} tabIndex={-1}>
                         {"Entretenimento"}
                       </a>
                     </li>
@@ -242,31 +247,31 @@ export default function Header() {
                   {" "}
                   <ul id="menu-1-2cd5f49" className="elementor-nav-menu">
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-home menu-item-2536">
-                      <a href="/" className="elementor-item">
+                      <a href="/" aria-current={aqui("/") ? "page" : undefined} className={"elementor-item" + (aqui("/") ? " elementor-item-active" : "")}>
                         {"Página inicial"}
                       </a>
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-4219">
-                      <a href="/programacao" className="elementor-item">
+                      <a href="/programacao" aria-current={aqui("/programacao") ? "page" : undefined} className={"elementor-item" + (aqui("/programacao") ? " elementor-item-active" : "")}>
                         {"Programação"}
                       </a>
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-5098">
-                      <a href="/noticia" className="elementor-item">
+                      <a href="/noticia" aria-current={aqui("/noticia") ? "page" : undefined} className={"elementor-item" + (aqui("/noticia") ? " elementor-item-active" : "")}>
                         {"Notícia"}
                       </a>
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-1634">
-                      <a href="/entretenimento#reportagens" data-go="reportagens" className="elementor-item">
+                      <a href="/entretenimento#reportagens" data-go="reportagens" aria-current={aqui("/entretenimento#reportagens") ? "page" : undefined} className={"elementor-item" + (aqui("/entretenimento#reportagens") ? " elementor-item-active" : "")}>
                         {"Reportagens"}
                       </a>
                     </li>
                     {" "}
-                    <li className="menu-item menu-item-type-post_type menu-item-object-page current-menu-item page_item page-item-4240 current_page_item menu-item-4254">
-                      <a href="/entretenimento#entretenimento" data-go="entretenimento" aria-current="page" className="elementor-item elementor-item-active">
+                    <li className={"menu-item menu-item-type-post_type menu-item-object-page menu-item-4254" + (aqui("/entretenimento") ? " current-menu-item page_item page-item-4240 current_page_item" : "")}>
+                      <a href="/entretenimento#entretenimento" data-go="entretenimento" aria-current={aqui("/entretenimento") ? "page" : undefined} className={"elementor-item" + (aqui("/entretenimento") ? " elementor-item-active" : "")}>
                         {"Entretenimento"}
                       </a>
                     </li>
@@ -290,31 +295,31 @@ export default function Header() {
                   {" "}
                   <ul id="menu-2-2cd5f49" className="elementor-nav-menu">
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-home menu-item-2536">
-                      <a href="/" className="elementor-item" tabIndex={-1}>
+                      <a href="/" aria-current={aqui("/") ? "page" : undefined} className={"elementor-item" + (aqui("/") ? " elementor-item-active" : "")} tabIndex={-1}>
                         {"Página inicial"}
                       </a>
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-4219">
-                      <a href="/programacao" className="elementor-item" tabIndex={-1}>
+                      <a href="/programacao" aria-current={aqui("/programacao") ? "page" : undefined} className={"elementor-item" + (aqui("/programacao") ? " elementor-item-active" : "")} tabIndex={-1}>
                         {"Programação"}
                       </a>
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-5098">
-                      <a href="/noticia" className="elementor-item" tabIndex={-1}>
+                      <a href="/noticia" aria-current={aqui("/noticia") ? "page" : undefined} className={"elementor-item" + (aqui("/noticia") ? " elementor-item-active" : "")} tabIndex={-1}>
                         {"Notícia"}
                       </a>
                     </li>
                     {" "}
                     <li className="menu-item menu-item-type-post_type menu-item-object-page menu-item-1634">
-                      <a href="/entretenimento#reportagens" data-go="reportagens" className="elementor-item" tabIndex={-1}>
+                      <a href="/entretenimento#reportagens" data-go="reportagens" aria-current={aqui("/entretenimento#reportagens") ? "page" : undefined} className={"elementor-item" + (aqui("/entretenimento#reportagens") ? " elementor-item-active" : "")} tabIndex={-1}>
                         {"Reportagens"}
                       </a>
                     </li>
                     {" "}
-                    <li className="menu-item menu-item-type-post_type menu-item-object-page current-menu-item page_item page-item-4240 current_page_item menu-item-4254">
-                      <a href="/entretenimento#entretenimento" data-go="entretenimento" aria-current="page" className="elementor-item elementor-item-active" tabIndex={-1}>
+                    <li className={"menu-item menu-item-type-post_type menu-item-object-page menu-item-4254" + (aqui("/entretenimento") ? " current-menu-item page_item page-item-4240 current_page_item" : "")}>
+                      <a href="/entretenimento#entretenimento" data-go="entretenimento" aria-current={aqui("/entretenimento") ? "page" : undefined} className={"elementor-item" + (aqui("/entretenimento") ? " elementor-item-active" : "")} tabIndex={-1}>
                         {"Entretenimento"}
                       </a>
                     </li>

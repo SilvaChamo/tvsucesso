@@ -1,7 +1,16 @@
 import Div3 from "./Div3";
 
+const PRONTO_CSS = `.elementor-location-footer{transition:opacity .35s ease}html[data-mq-carrega] .elementor-location-footer,body:has(.tvsg-np-filtered-grid.is-loading) .elementor-location-footer,body:has(.mq-categoria [data-np-filtered-view][style*="display: none"]) .elementor-location-footer{visibility:hidden;opacity:0;transition:none}html[data-mq-carrega] .tvsg-load-more-wrap{visibility:hidden}`;
+const PRONTO_JS = `(function(d){if(document.readyState==="complete")return;d.setAttribute("data-mq-carrega","");function p(){d.removeAttribute("data-mq-carrega")}addEventListener("load",p);setTimeout(p,6000)})(document.documentElement)`;
+
 export default function Footer() {
   return (
+    <>
+    {/* o rodapé só aparece com a página pronta; enquanto carrega não se mostra (6s de segurança) */}
+    <style dangerouslySetInnerHTML={{ __html: PRONTO_CSS }} />
+    <script dangerouslySetInnerHTML={{ __html: PRONTO_JS }} />
+    {/* trocar de menu sem recarregar */}
+    <script defer src={"/original/js/menu.js?v=" + process.env.NEXT_PUBLIC_VERSAO} />
     <footer data-elementor-type="footer" data-elementor-id="82" className="elementor elementor-82 elementor-location-footer" data-elementor-post-type="elementor_library">
       {" "}
       <Div3 />
@@ -41,5 +50,6 @@ export default function Footer() {
       </div>
       {" "}
     </footer>
+    </>
   );
 }

@@ -82,10 +82,12 @@ export default function TiraEntretenimento({ videos }: { videos: Cartao[] }) {
                 </div>
                 <div className="tvsg-fb-meta">
                   <h3 className="tvsg-fb-title">{v.titulo}</h3>
-                  <div className="tvsg-fb-subtitle">{v.prog}</div>
                   {/* a linha por baixo do título: gostos do Facebook ou visualizações do YouTube */}
-                  {(v.gostos || v.vistas) && (
-                    <div className="tvsg-fb-stats">
+                  <div className="tvsg-fb-stats">
+                    {/* a etiqueta da categoria antes da leitura */}
+                    <span className="tvsg-fb-subtitle">{v.prog}</span>
+                    {(v.gostos || v.vistas) && <span className="mq-sep" aria-hidden="true">|</span>}
+                    {(v.gostos || v.vistas) && (
                       <span className="tvsg-fb-stat" title={v.gostos ? "Likes / Reações" : "Visualizações"}>
                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                           {v.gostos ? (
@@ -99,8 +101,8 @@ export default function TiraEntretenimento({ videos }: { videos: Cartao[] }) {
                         </svg>
                         <span>{v.gostos || v.vistas}</span>
                       </span>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               </article>
             );

@@ -3197,3 +3197,18 @@ html body [data-id="1e28c90"] .tvsg-fb-nav{width:42px!important;height:42px!impo
 .elementor-1648 .elementor-element-ade6372.e-lazyloaded .elementor-element.elementor-element-d64e363{border-inline:1px solid rgba(255,255,255,.25)}
 .elementor-1648 .elementor-element-ade6372.e-lazyloaded .elementor-element.elementor-element-36f5220{border-top:1px solid rgba(255,255,255,.25)}
 @media(max-width:767px){.elementor-1648 .elementor-element-ade6372.e-lazyloaded .elementor-element.elementor-element-d64e363{border-inline:0;border-block:1px solid rgba(255,255,255,.25)}}
+/* a etiqueta na linha da leitura, por baixo do título */
+.elementor-1648 .mq-tira .tvsg-fb-card .tvsg-fb-stats{display:flex;align-items:center;gap:10px;min-width:0}
+.elementor-1648 .mq-tira .tvsg-fb-card .tvsg-fb-subtitle{position:static;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.elementor-1648 .mq-tira .tvsg-fb-card .tvsg-fb-stat{white-space:nowrap}
+/* Reportagens como as outras secções: título à esquerda e botão no canto superior direito */
+@media(min-width:768px){
+.elementor-1648 .elementor-element-65be7c9>.e-con-inner{display:grid!important;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.elementor-1648 .elementor-element-65be7c9>.e-con-inner>.elementor-element-88f7747{grid-area:1/1;text-align:left!important;width:auto}
+.elementor-1648 .elementor-element-65be7c9>.e-con-inner>.elementor-element-9713ad7{grid-area:1/2;width:auto;text-align:right}
+.elementor-1648 .elementor-element-65be7c9>.e-con-inner>.elementor-element-6593b70{grid-column:1/-1;grid-row:2;min-width:0;width:100%}
+}
+/* título em maiúsculas; categoria sem contorno, separada da leitura por uma linha, como nas notícias */
+.elementor-1648 .mq-tira .tvsg-fb-card .tvsg-fb-title{text-transform:uppercase}
+.elementor-1648 .mq-tira .tvsg-fb-card .tvsg-fb-subtitle{border:0;background:none;padding:0;height:auto;border-radius:0}
+.elementor-1648 .mq-tira .tvsg-fb-card .tvsg-fb-stats .mq-sep{color:rgba(255,255,255,.25)}

@@ -974,7 +974,6 @@ html{line-height:1.15;-webkit-text-size-adjust:100%}*,:after,:before{box-sizing:
 
 .tvsg-np-filtered-grid.is-loading,
 .tvsg-np-filtered-lead.is-loading {
-	opacity: 0.45;
 	pointer-events: none;
 }
 
@@ -3070,3 +3069,61 @@ body.admin-bar .tvsg-ns-progress {
 /* leitura: o caminho (Início / Notícias) fica à direita, na linha das secções */
 .tvsg-np.tvsg-ns .tvsg-ns-nav-bar .tvsg-ns-breadcrumb{margin:0 0 0 auto!important;padding:0!important;flex:0 0 auto;white-space:nowrap;align-self:center}
 @media (max-width:900px){.tvsg-np.tvsg-ns .tvsg-ns-nav-bar .tvsg-ns-breadcrumb{display:none!important}}
+/* fundo mais escuro, para se distinguir do rodapé */
+.tvsg-np.tvsg-np-theme-dark{--np-bg:#060a14;background-color:#060a14!important}
+/* notícia anterior e seguinte: sem linhas por cima, divididas por uma linha vertical */
+.tvsg-np.tvsg-ns .tvsg-ns-prevnext>.tvsg-ns-pn-card{border-width:0!important}
+.tvsg-np.tvsg-ns .tvsg-ns-prevnext{display:grid;grid-template-columns:1fr 1fr;column-gap:32px}
+.tvsg-np.tvsg-ns .tvsg-ns-prevnext>.is-prev{grid-column:1}
+.tvsg-np.tvsg-ns .tvsg-ns-prevnext>.is-next{grid-column:2;border-left:1px solid rgba(255,255,255,.18)!important;border-radius:0!important;padding-left:32px!important;text-align:right}
+@media(max-width:600px){.tvsg-np.tvsg-ns .tvsg-ns-prevnext{grid-template-columns:1fr}.tvsg-np.tvsg-ns .tvsg-ns-prevnext>.tvsg-ns-pn-card{grid-column:1}.tvsg-np.tvsg-ns .tvsg-ns-prevnext>.is-next{border-left:0!important;padding-left:0!important}}
+/* anterior e seguinte: menos margem, linha vertical mais baixa e o rótulo afastado do título */
+.tvsg-np.tvsg-ns .tvsg-ns-footer{margin-top:20px!important;padding-top:14px!important}
+.tvsg-np.tvsg-ns .tvsg-ns-prevnext>.tvsg-ns-pn-card{padding-top:0!important;padding-bottom:0!important;gap:12px!important}
+/* categoria: por baixo a mesma margem que por cima (28px), sem vazio até ao rodapé */
+.tvsg-np:has([data-np-filtered-view]:not([style*="display: none"])){padding-bottom:0!important}
+.tvsg-np .tvsg-np-filtered-view{padding-bottom:28px!important}
+.tvsg-np .tvsg-np-filtered-lead:has(+ .tvsg-np-filtered-grid:empty){margin-bottom:0!important}
+.tvsg-np .tvsg-np-filtered-empty{margin-bottom:0!important}
+/* linha vertical de cima a baixo entre o artigo e a coluna, e linha por baixo de anterior/seguinte */
+.tvsg-np.tvsg-ns .tvsg-ns-prevnext{border-bottom:1px solid rgba(255,255,255,.11);padding-bottom:14px!important}
+@media(min-width:1025px){
+.tvsg-np.tvsg-ns .tvsg-ns-layout:not(.is-fullwidth) .tvsg-ns-article{position:relative}
+.tvsg-np.tvsg-ns .tvsg-ns-layout:not(.is-fullwidth) .tvsg-ns-article::after{content:"";position:absolute;top:-24px;bottom:-40px;right:-22px;width:1px;background:rgba(255,255,255,.11)}
+}
+/* Para assistir: 4 à vista (2 no tablet, 1 no telemóvel), um passo de cada vez */
+.tvsg-np .mq-videos{margin:0}
+.tvsg-np:has(.mq-videos){padding-bottom:0!important}
+.tvsg-np .mq-videos .tvsg-np-video-heading{font-size:clamp(16px,2.6vw,22px)!important}
+.mq-videos .mq-janela{overflow:hidden}
+.mq-videos .mq-fila{--n:4;display:flex;gap:20px;transform:translateX(calc(var(--p) * (100% + 20px) / var(--n) * -1))}
+.mq-videos .mq-fila.mq-anda{transition:transform .35s ease}
+.tvsg-np .mq-videos .mq-fila>.tvsg-np-vcard{flex:0 0 calc((100% - (var(--n) - 1) * 20px) / var(--n));min-width:0}
+.tvsg-np .mq-videos .tvsg-np-vtitle{font-size:14px!important;text-transform:uppercase}
+@media(max-width:1024px){.mq-videos .mq-fila{--n:2}}
+@media(max-width:600px){.mq-videos .mq-fila{--n:1}}
+.tvsg-np .mq-videos .tvsg-np-video-head{border-top:0;padding-top:0}
+a.tvsg-np-vcard{text-decoration:none;color:inherit}
+.tvsg-np.tvsg-ns .mq-videos{margin-top:32px}
+.tvsg-np-filtered-grid.is-loading,.tvsg-np-filtered-lead.is-loading{opacity:.55;transition:opacity .35s ease 1s}
+/* com uma só notícia (anterior), a linha separadora mantém-se no mesmo sítio */
+@media(min-width:601px){.tvsg-np.tvsg-ns .tvsg-ns-prevnext>.is-prev:only-child{border-right:1px solid rgba(255,255,255,.18)!important;border-radius:0!important;margin-right:-32px!important;padding-right:32px!important}}
+/* comentários e bloco das exclusivas no nosso fundo escuro (os componentes vêm das classes claras do painel) */
+.tvsg-ns #comentarios{margin-top:28px;color:rgba(255,255,255,.82);font-size:14px}
+.tvsg-ns #comentarios h2{margin:0 0 10px;color:#fff;font-size:clamp(16px,2.6vw,22px);font-weight:800;text-transform:uppercase}
+.tvsg-ns #comentarios ol{list-style:none;margin:0 0 26px;padding:0}
+.tvsg-ns #comentarios li{display:flex;gap:12px;padding:14px 0;border-bottom:1px solid rgba(255,255,255,.11)}
+.tvsg-ns #comentarios li>span{display:flex;flex:0 0 40px;height:40px;align-items:center;justify-content:center;border-radius:50%;background:#1c2e5c;color:#fff;font-weight:700;text-transform:uppercase}
+.tvsg-ns #comentarios li p{margin:0 0 4px;white-space:pre-line;overflow-wrap:anywhere}
+.tvsg-ns #comentarios a{color:#fff}
+.tvsg-ns #comentarios form p{margin:0;font-size:12px}
+.tvsg-ns #comentarios form>*{display:block;margin:0 0 14px}
+.tvsg-ns #comentarios form>div:has(>div>input){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:14px}
+.tvsg-ns #comentarios label{display:block;margin:0 0 4px;font-size:12px;font-weight:600}
+.tvsg-ns #comentarios form>label{display:flex;gap:8px;align-items:flex-start;font-weight:400}
+.tvsg-ns #comentarios input:not([type=checkbox]),.tvsg-ns #comentarios textarea{box-sizing:border-box;width:100%;border:1px solid rgba(255,255,255,.18);border-radius:6px;background:#0b111e;color:#fff;padding:8px 12px;font:400 13px Montserrat,sans-serif}
+.tvsg-ns #comentarios input:not([type=checkbox]){height:36px}
+.tvsg-ns #comentarios button[type=submit]{display:flex;align-items:center;justify-content:center;height:36px;padding:0 20px;border:0;border-radius:6px;background:#D42A3A;color:#fff;font:700 12px Montserrat,sans-serif;white-space:nowrap;cursor:pointer}
+.tvsg-ns .noticia-corpo>div:last-child:has(a){margin-top:18px;padding:18px;border-left:4px solid #D42A3A;background:#111a2d}
+.tvsg-ns .noticia-corpo>div:last-child a{display:inline-flex;align-items:center;justify-content:center;height:36px;padding:0 16px;margin:0 8px 0 0;border:1px solid rgba(255,255,255,.18);border-radius:6px;color:#fff;font-size:12px;font-weight:700;text-transform:uppercase;text-decoration:none}
+.tvsg-ns .noticia-corpo>div:last-child a:first-child{background:#D42A3A;border-color:#D42A3A}
