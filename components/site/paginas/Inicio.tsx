@@ -313,7 +313,9 @@ export default function Inicio({ noticias }: { noticias: ItemDoSite[] }) {
 {" "}
 <div className={"elementor-widget-container"}>
 {" "}
-<div className={"elementor-button-wrapper"}>
+<div className={"elementor-button-wrapper mq-rep-topo"}>
+<button type="button" className="mq-rep-seta" data-ent="prev" aria-label="Anterior"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg></button>
+<button type="button" className="mq-rep-seta" data-ent="next" aria-label="Próximo"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg></button>
 {" "}
 <a className={"elementor-button elementor-button-link elementor-size-sm"} href={"/entretenimento"}>
 {" "}

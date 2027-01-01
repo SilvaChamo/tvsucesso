@@ -1,12 +1,12 @@
 export default function MqDashwrap() {
   return (
     <div className="tvsg-fb-gallery mq-dashwrap">
-      <section className="mq-screen" id="mq-producao">
+      <section className="mq-screen" id="mq-producao" suppressHydrationWarning>
         {" "}
         <div className="d-red" />
         <div className="d-frame" />
         {" "}
-        <div className="d-logo">
+        <a href="/" className="d-logo" aria-label="TV Sucesso: ir à página inicial">
           <img decoding="async" src="/maquete-ficheiros/cbfe1cfb287e.jpg" alt="" />
           <b>
             {"TV SUCESSO"}
@@ -14,7 +14,7 @@ export default function MqDashwrap() {
           <small>
             {"Painel da produção"}
           </small>
-        </div>
+        </a>
         {" "}
         <b className="d-title">
           <span />
@@ -26,7 +26,7 @@ export default function MqDashwrap() {
         <div className="d-top">
           <a href="#programa" data-go="programa">
           </a>
-          <a href="#entretenimento" data-go="entretenimento">
+          <a href="/" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
             </svg>

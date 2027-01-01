@@ -104,7 +104,7 @@ export default function Acesso({ criar, nova }: { criar?: boolean; nova?: boolea
     const next = new URLSearchParams(location.search).get("next");
     // Aberto dentro do painel, fica na moldura; directamente, abre o painel
     localStorage.setItem("mqSessao", "1");
-    location.href = window.top !== window ? (next?.startsWith("/gestao/") ? next : "/gestao/noticias") : "/#producao/noticias";
+    location.href = window.top !== window ? (next?.startsWith("/gestao/") ? next : "/gestao/noticias") : "/entretenimento#producao/noticias";
   };
 
   const titulo = { entrar: "Entrar", criar: "Criar acesso", recuperar: "Recuperar senha", nova: "Nova senha" }[modo];
@@ -124,15 +124,20 @@ export default function Acesso({ criar, nova }: { criar?: boolean; nova?: boolea
             <span className={`${s.bola} ${s.bola2}`} />
             <span className={`${s.bola} ${s.bola3}`} />
             <div className={s.texto}>
-              <div className={s.marca}>
+              <a href="/" className={s.marca}>
                 <img src="/logo.jpg" alt="" className={s.logo} />
                 <span>
                   <b>TV SUCESSO</b>
                   <small>Painel da produção</small>
                 </span>
-              </div>
+              </a>
               <h2>Bem-vindo</h2>
               <p>Aqui se gerem as notícias, os vídeos e os participantes dos programas</p>
+              <a href="/" className={s.casa}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M2 11.5 12 3l10 8.5" />
+                  <path d="M5 9.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9.5" />
+                  <path d="M9.5 21v-5.5a1 1 0 0 1 1-1h3a1 1 0 0 1 1 1V21" />
+                </svg> Ir à página inicial</a>
             </div>
           </div>
           <form key={modo} onSubmit={enviar} className={`${s.form} ${saindo ? s.saindo : ""} ${trocou ? s.depois : ""}`}>

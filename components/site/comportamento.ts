@@ -1643,6 +1643,7 @@ export default function arrancar() {
       if (r.texto) corpo.append(el("p", r.texto));
       const a = el("a", "Assistir Agora ›", "d-sp-ver");
       a.href = "/assistir-ao-vivo";
+      a.dataset.programa = r.nome;
       corpo.append(a);
       d.append(capa, corpo);
       // clicar fora do cartão fecha, como no site
@@ -1810,6 +1811,23 @@ export default function arrancar() {
     const vcat = el("select", null, "d-vcat") as HTMLSelectElement;
     vcat.setAttribute("aria-label", "Categoria");
     sel!.before(vcat);
+    // o selector de ficheiros da página de imagens: «Vídeos» mostra estes; os outros voltam à galeria
+    const vtipo = el("select", null, "d-vtipo") as HTMLSelectElement;
+    vtipo.setAttribute("aria-label", "Ficheiros");
+    vtipo.append(...[["imagens", "Imagens"], ["videos", "Vídeos"], ["documentos", "Documentos"], ["pdf", "PDF"], ["audio", "Áudio"], ["todos", "Todos os ficheiros"]].map(([k, t]) => new Option(t, k)));
+    vcat.before(vtipo);
+    vtipo.onchange = () => {
+      const tipo = vtipo.value;
+      sessionStorage.setItem("mqTipo", tipo); // a galeria ainda pode estar a abrir
+      open("galeria");
+      history.replaceState(null, "", "#producao/galeria");
+      (criar("galeria") as HTMLIFrameElement).contentWindow?.postMessage({ mqTipo: tipo }, location.origin);
+    };
+    addEventListener("message", (e) => {
+      if (e.origin !== location.origin || e.data?.mq !== "videos") return;
+      open("videos");
+      history.replaceState(null, "", "#producao/videos");
+    });
     const porCategoria = () => {
       const todos = (SECS as any)[sec].states as string[];
       sel!.replaceChildren(...["Todos os programas", ...todos.filter((p) => !vcat.selectedIndex || catVideo(p) == vcat.value)].map((t) => el("option", t)));
@@ -1819,7 +1837,32 @@ export default function arrancar() {
       porCategoria();
       draw();
     };
+    // Todos, Reportagem e Entretenimento: botões iguais aos da página de imagens
+    const vtabs = el("div", null, "d-vtabs") as HTMLElement;
+    vtabs.append(
+      ...[["videos", "Todos os vídeos"], ["reportagens", "Reportagem"], ["entrevideos", "Entretenimento"]].map(([k, t]) => {
+        const b = el("button", t) as HTMLButtonElement;
+        b.type = "button";
+        b.dataset.vista = k;
+        b.onclick = () => {
+          open(k);
+          history.replaceState(null, "", "#producao/" + k);
+        };
+        return b;
+      }),
+    );
+    // no telemóvel os separadores passam a um selector, como na página de imagens
+    const vsel = el("select", null, "d-vsel") as HTMLSelectElement;
+    vsel.setAttribute("aria-label", "Vídeos a mostrar");
+    vsel.append(...[...vtabs.children].map((b) => new Option(b.textContent!, (b as HTMLElement).dataset.vista)));
+    vsel.onchange = () => (vtabs.querySelector(`[data-vista="${vsel.value}"]`) as HTMLElement).click();
+    s!.querySelector(".tvsg-fb-filter-bar")!.prepend(vtabs, vsel);
     function draw() {
+      vtabs.hidden = !SEC_VIDEOS.includes(sec);
+      if (SEC_VIDEOS.includes(sec)) (vsel.value = sec), (vtipo.value = "videos");
+      escolhaDoPainel(vtipo, SEC_VIDEOS.includes(sec));
+      escolhaDoPainel(vsel, SEC_VIDEOS.includes(sec));
+      vtabs.querySelectorAll<HTMLElement>("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.vista == sec)));
       const novo = s!.querySelector(".d-add");
       if (novo) novo.textContent = sec == "programas" ? "Adicionar programa" : "Adicionar vídeo";
       const c = (SECS as any)[sec],
@@ -2495,7 +2538,7 @@ export default function arrancar() {
       }
       if (volta) {
         // a mesma seta dos botões «Voltar» das subpáginas (useVoltar)
-        const some = !(!aba && !["reportagens", "entrevideos", "denuncias", "pauta", "revisao", ...DE_PROGRAMA].includes(sec) && !DENTRO.includes(sec));
+        const some = !(!aba && !["denuncias", "pauta", "revisao", ...DE_PROGRAMA].includes(sec) && !DENTRO.includes(sec));
         // a sair, fica com o nome que tinha (mudava enquanto deslizava)
         if (some) {
           volta.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>';
@@ -2583,7 +2626,7 @@ export default function arrancar() {
       s!.querySelectorAll("[data-sec]").forEach((b) => {
         const on =
           (b as any).dataset.sec == (b.closest(".mq-side") && sec == "candidaturas" ? "interesses" : sec) ||
-          (b.matches(".mq-side>[data-sec=videos]") && SEC_VIDEOS.includes(sec)) ||
+          (b.matches(".mq-side>[data-sec=galeria]") && SEC_VIDEOS.includes(sec)) ||
           (b.matches(".mq-side>[data-sec=noticias]") && DENTRO.includes(sec)) ||
           (b.matches(".mq-side>[data-sec=programas]") &&
             ["interesses", "candidaturas", "pedidos", "cartas", "participantes", "denuncias", "pauta", "revisao", ...DE_PROGRAMA].includes(sec));
@@ -3204,11 +3247,6 @@ export default function arrancar() {
       ["novo", "Adicionar utilizador"],
       ["perfil", "O seu perfil"],
     ]);
-    submenu("d-vsub", "videos", [
-      ["todos", "Todos os vídeos"],
-      ["reportagens", "Reportagem", "reportagens"],
-      ["entretenimento", "Entretenimento", "entrevideos"],
-    ]);
     submenu("d-ssub", "subscricoes", [
       ["pedidos", "Pedidos e assinantes", "/gestao/subscricoes"],
       ["planos", "Planos e pagamento", "/gestao/subscricoes/planos"],
@@ -3216,7 +3254,6 @@ export default function arrancar() {
     ]);
     submenu("d-gsub", "galeria", [
       ["biblioteca", "Biblioteca", "/gestao/galeria"],
-      ["limpeza", "Limpeza de multimédia", "/gestao/galeria/limpeza"],
     ]);
     submenu("d-asub", "arquivo", [
       ["fotos", "Arquivo de fotos", "/gestao/arquivo"],
@@ -3566,7 +3603,14 @@ export default function arrancar() {
             e.stopImmediatePropagation();
             marca(false);
             fetch("/api/sair", { method: "POST" }).finally(entrar);
-          } else if ((e.target as any)!.closest('[data-go="producao"]')) setTimeout(ver);
+          } else if ((e.target as any)!.closest('[data-go="producao"]')) {
+            // sem sessão: vai logo ao formulário, sem abrir nada pelo meio
+            if (!localStorage.getItem("mqSessao")) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              location.href = "/entrar";
+            } else setTimeout(ver);
+          }
         },
         true,
       );
@@ -3691,10 +3735,17 @@ export default function arrancar() {
       prog.title = "Programação";
       prog.querySelector("span")!.textContent = "Programação";
       nav!.prepend(
-        ...["dashboard", "noticias", "galeria", "programas", "videos", "subscricoes", "redes", "arquivo", "estatisticas", "utilizadores"]
+        ...["dashboard", "noticias", "galeria", "programas", "subscricoes", "redes", "arquivo", "estatisticas", "utilizadores"]
           .map((k) => nav!.querySelector(`:scope>button[data-sec='${k}']`))
           .filter((b): b is Element => !!b),
       );
+      // os Vídeos vivem em Multimédia, pelo selector de ficheiros (o título e a descrição continuam a vir daqui)
+      const videosNoMenu = nav!.querySelector<HTMLElement>(":scope>button[data-sec='videos']");
+      if (videosNoMenu) {
+        videosNoMenu.hidden = true;
+        // lá dentro não ocupa lugar na lista (as posições contam os botões de cima)
+        nav!.querySelector(":scope>.d-gsub")?.append(videosNoMenu);
+      }
       // Opinião, Comentários e Newsletter vivem no submenu de Notícias: o botão antigo fica lá dentro, escondido (título e ícone vêm dele)
       DENTRO.forEach((k) => {
         const b = nav!.querySelector(`:scope>button[data-sec='${k}']`);

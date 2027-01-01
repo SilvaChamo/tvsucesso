@@ -131,7 +131,18 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
   const [view, setView] = useState<'galeria' | 'arquivo' | 'lixo'>('galeria');
   const showTrash = view === 'lixo';
   const special = view !== 'galeria'; // arquivadas ou lixo
-  const [fileTypeFilter, setFileTypeFilter] = useState('todos');
+  const [fileTypeFilter, setFileTypeFilter] = useState(embedded || binMode ? 'todos' : 'imagens'); // na página de multimédia vêem-se primeiro as imagens
+  // o painel devolve a escolha feita no selector da vista dos vídeos
+  useEffect(() => {
+    const escolher = (tipo: string) => { sessionStorage.removeItem('mqTipo'); setFileTypeFilter(tipo); };
+    const guardado = window.parent !== window ? sessionStorage.getItem('mqTipo') : null;
+    if (guardado) escolher(guardado);
+    const ouvir = (e: MessageEvent) => {
+      if (e.origin === location.origin && typeof e.data?.mqTipo === 'string') escolher(e.data.mqTipo);
+    };
+    addEventListener('message', ouvir);
+    return () => removeEventListener('message', ouvir);
+  }, []);
   const [dateFilter, setDateFilter] = useState('todas');
   
   // Paginação
@@ -593,15 +604,17 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
                 value={fileTypeFilter}
                 onChange={(e) => {
                   if (e.target.value.startsWith('zip:')) onPickZip?.(e.target.value.slice(4)); // descompacta na página; o filtro fica como estava
+                  // dentro do painel, «Vídeos» são os dos programas
+                  else if (e.target.value === 'videos' && window.parent !== window && !pick) window.parent.postMessage({ mq: 'videos' }, location.origin);
                   else setFileTypeFilter(e.target.value);
                 }}
               >
-                <option value="todos">Todos os ficheiros</option>
                 <option value="imagens">Imagens</option>
                 <option value="videos">Vídeos</option>
                 <option value="documentos">Documentos</option>
                 <option value="pdf">PDF</option>
                 <option value="audio">Áudio</option>
+                <option value="todos">Todos os ficheiros</option>
                 {zipOptions && zipOptions.length > 0 && (
                   <optgroup label="Zip de fotos partilhadas">
                     {zipOptions.map((z) => <option key={z.path} value={`zip:${z.path}`}>{z.label}</option>)}

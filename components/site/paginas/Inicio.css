@@ -3250,13 +3250,13 @@ html body [data-id="1e28c90"] .tvsg-fb-nav{width:42px!important;height:42px!impo
 .elementor-1648 .mq-rep-topo{display:flex;align-items:stretch;justify-content:flex-end;gap:8px}
 .elementor-1648 .mq-rep-seta{display:inline-flex;flex:none;align-items:center;justify-content:center;aspect-ratio:1;min-width:clamp(26px,23px + .9vw,32px);padding:0;border:1px solid rgba(229,169,60,.7);border-radius:6px;background:transparent;color:#e5a93c;cursor:pointer;transition:background-color .35s,color .35s}
 .elementor-1648 .mq-rep-seta:hover{background:#e5a93c;color:#1c2e5c}
-.elementor-1648 .tvsg-yt-carousel-wrap .tvsg-fb-nav{display:none!important}
+.elementor-1648 .tvsg-yt-carousel-wrap .tvsg-fb-nav,.elementor-1648 .mq-tira .tvsg-fb-nav{display:none!important}
 /* «Contigo ao vivo»: sombra escura por cima do fundo, sem esconder a imagem */
 .elementor-1648 .elementor-element.elementor-element-335e87f::after{content:"";position:absolute;inset:0;z-index:-1;background:rgba(0,0,0,.82);pointer-events:none}
 @media(min-width:600px){.elementor-1648 .elementor-element-d249171 .tvsg-wrap{min-height:209px}}
 /* Reportagens: as pontas esbatem-se, para não se ver o corte dos cartões a meio */
-.elementor-1648 .elementor-element .tvsg-yt-carousel-wrap .tvsg-yt-carousel-track{-webkit-mask-image:linear-gradient(to right,transparent,#000 15%,#000 85%,transparent)!important;mask-image:linear-gradient(to right,transparent,#000 15%,#000 85%,transparent)!important}
-@media(max-width:600px){.elementor-1648 .elementor-element .tvsg-yt-carousel-wrap .tvsg-yt-carousel-track{-webkit-mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent)!important;mask-image:linear-gradient(to right,transparent,#000 7%,#000 93%,transparent)!important}}
+.elementor-1648 .elementor-element .tvsg-yt-carousel-wrap .tvsg-yt-carousel-track{-webkit-mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent)!important;mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent)!important}
+@media(max-width:600px){.elementor-1648 .elementor-element .tvsg-yt-carousel-wrap .tvsg-yt-carousel-track{-webkit-mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent)!important;mask-image:linear-gradient(to right,transparent,#000 3%,#000 97%,transparent)!important}}
 /* a seta do «Assistir online» abre-se ao passar o rato, como estava */
 .elementor-1648 .mq-banner-botao i{display:inline-flex;align-items:center;width:0;overflow:hidden;transition:width .35s,margin .35s}
 .elementor-1648 .mq-banner-botao i svg{flex:none;width:.8em;height:.8em}

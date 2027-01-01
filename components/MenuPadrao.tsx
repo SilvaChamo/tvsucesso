@@ -17,7 +17,12 @@ export default function MenuPadrao({ open, largura, className = '', ...rest }: {
     if (!menu.matches(':popover-open')) menu.showPopover();
     const colocar = () => {
       const r = ancora.getBoundingClientRect();
-      if (largura) menu.style.minWidth = `${r.width}px`;
+      if (largura) {
+        menu.style.minWidth = `${r.width}px`;
+        // a letra da lista nunca passa a do selector
+        const campo = ancora.querySelector(':scope > button');
+        if (campo) menu.style.setProperty('--letra', getComputedStyle(campo).fontSize);
+      }
       const w = menu.offsetWidth, h = menu.offsetHeight;
       menu.style.left = `${Math.max(8, r.left + w > innerWidth - 8 ? r.right - w : r.left)}px`;
       menu.style.top = `${r.bottom + 6 + h > innerHeight - 8 && r.top - h - 6 > 8 ? r.top - h - 6 : r.bottom + 6}px`;

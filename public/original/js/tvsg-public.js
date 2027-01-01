@@ -710,7 +710,7 @@
 					${ prog.description ? `<div class="tvsg-modal-description">${ sanitizeDescription( prog.description ) }</div>` : '' }
 					${ watchUrl ? `
 					<div class="tvsg-modal-actions">
-						<a class="tvsg-btn-watch" href="${ escAttr( watchUrl ) }">
+						<a class="tvsg-btn-watch" href="${ escAttr( watchUrl ) }" data-programa="${ escAttr( prog.title ) }">
 							<span>${ escHtml( I18N.watchNow || 'Assistir Agora' ) }</span>
 							<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
 						</a>
@@ -886,7 +886,9 @@
 			if ( origCards.length < 2 ) return;
 
 			// Duplicate cards once (or twice if few items) so the track always overflows cleanly.
-			const copies = track.scrollWidth <= track.clientWidth * 1.2 ? 2 : 1;
+			// cópias que cheguem para a volta encher a vista, mesmo com poucos programas
+			const largo  = origCards[ origCards.length - 1 ].offsetLeft + origCards[ origCards.length - 1 ].offsetWidth - origCards[ 0 ].offsetLeft;
+			const copies = largo > 0 ? Math.max( largo <= track.clientWidth * 1.2 ? 2 : 1, Math.ceil( track.clientWidth / largo ) + 1 ) : 1;
 			const frag   = document.createDocumentFragment();
 			for ( let c = 0; c < copies; c++ ) {
 				origCards.forEach( ( card ) => {
@@ -903,7 +905,7 @@
 			track.appendChild( frag );
 			track.classList.add( 'tvsg-carousel-infinite' );
 			isInfinite  = true;
-			loopWidth   = track.scrollWidth / ( copies + 1 );
+			loopWidth   = track.children[ origCards.length ].offsetLeft - origCards[ 0 ].offsetLeft;
 			scrollFloat = track.scrollLeft;
 
 			// Arrows are always active in infinite loop mode.
@@ -916,8 +918,7 @@
 			const totalChildren = track.children.length;
 			const origCount     = track.querySelectorAll( ':scope > :not(.is-carousel-clone)' ).length;
 			if ( origCount > 0 && totalChildren > origCount ) {
-				const multiplier = totalChildren / origCount;
-				loopWidth = track.scrollWidth / multiplier;
+				loopWidth = track.children[ origCount ].offsetLeft - track.children[ 0 ].offsetLeft;
 			}
 		}
 
@@ -1009,7 +1010,8 @@
 		nextBtns.forEach( ( b ) => { b.onclick = () => track.tvsgAndar( 1 ); } );
 
 		if ( wrap ) {
-			wrap.addEventListener( 'mouseenter', () => { isHovered = true; } );
+			// os programas não param com o rato por cima
+			wrap.addEventListener( 'mouseenter', () => { isHovered = ! track.classList.contains( 'tvsg-programs-carousel-track' ); } );
 			wrap.addEventListener( 'mouseleave', () => { isHovered = false; } );
 		}
 
@@ -1075,7 +1077,8 @@
 		setTimeout( recalcLoopWidth, 300 );
 		requestAnimationFrame( tick );
 
-		return { wasDragged: () => dragged };
+		// os cartões foram trocados: a volta sem fim monta-se de novo
+		return { wasDragged: () => dragged, refazer: () => { isInfinite = false; loopWidth = 0; track.scrollLeft = 0; scrollFloat = 0; initInfiniteLoop(); setTimeout( recalcLoopWidth, 300 ); } };
 	}
 
 	// ─────────────────────────────────────────────────────────────
@@ -1146,6 +1149,7 @@
 						bindProgramCard( card );
 					} );
 					fila.dataset.final = '1';
+					if ( carouselCtrl.refazer ) carouselCtrl.refazer();
 			} )
 				.catch( () => {} );
 		}

@@ -15,7 +15,7 @@ export default async function Pagina() {
   return (
     <PaginaInterior classes="home wp-singular page-template page-template-elementor_header_footer page page-id-1648 wp-embed-responsive wp-theme-hello-elementor hello-elementor-default elementor-default elementor-template-full-width elementor-kit-41 elementor-page elementor-page-1648">
       {/* o painel e os atalhos antigos («/#producao», «/#perfis»…) vivem agora no Entretenimento */}
-      <script dangerouslySetInnerHTML={{ __html: `if(/^#(producao|entretenimento|reportagens|inscricao|perfis|ela|ele|programa|batidas|candidata|videos|entrevideos)/.test(location.hash))location.replace("/entretenimento"+location.search+location.hash)` }} />
+      <script dangerouslySetInnerHTML={{ __html: `if(location.hash.startsWith("#producao")&&!localStorage.getItem("mqSessao"))location.replace("/entrar");else if(/^#(producao|entretenimento|reportagens|inscricao|perfis|ela|ele|programa|batidas|candidata|videos|entrevideos)/.test(location.hash))location.replace("/entretenimento"+location.search+location.hash)` }} />
       {/* pedidos já com a página, sem esperar pelo React: os scripts e as imagens do primeiro banner */}
       {["config-home.js", "js/locais.js", "js/tvsg-info-widgets.js", "js/tvsg-public.js", "js/tvsg-news-portal.js"].map((f) => (
         <link key={f} rel="preload" as="script" href={`/original/${f}?v=${process.env.NEXT_PUBLIC_VERSAO}`} />
@@ -39,7 +39,7 @@ export default async function Pagina() {
       {/* a seta do banner desce para a secção seguinte */}
       <script dangerouslySetInnerHTML={{ __html: `document.addEventListener("click",function(e){var b=e.target.closest("[data-descer]");if(b)scrollBy({top:b.closest(".mq-banner").offsetHeight,behavior:"smooth"})})` }} />
       {/* anterior e próximo das Reportagens, no topo da secção: accionam os do carrossel */}
-      <script dangerouslySetInnerHTML={{ __html: `document.addEventListener("click",function(e){var b=e.target.closest("[data-rep]");var s=b&&document.querySelector(".tvsg-yt-gallery .tvsg-yt-nav-"+b.dataset.rep);if(s)s.click()})` }} />
+      <script dangerouslySetInnerHTML={{ __html: `document.addEventListener("click",function(e){var b=e.target.closest("[data-rep],[data-ent]");var s=b&&document.querySelector(b.dataset.rep?".tvsg-yt-gallery .tvsg-yt-nav-"+b.dataset.rep:".mq-tira .tvsg-fb-nav-"+b.dataset.ent);if(s)s.click()})` }} />
       {/* «Contigo ao vivo»: o fundo anda de lado como no site original (medido lá), com atraso */}
       <script dangerouslySetInnerHTML={{ __html: `(function(){function ver(){var s=document.querySelector(".elementor-element-335e87f");if(!s)return;var r=s.getBoundingClientRect(),p=Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight+r.height)));s.style.setProperty("--mq-x",(-r.width*(.2625+.098*p))+"px")}addEventListener("scroll",ver,{passive:true});addEventListener("resize",ver);ver()})()` }} />
       {/* secção das categorias: marca quando as 4 imagens chegaram, para as linhas voltarem ao normal */}
