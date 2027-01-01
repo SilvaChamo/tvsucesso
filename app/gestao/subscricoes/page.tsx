@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import MobileSelect from '@/components/gestao/arquivo/MobileSelect';
 import { Check, X } from 'lucide-react';
 import Spinner from '@/components/Spinner';
 import { popup } from '@/lib/popup';
@@ -15,6 +17,7 @@ const vazio = 'border border-[#ccd0d4] bg-white p-6 text-center text-[13px] text
 
 /** Pedidos de subscrição dos leitores e lista de assinantes */
 export default function SubscricoesPage() {
+  const router = useRouter();
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [assinantes, setAssinantes] = useState<Assinante[]>([]);
   const [aba, setAba] = useState<Aba>('pendente');
@@ -76,7 +79,15 @@ export default function SubscricoesPage() {
 
   return (
     <div className="p-4 text-[#2c3338] md:p-6">
-      <div className="mb-3 flex flex-wrap items-center gap-2">
+      {/* no telemóvel os separadores juntam-se num selector, como na Multimédia */}
+      <MobileSelect
+        value={aba}
+        onChange={(v) => { if (v.startsWith('/')) router.push(v); else setAba(v as Aba); }}
+        options={[...abas.map((a) => ({ value: a.k, label: `${a.t} (${a.n})` })), { value: '/gestao/subscricoes/planos', label: 'Planos e pagamento' }, { value: '/gestao/subscricoes/exclusivas', label: 'Notícias exclusivas' }]}
+        ariaLabel="Secção das assinaturas"
+        className="mb-3 md:hidden"
+      />
+      <div className="mb-3 hidden flex-wrap items-center gap-2 md:flex">
         {abas.map((a) => (
           <button key={a.k} onClick={() => setAba(a.k)} className={`separador-tab ${btn} ${aba === a.k ? 'bg-[#1C2E5C] text-white' : 'border border-[#ccd0d4] bg-white hover:bg-[#f6f7f7]'}`}>{a.t} ({a.n})</button>
         ))}
