@@ -737,3 +737,5 @@ input:is([type=search],[placeholder^="Pesquis"],[placeholder^="Procur"]):is(:foc
 }
 /* ecrã médio: «Adicionar vídeo» na linha da pesquisa */
 @media(min-width:480px) and (max-width:767px){.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar.tvsg-fb-filter-bar:has(.d-vtabs:not([hidden]))>.d-add{order:2;flex:none!important;width:auto!important}.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar.tvsg-fb-filter-bar:has(.d-vtabs:not([hidden]))>.tvsg-fb-search-box{order:3;flex:1 1 0!important;max-width:none!important}.tvsg-fb-gallery #mq-producao .tvsg-fb-filter-bar.tvsg-fb-filter-bar:has(.d-vtabs:not([hidden]))>.d-arq{order:4}}
+/* enquanto o painel se monta não se vêem botões nem campos fora do sítio */
+html.monta-painel #mq-producao :is(.d-content,.mq-side){visibility:hidden}

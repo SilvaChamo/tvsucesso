@@ -3,6 +3,7 @@ import "../principal.css";
 // os estilos do painel vêm com a página: quem o abre vê-o à primeira, sem tela de espera
 import "@/components/site/painel.css";
 import { ESPERA_JS } from "@/lib/espera-pagina";
+import { GIRA_CSS, GIRA_HTML } from "@/components/Spinner";
 import Arranque from "@/components/site/Arranque";
 import TvsgTopbarStrip from "@/components/site/TvsgTopbarStrip";
 import EPageTransition from "@/components/site/EPageTransition";
@@ -43,6 +44,8 @@ export default function Pagina() {
       <EPageTransition />
       <FbRoot />
       <SkipLink />
+      {/* o painel só se mostra depois de montado: até lá, o spinner (fora do body, para o React não o ver) */}
+      <script dangerouslySetInnerHTML={{ __html: `if(location.hash.startsWith("#producao")){var d=document.documentElement,g=document.createElement("span");d.classList.add("monta-painel");g.id="gira-arranque";g.className="gira";g.setAttribute("role","status");g.setAttribute("aria-label","A carregar");g.innerHTML=${JSON.stringify(`<style>${GIRA_CSS}</style>${GIRA_HTML}`)};d.appendChild(g)}` }} />
       <Header />
       <Content />
       <Footer />
