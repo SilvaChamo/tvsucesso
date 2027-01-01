@@ -3176,7 +3176,11 @@ html body [data-id="1e28c90"] .tvsg-fb-nav{width:42px!important;height:42px!impo
 .elementor-1648 .mq-tira .tvsg-fb-card{flex:0 0 var(--mq-um);min-width:0;margin-right:16px;transition:flex-basis .6s ease,margin .6s ease,opacity .6s ease}
 .elementor-1648 .mq-tira .tvsg-fb-card.mq-dois{flex-basis:calc(var(--mq-um) * 2 + 16px)}
 .elementor-1648 .mq-tira .tvsg-fb-card.mq-fora{flex-basis:0;margin-right:0;opacity:0;pointer-events:none}
-.elementor-1648 .mq-tira .tvsg-fb-card .tvsg-fb-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;min-height:2.8em}
+/* numa só linha: nos cartões fechados (largura 0) partia-se e esticava todos */
+.elementor-1648 .mq-tira .tvsg-fb-card .tvsg-fb-stats{flex-wrap:nowrap;white-space:nowrap;overflow:hidden;margin-top:2px!important}
+.elementor-1648 .mq-tira .tvsg-fb-card .tvsg-fb-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+/* título de uma só linha: título e categoria ficam ao meio do espaço em baixo da imagem */
+.elementor-1648 .mq-tira .tvsg-fb-card .tvsg-fb-meta{flex:1;display:flex;flex-direction:column;justify-content:center}
 /* a imagem inteira dentro do cartão, sobre ela própria desfocada */
 .elementor-1648 .mq-tira.is-vertical.tvsg-fb-mode-carousel .tvsg-fb-card.is-reel .tvsg-fb-thumb-wrap{aspect-ratio:auto;height:calc(var(--mq-um) * 1.1);position:relative;overflow:hidden}
 .elementor-1648 .mq-tira .tvsg-fb-thumb-wrap::before{content:"";position:absolute;inset:-20px;background:var(--mq-img) center/cover;filter:blur(18px) brightness(.55)}

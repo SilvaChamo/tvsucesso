@@ -2,8 +2,26 @@
 /* eslint-disable @next/next/no-img-element */
 import "./Noticia.css";
 import VideosNoticia from "../VideosNoticia";
+import type { ItemDoSite } from "@/lib/noticias-site";
 
-export default function Noticia() {
+const Meta = ({ n }: { n: ItemDoSite }) => (
+  <div className="tvsg-np-meta">
+    <span className="tvsg-np-time">{n.date_rel}</span>
+    <span className="tvsg-np-sep" aria-hidden="true">|</span>
+    <span className="tvsg-np-cat">{n.category}</span>
+  </div>
+);
+const Media = ({ n, ja }: { n: ItemDoSite; ja?: boolean }) => (
+  <div className="tvsg-np-media">
+    <img className="tvsg-np-img" src={n.thumb} alt={n.title} loading={ja ? "eager" : "lazy"} decoding="async" />
+  </div>
+);
+
+export default function Noticia({ itens }: { itens: ItemDoSite[] }) {
+  // a mais recente ao centro; à esquerda a 2.ª e a 4.ª; à direita as restantes, como na capa original
+  const [capa] = itens;
+  const esquerda = [itens[1], itens[3]].filter(Boolean);
+  const direita = [itens[2], ...itens.slice(4, 7)].filter(Boolean);
   return (
     <>
 {" "}
@@ -121,263 +139,42 @@ export default function Noticia() {
 <div className={"tvsg-np-container"}>
 {" "}
 <div className={"tvsg-np-hero"}>
-{" "}
-<div className={"tvsg-np-hero-left"}>
-{" "}
-<article className={"tvsg-np-card tvsg-np-card-left"}>
-{" "}
-<a className={"tvsg-np-link"} href={"/noticia/ministro-garante-medicamentos-ate-2027-mas-utentes-de-maleice-queixam-se-de-falta"}>
-{" "}
-<div className={"tvsg-np-media"}>
-{" "}
-<img className={"tvsg-np-img"} src={"/original/wp-content/uploads/2026/12/images-12.webp"} alt={"MINISTRO GARANTE MEDICAMENTOS ATÉ 2027, MAS UTENTES DE MALEICE QUEIXAM-SE DE FALTA"} loading={"lazy"} decoding={"async"} />
-{" "}
+<div className="tvsg-np-hero-left">
+{esquerda.map((n) => (
+  <article key={n.id} className="tvsg-np-card tvsg-np-card-left">
+    <a className="tvsg-np-link" href={n.url}>
+      <Media n={n} />
+      <h3 className="tvsg-np-h3">{n.title}</h3>
+      <p className="tvsg-np-excerpt">{n.excerpt}</p>
+      <Meta n={n} />
+    </a>
+  </article>
+))}
 </div>
-{" "}
-<h3 className={"tvsg-np-h3"}>
-{" MINISTRO GARANTE MEDICAMENTOS ATÉ 2027, MAS UTENTES DE MALEICE QUEIXAM-SE DE FALTA "}
-</h3>
-{" "}
-<p className={"tvsg-np-excerpt"}>
-{"A situação levanta questionamentos sobre a disponibilidade de medicamentos nas unidades sanitárias, sobretudo depois de o ministro da Saúde,"}
-</p>
-{" "}
-<div className={"tvsg-np-meta"}>
-{" "}
-<span className={"tvsg-np-time"}>
-{"18 Dez 2026"}
-</span>
-{" "}
-<span className={"tvsg-np-sep"} aria-hidden={"true"}>
-{"|"}
-</span>
-{" "}
-<span className={"tvsg-np-cat"}>
-{"Sociedade"}
-</span>
-{" "}
+{capa && (
+  <article className="tvsg-np-card tvsg-np-hero-center">
+    <a className="tvsg-np-link" href={capa.url}>
+      <Media n={capa} ja />
+      <h1 className="tvsg-np-h1">{capa.title}</h1>
+      <p className="tvsg-np-lead-excerpt">{capa.excerpt}</p>
+      <Meta n={capa} />
+    </a>
+  </article>
+)}
+<div className="tvsg-np-hero-right">
+{direita.map((n) => (
+  <article key={n.id} className="tvsg-np-wire-item">
+    <a className="tvsg-np-link" href={n.url}>
+      <h3 className="tvsg-np-h4">{n.title}</h3>
+      <p className="tvsg-np-excerpt tvsg-np-excerpt-sm">{n.excerpt}</p>
+      <Meta n={n} />
+    </a>
+  </article>
+))}
 </div>
-{" "}
-</a>
-{" "}
-</article>
-{" "}
-<article className={"tvsg-np-card tvsg-np-card-left"}>
-{" "}
-<a className={"tvsg-np-link"} href={"/noticia/comandante-geral-da-prm-promete-caca-aos-policias-corruptos-durante-a-quadra-festiva"}>
-{" "}
-<div className={"tvsg-np-media"}>
-{" "}
-<img className={"tvsg-np-img"} src={"/original/wp-content/uploads/2026/12/Comandante-Geral-da-Policia-da-Republica-de-Mocambique-Joaquim-Sive.webp"} alt={"COMANDANTE GERAL DA PRM PROMETE CAÇA AOS POLÍCIAS CORRUPTOS DURANTE A QUADRA FESTIVA"} loading={"lazy"} decoding={"async"} />
-{" "}
 </div>
-{" "}
-<h3 className={"tvsg-np-h3"}>
-{" COMANDANTE GERAL DA PRM PROMETE CAÇA AOS POLÍCIAS CORRUPTOS DURANTE A QUADRA FESTIVA "}
-</h3>
-{" "}
-<p className={"tvsg-np-excerpt"}>
-{"Joaquim Sive reforçou a necessidade de intensificar as medidas de prevenção e combate aos fenómenos criminais, com vista a garantir a segurança dos cidadãos"}
-</p>
-{" "}
-<div className={"tvsg-np-meta"}>
-{" "}
-<span className={"tvsg-np-time"}>
-{"18 Dez 2026"}
-</span>
-{" "}
-<span className={"tvsg-np-sep"} aria-hidden={"true"}>
-{"|"}
-</span>
-{" "}
-<span className={"tvsg-np-cat"}>
-{"Sociedade"}
-</span>
-{" "}
 </div>
-{" "}
-</a>
-{" "}
-</article>
-{" "}
-</div>
-{" "}
-<article className={"tvsg-np-card tvsg-np-hero-center"}>
-{" "}
-<a className={"tvsg-np-link"} href={"/noticia/antuia-diz-que-nunca-foi-amante-de-titos-e-acusa-o-de-mentir"}>
-{" "}
-<div className={"tvsg-np-media"}>
-{" "}
-<img className={"tvsg-np-img"} src={"/original/wp-content/uploads/2026/12/maxresdefault-1-1024x576.webp"} alt={"ANTUÍA DIZ QUE NUNCA FOI AMANTE DE TITOS E ACUSA-O DE MENTIR"} loading={"eager"} decoding={"async"} />
-{" "}
-</div>
-{" "}
-<h1 className={"tvsg-np-h1"}>
-{"ANTUÍA DIZ QUE NUNCA FOI AMANTE DE TITOS E ACUSA-O DE MENTIR"}
-</h1>
-{" "}
-<p className={"tvsg-np-lead-excerpt"}>
-{"Depois de terem sido apresentadas as versões de Antuía e do seu ex-marido, senhor Titos, sobre o conflito que os separa, a nossa equipa…"}
-</p>
-{" "}
-<div className={"tvsg-np-meta"}>
-{" "}
-<span className={"tvsg-np-time"}>
-{"18 Dez 2026"}
-</span>
-{" "}
-<span className={"tvsg-np-sep"} aria-hidden={"true"}>
-{"|"}
-</span>
-{" "}
-<span className={"tvsg-np-cat"}>
-{"Entrevistas"}
-</span>
-{" "}
-</div>
-{" "}
-</a>
-{" "}
-</article>
-{" "}
-<div className={"tvsg-np-hero-right"}>
-{" "}
-<article className={"tvsg-np-wire-item"}>
-{" "}
-<a className={"tvsg-np-link"} href={"/noticia/mocambique-vai-colocar-3-mil-condenados-sob-vigilancia-de-pulseiras-electronicas"}>
-{" "}
-<h3 className={"tvsg-np-h4"}>
-{"MOÇAMBIQUE VAI COLOCAR 3 MIL CONDENADOS SOB VIGILÂNCIA DE PULSEIRAS ELECTRÓNICAS"}
-</h3>
-{" "}
-<p className={"tvsg-np-excerpt tvsg-np-excerpt-sm"}>
-{"O Governo iniciou esta quinta-feira, na antiga Cadeia Civil, a aplicação de pulseiras electrónicas a condenados que reúnam os requisitos legais"}
-</p>
-{" "}
-<div className={"tvsg-np-meta"}>
-{" "}
-<span className={"tvsg-np-time"}>
-{"18 Dez 2026"}
-</span>
-{" "}
-<span className={"tvsg-np-sep"} aria-hidden={"true"}>
-{"|"}
-</span>
-{" "}
-<span className={"tvsg-np-cat"}>
-{"Tecnologia"}
-</span>
-{" "}
-</div>
-{" "}
-</a>
-{" "}
-</article>
-{" "}
-<article className={"tvsg-np-wire-item"}>
-{" "}
-<a className={"tvsg-np-link"} href={"/noticia/zimpeto-batatas-retiradas-do-lixo-estao-a-ser-lavadas-e-vendidas-ao-publico"}>
-{" "}
-<h3 className={"tvsg-np-h4"}>
-{"ZIMPETO: BATATAS RETIRADAS DO LIXO ESTÃO A SER LAVADAS E VENDIDAS AO PÚBLICO"}
-</h3>
-{" "}
-<p className={"tvsg-np-excerpt tvsg-np-excerpt-sm"}>
-{"O caso levanta preocupações sobre a saúde pública, sobretudo nesta época festiva, em que a procura por batata aumenta consideravelmente"}
-</p>
-{" "}
-<div className={"tvsg-np-meta"}>
-{" "}
-<span className={"tvsg-np-time"}>
-{"18 Dez 2026"}
-</span>
-{" "}
-<span className={"tvsg-np-sep"} aria-hidden={"true"}>
-{"|"}
-</span>
-{" "}
-<span className={"tvsg-np-cat"}>
-{"Sociedade"}
-</span>
-{" "}
-</div>
-{" "}
-</a>
-{" "}
-</article>
-{" "}
-<article className={"tvsg-np-wire-item"}>
-{" "}
-<a className={"tvsg-np-link"} href={"/noticia/pangaia-arrasa-provas-do-ministerio-publico-nao-ha-videos-de-mondlane-a-mandar-destruir"}>
-{" "}
-<h3 className={"tvsg-np-h4"}>
-{"PANGAIA ARRASA PROVAS DO MINISTÉRIO PÚBLICO: “NÃO HÁ VÍDEOS DE MONDLANE A MANDAR DESTRUIR”"}
-</h3>
-{" "}
-<p className={"tvsg-np-excerpt tvsg-np-excerpt-sm"}>
-{"Marcelino Pangaia, no programa De Frente Com O Povo considera que o Ministério Público fracassou na tentativa de sustentar a acusação através dos vídeos…"}
-</p>
-{" "}
-<div className={"tvsg-np-meta"}>
-{" "}
-<span className={"tvsg-np-time"}>
-{"18 Dez 2026"}
-</span>
-{" "}
-<span className={"tvsg-np-sep"} aria-hidden={"true"}>
-{"|"}
-</span>
-{" "}
-<span className={"tvsg-np-cat"}>
-{"Entrevistas"}
-</span>
-{" "}
-</div>
-{" "}
-</a>
-{" "}
-</article>
-{" "}
-<article className={"tvsg-np-wire-item"}>
-{" "}
-<a className={"tvsg-np-link"} href={"/noticia/activista-social-diz-que-bernardino-rafael-e-peca-chave-no-julgamento-de-mondlane"}>
-{" "}
-<h3 className={"tvsg-np-h4"}>
-{"ACTIVISTA SOCIAL DIZ QUE BERNARDINO RAFAEL É PEÇA-CHAVE NO JULGAMENTO DE MONDLANE"}
-</h3>
-{" "}
-<p className={"tvsg-np-excerpt tvsg-np-excerpt-sm"}>
-{"O activista considera estranha a ausência de Bernardino Rafael, por entender que este é uma peça-chave na produção de provas"}
-</p>
-{" "}
-<div className={"tvsg-np-meta"}>
-{" "}
-<span className={"tvsg-np-time"}>
-{"18 Dez 2026"}
-</span>
-{" "}
-<span className={"tvsg-np-sep"} aria-hidden={"true"}>
-{"|"}
-</span>
-{" "}
-<span className={"tvsg-np-cat"}>
-{"Opinião"}
-</span>
-{" "}
-</div>
-{" "}
-</a>
-{" "}
-</article>
-{" "}
-</div>
-{" "}
-</div>
-{" "}
-</div>
-{" "}
 </section>
-{" "}
 <section className={"tvsg-np-band tvsg-np-band-archive"}>
 {" "}
 <div className={"tvsg-np-container"}>
@@ -395,279 +192,21 @@ export default function Noticia() {
 <div className={"tvsg-np-archive-main"}>
 {" "}
 <div className={"tvsg-np-grid-4"} data-np-archive-grid={""}>
-{" "}
-<article className={"tvsg-np-card"}>
-{" "}
-<a className={"tvsg-np-link"} href={"/noticia/antuia-diz-que-nunca-foi-amante-de-titos-e-acusa-o-de-mentir"}>
-{" "}
-<div className={"tvsg-np-media"}>
-{" "}
-<img className={"tvsg-np-img"} src={"/original/wp-content/uploads/2026/12/maxresdefault-1-768x432.webp"} alt={"ANTUÍA DIZ QUE NUNCA FOI AMANTE DE TITOS E ACUSA-O DE MENTIR"} loading={"lazy"} decoding={"async"} />
-{" "}
+{itens.map((n) => (
+  <article key={n.id} className="tvsg-np-card">
+    <a className="tvsg-np-link" href={n.url}>
+      <Media n={n} />
+      <h3 className="tvsg-np-h4">{n.title}</h3>
+      <p className="tvsg-np-excerpt tvsg-np-excerpt-sm">{n.excerpt}</p>
+      <Meta n={n} />
+    </a>
+  </article>
+))}
 </div>
-{" "}
-<h3 className={"tvsg-np-h4"}>
-{"ANTUÍA DIZ QUE NUNCA FOI AMANTE DE TITOS E ACUSA-O DE MENTIR"}
-</h3>
-{" "}
-<p className={"tvsg-np-excerpt tvsg-np-excerpt-sm"}>
-{"Depois de terem sido apresentadas as versões de Antuía e do seu ex-marido, senhor Titos, sobre o conflito que os separa, a nossa equipa…"}
-</p>
-{" "}
-<div className={"tvsg-np-meta"}>
-{" "}
-<span className={"tvsg-np-time"}>
-{"18 Dez 2026"}
-</span>
-{" "}
-<span className={"tvsg-np-sep"} aria-hidden={"true"}>
-{"|"}
-</span>
-{" "}
-<span className={"tvsg-np-cat"}>
-{"Entrevistas"}
-</span>
-{" "}
-</div>
-{" "}
-</a>
-{" "}
-</article>
-{" "}
-<article className={"tvsg-np-card"}>
-{" "}
-<a className={"tvsg-np-link"} href={"/noticia/ministro-garante-medicamentos-ate-2027-mas-utentes-de-maleice-queixam-se-de-falta"}>
-{" "}
-<div className={"tvsg-np-media"}>
-{" "}
-<img className={"tvsg-np-img"} src={"/original/wp-content/uploads/2026/12/images-12.webp"} alt={"MINISTRO GARANTE MEDICAMENTOS ATÉ 2027, MAS UTENTES DE MALEICE QUEIXAM-SE DE FALTA"} loading={"lazy"} decoding={"async"} />
-{" "}
-</div>
-{" "}
-<h3 className={"tvsg-np-h4"}>
-{"MINISTRO GARANTE MEDICAMENTOS ATÉ 2027, MAS UTENTES DE MALEICE QUEIXAM-SE DE FALTA"}
-</h3>
-{" "}
-<p className={"tvsg-np-excerpt tvsg-np-excerpt-sm"}>
-{"A situação levanta questionamentos sobre a disponibilidade de medicamentos nas unidades sanitárias, sobretudo depois de o ministro da Saúde,"}
-</p>
-{" "}
-<div className={"tvsg-np-meta"}>
-{" "}
-<span className={"tvsg-np-time"}>
-{"18 Dez 2026"}
-</span>
-{" "}
-<span className={"tvsg-np-sep"} aria-hidden={"true"}>
-{"|"}
-</span>
-{" "}
-<span className={"tvsg-np-cat"}>
-{"Sociedade"}
-</span>
-{" "}
-</div>
-{" "}
-</a>
-{" "}
-</article>
-{" "}
-<article className={"tvsg-np-card"}>
-{" "}
-<a className={"tvsg-np-link"} href={"/noticia/mocambique-vai-colocar-3-mil-condenados-sob-vigilancia-de-pulseiras-electronicas"}>
-{" "}
-<div className={"tvsg-np-media"}>
-{" "}
-<img className={"tvsg-np-img"} src={"/original/wp-content/uploads/2026/12/000_Par6036727-768x432.webp"} alt={"MOÇAMBIQUE VAI COLOCAR 3 MIL CONDENADOS SOB VIGILÂNCIA DE PULSEIRAS ELECTRÓNICAS"} loading={"lazy"} decoding={"async"} />
-{" "}
-</div>
-{" "}
-<h3 className={"tvsg-np-h4"}>
-{"MOÇAMBIQUE VAI COLOCAR 3 MIL CONDENADOS SOB VIGILÂNCIA DE PULSEIRAS ELECTRÓNICAS"}
-</h3>
-{" "}
-<p className={"tvsg-np-excerpt tvsg-np-excerpt-sm"}>
-{"O Governo iniciou esta quinta-feira, na antiga Cadeia Civil, a aplicação de pulseiras electrónicas a condenados que reúnam os requisitos legais"}
-</p>
-{" "}
-<div className={"tvsg-np-meta"}>
-{" "}
-<span className={"tvsg-np-time"}>
-{"18 Dez 2026"}
-</span>
-{" "}
-<span className={"tvsg-np-sep"} aria-hidden={"true"}>
-{"|"}
-</span>
-{" "}
-<span className={"tvsg-np-cat"}>
-{"Tecnologia"}
-</span>
-{" "}
-</div>
-{" "}
-</a>
-{" "}
-</article>
-{" "}
-<article className={"tvsg-np-card"}>
-{" "}
-<a className={"tvsg-np-link"} href={"/noticia/comandante-geral-da-prm-promete-caca-aos-policias-corruptos-durante-a-quadra-festiva"}>
-{" "}
-<div className={"tvsg-np-media"}>
-{" "}
-<img className={"tvsg-np-img"} src={"/original/wp-content/uploads/2026/12/Comandante-Geral-da-Policia-da-Republica-de-Mocambique-Joaquim-Sive.webp"} alt={"COMANDANTE GERAL DA PRM PROMETE CAÇA AOS POLÍCIAS CORRUPTOS DURANTE A QUADRA FESTIVA"} loading={"lazy"} decoding={"async"} />
-{" "}
-</div>
-{" "}
-<h3 className={"tvsg-np-h4"}>
-{"COMANDANTE GERAL DA PRM PROMETE CAÇA AOS POLÍCIAS CORRUPTOS DURANTE A QUADRA FESTIVA"}
-</h3>
-{" "}
-<p className={"tvsg-np-excerpt tvsg-np-excerpt-sm"}>
-{"Joaquim Sive reforçou a necessidade de intensificar as medidas de prevenção e combate aos fenómenos criminais, com vista a garantir a segurança dos cidadãos"}
-</p>
-{" "}
-<div className={"tvsg-np-meta"}>
-{" "}
-<span className={"tvsg-np-time"}>
-{"18 Dez 2026"}
-</span>
-{" "}
-<span className={"tvsg-np-sep"} aria-hidden={"true"}>
-{"|"}
-</span>
-{" "}
-<span className={"tvsg-np-cat"}>
-{"Sociedade"}
-</span>
-{" "}
-</div>
-{" "}
-</a>
-{" "}
-</article>
-{" "}
-<article className={"tvsg-np-card"}>
-{" "}
-<a className={"tvsg-np-link"} href={"/noticia/zimpeto-batatas-retiradas-do-lixo-estao-a-ser-lavadas-e-vendidas-ao-publico"}>
-{" "}
-<div className={"tvsg-np-media"}>
-{" "}
-<img className={"tvsg-np-img"} src={"/original/wp-content/uploads/2026/12/images-11.webp"} alt={"ZIMPETO: BATATAS RETIRADAS DO LIXO ESTÃO A SER LAVADAS E VENDIDAS AO PÚBLICO"} loading={"lazy"} decoding={"async"} />
-{" "}
-</div>
-{" "}
-<h3 className={"tvsg-np-h4"}>
-{"ZIMPETO: BATATAS RETIRADAS DO LIXO ESTÃO A SER LAVADAS E VENDIDAS AO PÚBLICO"}
-</h3>
-{" "}
-<p className={"tvsg-np-excerpt tvsg-np-excerpt-sm"}>
-{"O caso levanta preocupações sobre a saúde pública, sobretudo nesta época festiva, em que a procura por batata aumenta consideravelmente"}
-</p>
-{" "}
-<div className={"tvsg-np-meta"}>
-{" "}
-<span className={"tvsg-np-time"}>
-{"18 Dez 2026"}
-</span>
-{" "}
-<span className={"tvsg-np-sep"} aria-hidden={"true"}>
-{"|"}
-</span>
-{" "}
-<span className={"tvsg-np-cat"}>
-{"Sociedade"}
-</span>
-{" "}
-</div>
-{" "}
-</a>
-{" "}
-</article>
-{" "}
-<article className={"tvsg-np-card"}>
-{" "}
-<a className={"tvsg-np-link"} href={"/noticia/pangaia-arrasa-provas-do-ministerio-publico-nao-ha-videos-de-mondlane-a-mandar-destruir"}>
-{" "}
-<div className={"tvsg-np-media"}>
-{" "}
-<img className={"tvsg-np-img"} src={"/original/wp-content/uploads/2026/12/images-10.webp"} alt={"PANGAIA ARRASA PROVAS DO MINISTÉRIO PÚBLICO: “NÃO HÁ VÍDEOS DE MONDLANE A MANDAR DESTRUIR”"} loading={"lazy"} decoding={"async"} />
-{" "}
-</div>
-{" "}
-<h3 className={"tvsg-np-h4"}>
-{"PANGAIA ARRASA PROVAS DO MINISTÉRIO PÚBLICO: “NÃO HÁ VÍDEOS DE MONDLANE A MANDAR DESTRUIR”"}
-</h3>
-{" "}
-<p className={"tvsg-np-excerpt tvsg-np-excerpt-sm"}>
-{"Marcelino Pangaia, no programa De Frente Com O Povo considera que o Ministério Público fracassou na tentativa de sustentar a acusação através dos vídeos…"}
-</p>
-{" "}
-<div className={"tvsg-np-meta"}>
-{" "}
-<span className={"tvsg-np-time"}>
-{"18 Dez 2026"}
-</span>
-{" "}
-<span className={"tvsg-np-sep"} aria-hidden={"true"}>
-{"|"}
-</span>
-{" "}
-<span className={"tvsg-np-cat"}>
-{"Entrevistas"}
-</span>
-{" "}
-</div>
-{" "}
-</a>
-{" "}
-</article>
-{" "}
-<article className={"tvsg-np-card"}>
-{" "}
-<a className={"tvsg-np-link"} href={"/noticia/activista-social-diz-que-bernardino-rafael-e-peca-chave-no-julgamento-de-mondlane"}>
-{" "}
-<div className={"tvsg-np-media"}>
-{" "}
-<img className={"tvsg-np-img"} src={"/original/wp-content/uploads/2026/12/Bernardino.webp"} alt={"ACTIVISTA SOCIAL DIZ QUE BERNARDINO RAFAEL É PEÇA-CHAVE NO JULGAMENTO DE MONDLANE"} loading={"lazy"} decoding={"async"} />
-{" "}
-</div>
-{" "}
-<h3 className={"tvsg-np-h4"}>
-{"ACTIVISTA SOCIAL DIZ QUE BERNARDINO RAFAEL É PEÇA-CHAVE NO JULGAMENTO DE MONDLANE"}
-</h3>
-{" "}
-<p className={"tvsg-np-excerpt tvsg-np-excerpt-sm"}>
-{"O activista considera estranha a ausência de Bernardino Rafael, por entender que este é uma peça-chave na produção de provas"}
-</p>
-{" "}
-<div className={"tvsg-np-meta"}>
-{" "}
-<span className={"tvsg-np-time"}>
-{"18 Dez 2026"}
-</span>
-{" "}
-<span className={"tvsg-np-sep"} aria-hidden={"true"}>
-{"|"}
-</span>
-{" "}
-<span className={"tvsg-np-cat"}>
-{"Opinião"}
-</span>
-{" "}
-</div>
-{" "}
-</a>
-{" "}
-</article>
-{" "}
-</div>
-{" "}
-<div className={"tvsg-np-load-wrap"} data-np-archive-loadmore={""} data-has-more={"0"} data-total={"7"} style={{"display": "none"} as React.CSSProperties}>
+<div className={"tvsg-np-load-wrap"} data-np-archive-loadmore={""} data-has-more={"0"} data-total={String(itens.length)} style={{"display": "none"} as React.CSSProperties}>
 {" "}
 <span className={"tvsg-np-load-count"} data-np-archive-count={""}>
-{" A mostrar 7 de 7 artigos "}
+{` A mostrar ${itens.length} de ${itens.length} artigos `}
 </span>
 {" "}
 <button type={"button"} className={"tvsg-np-load-btn"}>

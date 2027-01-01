@@ -1842,3 +1842,6 @@ a.tvsg-chat-contact-item:hover {
 	white-space: nowrap !important;
 }
 .tvsg-nl-close{width:32px!important;min-width:32px!important;flex:none}
+/* o tema original põe os botões em inline-block: sem isto o × fica descentrado */
+.tvsg-nl-close{display:inline-flex!important}
+.tvsg-nl .tvsg-nl-submit,.tvsg-nl-submit{display:inline-flex!important;height:36px!important;min-height:36px!important;padding:0 18px!important}

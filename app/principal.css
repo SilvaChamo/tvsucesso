@@ -7088,3 +7088,6 @@ html.mq-noutra{overflow:hidden!important}
 /* o conteúdo guarda o seu lugar mesmo vazio: o rodapé não sobe para o primeiro ecrã */
 .mq-conteudo,#mq-reportagens.on,#mq-entretenimento.on{min-height:100vh}
 .tvsg-nl-close{width:32px!important;min-width:32px!important;flex:none}
+/* o tema original põe os botões em inline-block: sem isto o × fica descentrado */
+.tvsg-nl-close{display:inline-flex!important}
+.tvsg-nl .tvsg-nl-submit,.tvsg-nl-submit{display:inline-flex!important;height:36px!important;min-height:36px!important;padding:0 18px!important}
