@@ -886,6 +886,7 @@ export default function arrancar() {
           " " + t.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/magia de amor/g, "magia do amor").trim() + " ",
         // as três rubricas do Moçambique em Concerto ganham ao nome do programa quando o título tem os dois
         nomes = ["Porta da Esperança", "Terapia de Amor", "Magia do Amor", ...[...programas, ...subs].map((p: any) => p.nome).sort((a, b) => b.length - a.length)],
+        chaves = nomes.map(chave),
         ja = new Map(Object.values(seen).map((v: any) => [chave(v.titulo), v])),
         yt = (l: any[]) =>
           l
@@ -896,7 +897,7 @@ export default function arrancar() {
               return !fb;
             })
             .map((v) => ({
-              prog: nomes.find((n) => chave(v.titulo).includes(chave(n))) || "YouTube",
+              prog: ((t) => nomes[chaves.findIndex((n) => t.includes(n))] || "YouTube")(chave(v.titulo)),
               titulo: frase(v.titulo),
               url: "https://www.youtube.com/watch?v=" + v.id,
               img: "https://i.ytimg.com/vi/" + v.id + "/mqdefault.jpg",
@@ -2019,7 +2020,8 @@ export default function arrancar() {
         casaSel.before(...comBotao(vcat), ...comBotao(vtipo));
       }
       vtabs.hidden = !SEC_VIDEOS.includes(sec);
-      s!.querySelectorAll<HTMLElement>(".d-gsub>button[data-item]").forEach((b) => b.classList.toggle("on", (b.dataset.item == "videos") == SEC_VIDEOS.includes(sec)));
+      const tipo = SEC_VIDEOS.includes(sec) ? "videos" : sessionStorage.getItem("mqTipo") || "imagens";
+      s!.querySelectorAll<HTMLElement>(".d-gsub>button[data-item]").forEach((b) => b.classList.toggle("on", (b.dataset.item == "biblioteca" ? "imagens" : b.dataset.item) == tipo));
       if (SEC_VIDEOS.includes(sec)) vtipo.value = "videos";
       escolhaDoPainel(vtipo, SEC_VIDEOS.includes(sec));
       // fora dos Vídeos não aparece (sem isto surgia como lista do navegador na Programação)
@@ -2714,8 +2716,10 @@ export default function arrancar() {
       if (DENTRO.includes(sec)) s!.querySelectorAll<HTMLElement>(".d-nsub button[data-item]").forEach((b) => b.classList.toggle("on", b.dataset.item == sec));
       // Redacção: Pautas e Casos do Dia são separadores da mesma página
       const redaccao = sec == "pauta" || sec == "denuncias" || sec == "revisao";
-      (s!.querySelector(".d-abas.d-caso") as HTMLElement).hidden = !redaccao;
-      s!.querySelectorAll<HTMLElement>(".d-abas.d-caso button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.vai == sec)));
+      (s!.querySelector(".d-abas.d-caso") as HTMLElement).hidden = sec != "revisao";
+      const selCaso = s!.querySelector<HTMLSelectElement>(".d-abas.d-caso select")!;
+      selCaso.value = redaccao ? sec : "denuncias";
+      escolhaDoPainel(selCaso, sec == "revisao");
       s!.querySelector(".d-redaccao")?.classList.toggle("is-active", redaccao);
       // o filtro acompanha a secção aberta
       const filho = subs.find((x) => x.id == sec);
@@ -3378,6 +3382,9 @@ export default function arrancar() {
       planos: "M3 6h18v12H3zM3 10h18M7 15h4",
       exclusivas: "M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3",
       biblioteca: "M4 4h16v16H4zM4 16l5-5 5 5 2-2 4 4",
+      documentos: "M6 2h9l5 5v15H6zM14 2v6h6M9 13h8M9 17h8",
+      pdf: "M6 2h9l5 5v15H6zM14 2v6h6M9 18v-5h2a1.5 1.5 0 0 1 0 3H9",
+      audio: "M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0a3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0a3 3 0 0 1 6 0z",
       limpeza: "M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5",
       fotos: "M3 8h4l2-3h6l2 3h4v11H3zM12 10a3 3 0 1 0 0 6a3 3 0 0 0 0-6z",
       partilhado: "M18 3a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM6 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM18 15a3 3 0 1 0 0 6a3 3 0 0 0 0-6zM8.6 10.5l6.8-3M8.6 13.5l6.8 3",
@@ -3440,10 +3447,18 @@ export default function arrancar() {
     submenu("d-gsub", "galeria", [
       ["videos", "Vídeos"],
       ["biblioteca", "Imagens"],
+      ["documentos", "Documentos"],
+      ["pdf", "PDF"],
+      ["audio", "Áudio"],
     ]);
     {
-      const [bVideos, bImagens] = s!.querySelectorAll<HTMLButtonElement>(".d-gsub>button[data-item]");
-      const ir = (v: "videos" | "imagens") => (e: Event) => {
+      const [bVideos, ...bTipos] = s!.querySelectorAll<HTMLButtonElement>(".d-gsub>button[data-item]");
+      const marcar = (tipo: string) => s!.querySelectorAll<HTMLElement>(".d-gsub>button[data-item]").forEach((b) => b.classList.toggle("on", (b.dataset.item == "biblioteca" ? "imagens" : b.dataset.item) == tipo));
+      // o selector de dentro da Biblioteca também muda a marca do submenu
+      addEventListener("message", (e) => {
+        if (e.origin === location.origin && e.data?.mq === "tipo" && location.hash.startsWith("#producao/galeria")) marcar(e.data.tipo);
+      });
+      const ir = (v: string) => (e: Event) => {
         e.stopPropagation();
         fecharFly();
         if (v == "videos") {
@@ -3454,9 +3469,10 @@ export default function arrancar() {
         open("galeria");
         history.replaceState(null, "", "#producao/galeria");
         (criar("galeria") as HTMLIFrameElement).contentWindow?.postMessage({ mqTipo: v }, location.origin);
+        marcar(v);
       };
       bVideos.onclick = ir("videos");
-      bImagens.onclick = ir("imagens");
+      bTipos.forEach((b) => (b.onclick = ir(b.dataset.item == "biblioteca" ? "imagens" : b.dataset.item!)));
     }
     submenu("d-asub", "arquivo", [
       ["fotos", "Arquivo de fotos", "/gestao/arquivo"],
@@ -3495,15 +3511,24 @@ export default function arrancar() {
       };
       item("Programas", "programas", "d-todos", "M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01");
       item("Produção", "cartas", "d-producao", "M3 9h18v11H3zM3 9l2-5 4 1-2 4M9 5l5 1-2 3M14 6l5 1-1 2");
-      item("Redacção", "pauta", "d-redaccao", "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z");
+      item("Redacção", "denuncias", "d-redaccao", "M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4z");
       const abas = el("div", null, "d-abas");
       abas.hidden = true;
       s!.querySelector(".mq-main")!.prepend(abas as any);
       const abaCaso = el("div", null, "d-abas d-caso");
-      abaCaso.setAttribute("role", "tablist");
-      novo(abaCaso, "Pautas", "pauta", "tab").setAttribute("aria-selected", "true");
-      novo(abaCaso, "Denúncias", "denuncias", "tab");
-      novo(abaCaso, "Revisão", "revisao", "tab");
+      // Pautas e Denúncias trazem o selector dentro da página, na linha dos botões; aqui fica o da Revisão
+      const selCaso = el("select") as HTMLSelectElement;
+      selCaso.setAttribute("aria-label", "Redacção");
+      selCaso.append(new Option("Denúncias", "denuncias"), new Option("Pautas", "pauta"), new Option("Revisão", "revisao"));
+      abaCaso.append(selCaso);
+      const irRedaccao = (destino: string) => {
+        open(destino);
+        history.replaceState(null, "", "#producao/" + destino);
+      };
+      selCaso.onchange = () => irRedaccao(selCaso.value);
+      addEventListener("message", (e) => {
+        if (e.origin === location.origin && e.data?.mq === "redaccao" && ["denuncias", "pauta", "revisao"].includes(e.data.sec)) irRedaccao(e.data.sec);
+      });
       abaCaso.hidden = true;
       abas.after(abaCaso);
       // Casos do Dia e Batidas não têm subprogramas: sem faixa, o selector vai na linha da pesquisa
@@ -3744,7 +3769,9 @@ export default function arrancar() {
   {
     const [id, s] = location.hash.slice(1).split("/");
     if (["magia", "terapia", "porta"].includes(s)) sub = s;
-    if (id == "producao" && s) sec = s;
+    // a Redacção entra sempre pelas Denúncias (Silva, 02/01/2027), mesmo ao recarregar nas Pautas
+    if (id == "producao" && s) sec = s == "pauta" ? "denuncias" : s;
+    if (id == "producao" && s == "pauta") history.replaceState(null, "", "#producao/denuncias");
     if ((CANDS as any)[decodeURIComponent(s || "")]) cand = decodeURIComponent(s);
     go(id);
   }

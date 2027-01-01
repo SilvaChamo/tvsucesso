@@ -22,8 +22,8 @@ export default function Denuncias({ pauta: naPauta = false }: { pauta?: boolean 
   const [responsavel, setResponsavel] = useState('');
   const janela = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    if (naPauta) void fetch('/api/utilizadores', { cache: 'no-store' }).then((r) => r.json()).then((d) => setContas(d.utilizadores ?? [])).catch(() => {});
-  }, [naPauta]);
+    void fetch('/api/utilizadores', { cache: 'no-store' }).then((r) => r.json()).then((d) => setContas(d.utilizadores ?? [])).catch(() => {});
+  }, []);
 
   const carregar = useCallback(async () => {
     const res = await fetch('/api/admin/denuncias', { cache: 'no-store' });
@@ -56,7 +56,12 @@ export default function Denuncias({ pauta: naPauta = false }: { pauta?: boolean 
 
   return (
     <div className="ec-admin px-4 pb-4 pt-[18px] text-[#2c3338] md:px-6 md:pb-6">
-      {naPauta && <div className="mb-4 flex flex-wrap items-center gap-2">
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <AdminSelect larguraFixa aria-label="Redacção" value={naPauta ? 'pauta' : 'denuncias'} onChange={(e) => window.parent.postMessage({ mq: 'redaccao', sec: e.target.value }, location.origin)} className="h-8 border border-[#ccd0d4] bg-white px-2 text-[13px]">
+          <option value="denuncias">Denúncias</option>
+          <option value="pauta">Pautas</option>
+          <option value="revisao">Revisão</option>
+        </AdminSelect>
         <button type="button" onClick={() => janela.current?.showModal()} className={`${botao(true)} flex items-center gap-1.5`}><Plus className="h-4 w-4" /> Criar pauta</button>
         <div className="relative ml-auto">
           <button type="button" aria-haspopup="menu" aria-expanded={partilhar} disabled={!pauta.length} title={pauta.length ? undefined : 'Marque primeiro uma denúncia como «Na pauta»'} onClick={() => setPartilhar(!partilhar)} onBlur={() => setTimeout(() => setPartilhar(false), 200)} className={`${botao(false)} flex items-center gap-1.5 disabled:opacity-50`}><Share2 className="h-4 w-4" /> Partilhar pauta</button>
@@ -64,7 +69,7 @@ export default function Denuncias({ pauta: naPauta = false }: { pauta?: boolean 
             {partilhas.map(([nome, fazer]) => <button key={nome} type="button" role="menuitem" onClick={() => { fazer(); setPartilhar(false); }}>{nome}</button>)}
           </MenuPadrao>
         </div>
-      </div>}
+      </div>
       {erro && <p role="alert" className="mb-3 border-l-4 border-[#d63638] bg-[#fcf0f1] px-3 py-2 text-[13px]">{erro}</p>}
       {!items ? (
         !erro && <div className="flex justify-center p-10"><Spinner size={40} /></div>

@@ -144,6 +144,9 @@ export default function MediaGalleryView({ source = 'galeria', pasta = '', title
     addEventListener('message', ouvir);
     return () => removeEventListener('message', ouvir);
   }, []);
+  useEffect(() => {
+    if (window.parent !== window) window.parent.postMessage({ mq: 'tipo', tipo: fileTypeFilter }, location.origin);
+  }, [fileTypeFilter]);
   const [dateFilter, setDateFilter] = useState('todas');
   
   // Paginação
