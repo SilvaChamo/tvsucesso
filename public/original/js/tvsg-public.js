@@ -575,13 +575,13 @@
 		const liveBlock = root.querySelector( '.tvsg-program-block.status-live' );
 		if ( liveBlock && window.innerWidth <= 640 ) {
 			const offset = Math.max( 0, liveBlock.offsetLeft - 16 );
-			scroller.scrollTo( { left: offset, behavior: 'smooth' } );
+			scroller.scrollTo( { left: offset, behavior: 'instant' } ); // já entra na hora certa, sem deslizar
 			return;
 		}
 		const nowMin = nowMinutes();
 		const left   = ( nowMin - state.gridStartMin ) * PX_MIN;
 		const offset = Math.max( 0, left - scroller.clientWidth * 0.3 );
-		scroller.scrollTo( { left: offset, behavior: 'smooth' } );
+		scroller.scrollTo( { left: offset, behavior: 'instant' } );
 	}
 
 	function autoScrollMobileToLive( root ) {
@@ -930,7 +930,7 @@
 			lastTime = ts;
 
 			const modalOpen = document.body.style.overflow === 'hidden';
-			if ( isInfinite && ! prefersReduced && ! isHovered && ! isDown && ! touchPaused && ! animPaused && ! modalOpen && ! document.hidden && loopWidth > 0 ) {
+			if ( isInfinite && ! passo && ! prefersReduced && ! isHovered && ! isDown && ! touchPaused && ! animPaused && ! modalOpen && ! document.hidden && loopWidth > 0 ) {
 				scrollFloat += SPEED_PX_SEC * dt;
 				if ( scrollFloat >= loopWidth ) {
 					scrollFloat -= loopWidth;
@@ -943,7 +943,33 @@
 			requestAnimationFrame( tick );
 		}
 
+		// Reportagens: um cartão por vez, com os das pontas a meio e sem fim
+		const passo = track.classList.contains( 'tvsg-yt-carousel-track' );
+
+		function irPara( dir, suave = true ) {
+			const a = track.children[ 0 ], b = track.children[ 1 ];
+			if ( ! a || ! b || ! track.clientWidth ) return;
+			const s      = b.offsetLeft - a.offsetLeft;
+			const vao    = s - a.offsetWidth;
+			const volta  = s * track.querySelectorAll( ':scope > :not(.is-carousel-clone)' ).length;
+			// preparada fora de vista, a pista ainda não tinha medidas: acertam-se agora
+			if ( loopWidth <= 0 ) recalcLoopWidth();
+			const cabem  = Math.max( 1, Math.floor( ( track.clientWidth + vao + 4 ) / s ) );
+			const cheios = cabem > 2 ? cabem - 1 : cabem; // no computador: meio cartão, dois inteiros, meio cartão
+			const margem = ( track.clientWidth - cheios * s + vao ) / 2;
+			let i        = Math.round( ( track.scrollLeft + margem ) / s );
+			let salto    = 0;
+			if ( i + dir < 1 ) salto = volta;
+			else if ( ( i + dir ) * s > volta + s ) salto = -volta;
+			if ( salto ) {
+				track.scrollLeft += salto;
+				i += Math.round( salto / s );
+			}
+			track.scrollTo( { left: ( i + dir ) * s - margem, behavior: suave && ! prefersReduced ? 'smooth' : 'auto' } );
+		}
+
 		function smoothNudge( dir ) {
+			if ( passo ) return irPara( dir );
 			if ( ! isInfinite ) {
 				const step = Math.max( 240, track.clientWidth * 0.75 );
 				track.scrollBy( { left: dir * step, behavior: 'smooth' } );
@@ -969,8 +995,10 @@
 			}, 480 );
 		}
 
-		prevBtns.forEach( ( b ) => b.addEventListener( 'click', () => smoothNudge( -1 ) ) );
-		nextBtns.forEach( ( b ) => b.addEventListener( 'click', () => smoothNudge( 1 ) ) );
+		// com vídeos novos o carrossel volta a montar-se: os botões ficam com um só comando, o mais recente
+		track.tvsgAndar = smoothNudge;
+		prevBtns.forEach( ( b ) => { b.onclick = () => track.tvsgAndar( -1 ); } );
+		nextBtns.forEach( ( b ) => { b.onclick = () => track.tvsgAndar( 1 ); } );
 
 		if ( wrap ) {
 			wrap.addEventListener( 'mouseenter', () => { isHovered = true; } );
@@ -1022,6 +1050,17 @@
 		} );
 
 		window.addEventListener( 'resize', recalcLoopWidth );
+		if ( passo ) {
+			const acertar = () => irPara( 0, false );
+			window.addEventListener( 'resize', acertar );
+			window.addEventListener( 'mouseup', () => dragged && irPara( 0 ) );
+			track.addEventListener( 'touchend', () => setTimeout( () => irPara( 0 ), 600 ), { passive: true } );
+			setTimeout( acertar, 400 );
+			clearInterval( track.tvsgPasso );
+			track.tvsgPasso = setInterval( () => {
+				if ( ! isHovered && ! isDown && ! touchPaused && ! document.hidden && ! prefersReduced && document.body.style.overflow !== 'hidden' ) irPara( 1 );
+			}, 4000 );
+		}
 
 		// Initialize loop & start smooth glide
 		initInfiniteLoop();

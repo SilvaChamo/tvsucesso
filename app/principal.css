@@ -7282,3 +7282,4 @@ iframe.mq-vista.mq-activa{z-index:2147483000;opacity:1;pointer-events:auto;backg
 html.mq-noutra{overflow:hidden!important}
 /* o conteúdo guarda o seu lugar mesmo vazio: o rodapé não sobe para o primeiro ecrã */
 .mq-conteudo,#mq-reportagens.on,#mq-entretenimento.on{min-height:100vh}
+.tvsg-nl-close{width:32px!important;min-width:32px!important;flex:none}

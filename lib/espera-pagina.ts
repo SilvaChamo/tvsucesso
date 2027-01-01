@@ -8,7 +8,7 @@ addEventListener("pagereveal",function(e){var t=e.viewTransition;if(!t)return;va
 (function ver(){if(pronta())t.skipTransition();else setTimeout(ver,50)})()});
 function pronta(){if(document.readyState==="loading")return false;var p=location.pathname;
 var im=document.images;for(var i=0;i<im.length;i++){if(im[i].complete)continue;var r=im[i].getBoundingClientRect();if(r.width&&r.top<innerHeight&&r.bottom>0&&r.left<innerWidth&&r.right>0)return false}
-if(p==="/")return !!q(".elementor-element-fa7948c .sr7-layer");
+if(p==="/")return !!q(".mq-banner");
 if(p==="/entretenimento")return !q("#mq-espera")&&(location.hash!=="#reportagens"||!!q("#mq-reportagens[data-pronto]"));
 if(p==="/programacao"){var g=q(".tvsg-programs-grid");return !!g&&getComputedStyle(g).visibility==="visible"}
 if(q(".mq-categoria")){var v=q("[data-np-filtered-view]");return !!v&&v.style.display!=="none"&&!q(".tvsg-np-filtered-grid.is-loading")}

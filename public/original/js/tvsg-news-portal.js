@@ -30,7 +30,7 @@
 		const date  = cleanTrp( art.date_rel || '' );
 		return `
 			<article class="tvsg-np-card">
-				<a class="tvsg-np-link" href="${ escHtml( art.url ) }">
+				<a class="tvsg-np-link" href="${ escHtml( window.tvsgLocal( art.url ) ) }">
 					<div class="tvsg-np-media">
 						${ thumb
 							? `<img class="tvsg-np-img" src="${ escHtml( thumb ) }" alt="${ escHtml( art.title ) }" loading="lazy" decoding="async" />`
@@ -54,7 +54,7 @@
 		return `
 			<article class="tvsg-np-split">
 				<div class="tvsg-np-split-text">
-					<a class="tvsg-np-link" href="${ escHtml( art.url ) }">
+					<a class="tvsg-np-link" href="${ escHtml( window.tvsgLocal( art.url ) ) }">
 						<h2 class="tvsg-np-h1">${ escHtml( cleanTrp( art.title ) ) }</h2>
 						${ art.excerpt ? `<p class="tvsg-np-lead-excerpt">${ escHtml( cleanTrp( art.excerpt ) ) }</p>` : '' }
 						<div class="tvsg-np-meta">
@@ -63,7 +63,7 @@
 						</div>
 					</a>
 				</div>
-				<a class="tvsg-np-split-media" href="${ escHtml( art.url ) }">
+				<a class="tvsg-np-split-media" href="${ escHtml( window.tvsgLocal( art.url ) ) }">
 					<div class="tvsg-np-media">
 						${ thumb
 							? `<img class="tvsg-np-img" src="${ escHtml( thumb ) }" alt="${ escHtml( art.title ) }" loading="eager" decoding="async" />`
@@ -546,14 +546,14 @@
 				return `
 					<article class="tvsg-np-split tvsg-np-home-lead">
 						<div class="tvsg-np-split-text">
-							<a class="tvsg-np-link" href="${ escHtml( art.url ) }">
+							<a class="tvsg-np-link" href="${ escHtml( window.tvsgLocal( art.url ) ) }">
 								${ cat ? `<span class="mq-cat">${ escHtml( cat ) }</span>` : '' }
 								<h2 class="tvsg-np-h1">${ escHtml( cleanTrp( art.title ) ) }</h2>
 								${ art.excerpt ? `<p class="tvsg-np-lead-excerpt">${ escHtml( cleanTrp( art.excerpt ) ) }</p>` : '' }
 								<div class="tvsg-np-meta"><span class="tvsg-np-time">${ data }</span></div>
 							</a>
 						</div>
-						<a class="tvsg-np-split-media" href="${ escHtml( art.url ) }">
+						<a class="tvsg-np-split-media" href="${ escHtml( window.tvsgLocal( art.url ) ) }">
 							${ buildHeroMediaHtml( art, true ) }
 						</a>
 					</article>
@@ -1051,7 +1051,7 @@
 			const cat   = escHtml( cleanTrp( art.category || '' ) );
 			return `
 				<article class="tvsg-nc-row">
-					<a class="tvsg-nc-row-link" href="${ escHtml( art.url || '#' ) }">
+					<a class="tvsg-nc-row-link" href="${ escHtml( window.tvsgLocal( art.url ) ) }">
 						<div class="tvsg-nc-row-media">
 							${ thumb
 								? `<img src="${ escHtml( thumb ) }" alt="${ title }" loading="lazy" decoding="async" />`

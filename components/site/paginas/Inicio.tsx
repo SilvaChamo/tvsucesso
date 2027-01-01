@@ -22,7 +22,7 @@ export default function Inicio() {
 <img className="mq-banner-pessoas" src="/original/wp-content/uploads/2026/09/Layer-1-10.webp" alt="" fetchPriority="high" />
 <div className="mq-banner-texto">
 <h1>#1 Sempre<br />Contigo</h1>
-<a className="mq-banner-botao" href="/assistir-ao-vivo">Assistir online</a>
+<a className="mq-banner-botao" href="/assistir-ao-vivo">Assistir online<i aria-hidden="true"><svg viewBox="0 0 320 512" fill="currentColor"><path d="M285.5 273 91.5 467c-9.4 9.4-24.6 9.4-33.9 0l-22.7-22.7c-9.4-9.4-9.4-24.5 0-33.9L188.7 256 34.9 101.7c-9.3-9.4-9.3-24.5 0-33.9L57.6 45c9.4-9.4 24.6-9.4 33.9 0l194 194.1c9.4 9.3 9.4 24.5 0 33.9z" /></svg></i></a>
 </div>
 <button type="button" className="mq-banner-descer" data-descer="" aria-label="Descer"><span /><span /><span /></button>
 </div>
@@ -1775,8 +1775,9 @@ export default function Inicio() {
 {" "}
 <div className={"elementor-widget-container"}>
 {" "}
-<div className={"elementor-button-wrapper"}>
-{" "}
+<div className={"elementor-button-wrapper mq-rep-topo"}>
+<button type="button" className="mq-rep-seta" data-rep="prev" aria-label="Anterior"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6" /></svg></button>
+<button type="button" className="mq-rep-seta" data-rep="next" aria-label="Próximo"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6" /></svg></button>
 <a className={"elementor-button elementor-button-link elementor-size-sm"} href={"/entretenimento#reportagens"}>
 {" "}
 <span className={"elementor-button-content-wrapper"}>

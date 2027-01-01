@@ -16,6 +16,12 @@
 		if (/^(tag|author|feed|wp-)/.test(parte)) return "/noticia";
 		return "/noticia/" + parte;
 	};
+	// quem desenha ligações (notícias) já as faz para aqui
+	window.tvsgLocal = (url) => {
+		if (!url) return "#";
+		const u = new URL(url, location.href);
+		return /^(www\.)?tvsucesso\.co\.mz$/.test(u.hostname) ? local(u) : url;
+	};
 	const trocar = (e) => {
 		const a = e.target.closest && e.target.closest("a[href]");
 		if (!a) return;

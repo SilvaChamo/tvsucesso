@@ -17,12 +17,16 @@ export default function Pagina() {
       {["2026/12/banner_sucesso-scaled", "2026/09/Layer-1-10"].map((f) => (
         <link key={f} rel="preload" as="image" href={`/original/wp-content/uploads/${f}.webp`} />
       ))}
+      {/* a grelha do dia é pedida já com a página, para o cartão não esperar pelos scripts */}
+      <link rel="preload" as="fetch" crossOrigin="anonymous" href={`/api/grelha-do-dia?date=${new Date().toLocaleDateString("sv-SE", { timeZone: "Africa/Maputo" })}&channel_id=1`} />
       <Inicio />
       <PopupEntretenimento />
       {/* a seta do banner desce para a secção seguinte */}
       <script dangerouslySetInnerHTML={{ __html: `document.addEventListener("click",function(e){var b=e.target.closest("[data-descer]");if(b)scrollBy({top:b.closest(".mq-banner").offsetHeight,behavior:"smooth"})})` }} />
-      {/* «Contigo ao vivo»: o fundo segue o scroll com atraso, com uma sombra por cima */}
-      <script dangerouslySetInnerHTML={{ __html: `(function(){function ver(){var s=document.querySelector(".elementor-element-335e87f");if(!s)return;var r=s.getBoundingClientRect(),p=Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight+r.height)));s.style.setProperty("--mq-y",((p-.5)*r.height*.4)+"px")}addEventListener("scroll",ver,{passive:true});addEventListener("resize",ver);ver()})()` }} />
+      {/* anterior e próximo das Reportagens, no topo da secção: accionam os do carrossel */}
+      <script dangerouslySetInnerHTML={{ __html: `document.addEventListener("click",function(e){var b=e.target.closest("[data-rep]");var s=b&&document.querySelector(".tvsg-yt-gallery .tvsg-yt-nav-"+b.dataset.rep);if(s)s.click()})` }} />
+      {/* «Contigo ao vivo»: o fundo anda de lado como no site original (medido lá), com atraso */}
+      <script dangerouslySetInnerHTML={{ __html: `(function(){function ver(){var s=document.querySelector(".elementor-element-335e87f");if(!s)return;var r=s.getBoundingClientRect(),p=Math.max(0,Math.min(1,(innerHeight-r.top)/(innerHeight+r.height)));s.style.setProperty("--mq-x",(-r.width*(.2625+.098*p))+"px")}addEventListener("scroll",ver,{passive:true});addEventListener("resize",ver);ver()})()` }} />
       {/* secção das categorias: marca quando as 4 imagens chegaram, para as linhas voltarem ao normal */}
       <script dangerouslySetInnerHTML={{ __html: `(function ver(){var s=document.querySelector(".elementor-element-ade6372"),u=s&&[].map.call(s.querySelectorAll(".zoom-bg-hover"),function(q){return(getComputedStyle(q).backgroundImage.match(/url\\("(.+?)"\\)/)||[])[1]});if(!u||u.length<4||!u.every(Boolean))return setTimeout(ver,200);Promise.all(u.map(function(x){var i=new Image();i.src=x;return i.decode()})).then(function(){s.setAttribute("data-img","")},function(){})})()` }} />
     </PaginaInterior>

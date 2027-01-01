@@ -1841,3 +1841,4 @@ a.tvsg-chat-contact-item:hover {
 	border: 0 !important;
 	white-space: nowrap !important;
 }
+.tvsg-nl-close{width:32px!important;min-width:32px!important;flex:none}
