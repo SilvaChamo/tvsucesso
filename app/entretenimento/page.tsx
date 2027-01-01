@@ -44,8 +44,9 @@ export default function Pagina() {
       <EPageTransition />
       <FbRoot />
       <SkipLink />
+      {/* os seis pontos do spinner presos ao mesmo relógio (o da frente chegava a avançar sozinho) */}
       {/* o painel só se mostra depois de montado: até lá, o spinner (fora do body, para o React não o ver) */}
-      <script dangerouslySetInnerHTML={{ __html: `if(location.hash.startsWith("#producao")){var d=document.documentElement,g=document.createElement("span");d.classList.add("monta-painel");g.id="gira-arranque";g.className="gira";g.setAttribute("role","status");g.setAttribute("aria-label","A carregar");g.innerHTML=${JSON.stringify(`<style>${GIRA_CSS}</style>${GIRA_HTML}`)};d.appendChild(g)}` }} />
+      <script dangerouslySetInnerHTML={{ __html: `document.addEventListener("animationstart",function(e){var p=e.target.parentNode;if(p&&p.classList&&p.classList.contains("gira"))e.target.getAnimations().forEach(function(a){a.startTime=0})},true);if(location.hash.startsWith("#producao")){var d=document.documentElement,g=document.createElement("span");d.classList.add("monta-painel");g.id="gira-arranque";g.className="gira";g.setAttribute("role","status");g.setAttribute("aria-label","A carregar");g.innerHTML=${JSON.stringify(`<style>${GIRA_CSS}</style>${GIRA_HTML}`)};d.appendChild(g)}` }} />
       <Header />
       <Content />
       <Footer />
