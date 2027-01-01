@@ -57,9 +57,7 @@ export default function Inicio() {
 <div className={"elementor-widget-container"}>
 {" "}
 <div className={"elementor-shortcode"}>
-<div className={"tvsg-wrap tvsg-theme-dark"} data-tvsg-grid={""} data-channel-id={"1"} role={"region"} aria-label={"TV Schedule"}>
-{" "}
-</div>
+<div className={"tvsg-wrap tvsg-theme-dark"} data-tvsg-grid={""} data-channel-id={"1"} role={"region"} aria-label={"TV Schedule"} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: "" }} />
 {" "}
 </div>
 {" "}
@@ -1115,7 +1113,7 @@ export default function Inicio() {
 {" "}
 </div>
 {" "}
-<div className={"elementor-element elementor-element-335e87f e-flex e-con-boxed e-con e-parent"} data-id={"335e87f"} data-element_type={"container"} data-e-type={"container"} data-settings={"{\"background_background\":\"classic\",\"background_motion_fx_motion_fx_scrolling\":\"yes\",\"background_motion_fx_translateX_effect\":\"yes\",\"background_motion_fx_translateX_speed\":{\"unit\":\"px\",\"size\":4,\"sizes\":[]},\"background_motion_fx_translateX_affectedRange\":{\"unit\":\"%\",\"size\":\"\",\"sizes\":{\"start\":0,\"end\":100}},\"background_motion_fx_devices\":[\"desktop\",\"tablet\",\"mobile\"]}"}>
+<div className={"elementor-element elementor-element-335e87f e-flex e-con-boxed e-con e-parent"} data-id={"335e87f"} suppressHydrationWarning data-element_type={"container"} data-e-type={"container"} data-settings={"{\"background_background\":\"classic\",\"background_motion_fx_motion_fx_scrolling\":\"yes\",\"background_motion_fx_translateX_effect\":\"yes\",\"background_motion_fx_translateX_speed\":{\"unit\":\"px\",\"size\":4,\"sizes\":[]},\"background_motion_fx_translateX_affectedRange\":{\"unit\":\"%\",\"size\":\"\",\"sizes\":{\"start\":0,\"end\":100}},\"background_motion_fx_devices\":[\"desktop\",\"tablet\",\"mobile\"]}"}>
 {" "}
 <div className={"e-con-inner"}>
 {" "}

@@ -16,7 +16,9 @@ export default function Originais() {
     if (pagina !== "radio-sucesso") lista.push("/original/js/tvsg-public.js");
     if (pagina === "home" || pagina === "noticia") lista.push("/original/js/tvsg-news-portal.js");
     lista.push("/original/js/tvsg-chat.js", "/original/js/tvsg-newsletter.js");
-    for (const src of lista) {
+    // o que a página inicial já carregou cedo não se carrega outra vez (o tvsg-public corre de novo para o resto)
+    const cedo = (src: string) => !src.includes("tvsg-public") && document.querySelector(`script[data-cedo][src^="${src}?"]`);
+    for (const src of lista.filter((s) => !cedo(s))) {
       const s = document.createElement("script");
       s.src = `${src}?v=${process.env.NEXT_PUBLIC_VERSAO}`;
       s.async = false; // correm pela ordem da lista

@@ -3258,8 +3258,8 @@ html body [data-id="1e28c90"] .tvsg-fb-nav{width:42px!important;height:42px!impo
 .elementor-1648 .mq-banner-botao i svg{flex:none;width:.8em;height:.8em}
 .elementor-1648 .mq-banner-botao:is(:hover,:focus-visible) i{width:.8em;margin-left:.6em}
 @media(hover:none){.elementor-1648 .mq-banner-botao i{width:.8em;margin-left:.6em}}
-/* a linha de tempo entra a surgir, em vez de aparecer aos saltos */
-.elementor-1648 .elementor-element-d249171 .tvsg-wrap>*{animation:mq-surgir .35s ease-out backwards}
+/* a linha de tempo fica escondida até a imagem do banner parar e os programas chegarem (app/page.tsx) */
+.elementor-1648 .elementor-element-d249171 .tvsg-wrap:not(.mq-sobe){visibility:hidden}
 /* a mesma linha fina das «Notícias em destaque» nas outras secções, sem o traço grosso ao lado do botão */
 .elementor-1648 :is(.elementor-element-a1b3b9f,.elementor-element-25339c7){position:relative;padding-bottom:18px!important}
 .elementor-1648 .elementor-element-65be7c9 .elementor-element-6593b70{position:relative;padding-top:15px}

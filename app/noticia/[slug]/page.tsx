@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
-// Página de leitura copiada do site original; as notícias vêm de lá (wp-json)
+// Página de leitura copiada do site original; as notícias vêm da nossa base
 import { headers } from "next/headers";
 import { cache } from "react";
 import { notFound } from "next/navigation";
@@ -11,7 +11,8 @@ import { sanitizarCorpo } from "@/lib/corpo-noticia";
 import "@/components/site/paginas/Noticia.css";
 import CommentsSection from "@/components/comentarios/CommentsSection";
 import ExclusivaGate from "@/components/assinaturas/ExclusivaGate";
-import { findNoticia, registarVisualizacaoNoticia, type Noticia } from "@/lib/noticias";
+import { findNoticia, listNoticias, registarVisualizacaoNoticia, type Noticia } from "@/lib/noticias";
+import { actualizarNoticias } from "@/lib/trazer-wp";
 
 type Post = {
   id: number;
@@ -24,14 +25,7 @@ type Post = {
   _embedded?: { "wp:featuredmedia"?: { source_url?: string }[]; "wp:term"?: { id: number; name: string; slug: string }[][] };
 };
 
-const API = "https://tvsucesso.co.mz/wp-json/wp/v2/posts?_embed=wp:featuredmedia,wp:term&";
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
-
-const ler = (q: string): Promise<Post[]> =>
-  fetch(API + q, { next: { revalidate: 300 }, signal: AbortSignal.timeout(20000) }).then((r) => {
-    if (!r.ok) throw new Error("wp " + r.status);
-    return r.json();
-  });
 
 const texto = (h: string) =>
   h
@@ -50,7 +44,7 @@ const partes = (d: string) => ({ a: d.slice(0, 4), m: MESES[+d.slice(5, 7) - 1],
 const curta = (d: string) => `${partes(d).d} ${partes(d).m.slice(0, 3)} ${partes(d).a}`;
 const href = (p: Post) => "/noticia/" + p.slug;
 
-// uma notícia escrita no painel, que não está no site antigo, lê-se no mesmo modelo
+// da nossa base para a forma que o modelo de leitura espera
 const doPainel = (n: Noticia): Post => ({
   id: 0,
   slug: n.slug,
@@ -62,14 +56,11 @@ const doPainel = (n: Noticia): Post => ({
   _embedded: { "wp:featuredmedia": [{ source_url: n.image }], "wp:term": [n.categorias?.[0] ? [{ id: 0, name: n.categorias[0], slug: n.categorias[0].normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\W+/g, "-") }] : []] },
 });
 
-// um só pedido, guardado e partilhado por todas as notícias: a página abre sem esperar pelo site antigo
-// (shortcut: as 100 mais recentes; uma mais antiga pede-se à parte e fica sem «anterior/seguinte» exactos)
-const recentes = cache(() => ler("per_page=100&_fields=id,date,slug,title,excerpt,content,categories,_links,_embedded").catch(() => [] as Post[]));
+// as notícias vêm da nossa base (lib/trazer-wp.ts traz as novas do site antigo, por trás)
+const recentes = cache(async () => (await listNoticias()).map(doPainel));
 const doBanco = cache((slug: string) => findNoticia(slug));
 
 const umPost = async (slug: string): Promise<Post | undefined> => {
-  const wp = (await recentes()).find((o) => o.slug === slug) ?? (await ler("slug=" + encodeURIComponent(slug)).catch(() => [] as Post[]))[0];
-  if (wp) return wp;
   const n = await doBanco(slug);
   return n && doPainel(n);
 };
@@ -91,6 +82,7 @@ const REDES = [
 ] as const;
 
 export default async function Pagina({ params }: { params: { slug: string } }) {
+  actualizarNoticias();
   const [p, painel, lista] = await Promise.all([umPost(params.slug), doBanco(params.slug), recentes()]);
   if (!p) notFound();
   if (painel) void registarVisualizacaoNoticia(painel.slug); // a leitura não espera pela contagem

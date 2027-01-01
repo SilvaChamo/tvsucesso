@@ -6,10 +6,11 @@
  */
 
 /* global tvsgConfig */
-		// o cartaz que já está no projecto, leve, em vez do do site antigo
-	const leve = ( u ) => ( window.tvsgLeve ? window.tvsgLeve( u ) : u );
 ( function () {
 	'use strict';
+
+	// o cartaz que já está no projecto, leve, em vez do do site antigo
+	const leve = ( u ) => ( window.tvsgLeve ? window.tvsgLeve( u ) : u );
 
 	// ─────────────────────────────────────────────────────────────
 	// Config & state
@@ -65,9 +66,13 @@
 	// Entry point
 	// ─────────────────────────────────────────────────────────────
 	function bootAll() {
+		// na página inicial corre uma primeira vez só para a linha de tempo, sem esperar pelo React (app/page.tsx)
+		const soGrelha = window.tvsgSoGrelha;
+		window.tvsgSoGrelha = false;
 		document
-			.querySelectorAll( '[data-tvsg-grid]' )
-			.forEach( initGrid );
+			.querySelectorAll( '[data-tvsg-grid]:not([data-pronto])' )
+			.forEach( ( root ) => { root.dataset.pronto = '1'; initGrid( root ); } );
+		if ( soGrelha ) return;
 
 		document
 			.querySelectorAll( '[data-tvsg-programs]' )
@@ -90,7 +95,7 @@
 			.forEach( initWidget );
 	}
 
-	if ( document.readyState === 'loading' ) {
+	if ( document.readyState === 'loading' && ! window.tvsgSoGrelha ) {
 		document.addEventListener( 'DOMContentLoaded', bootAll );
 	} else {
 		bootAll();
@@ -181,10 +186,13 @@
 	// Day Tabs
 	// ─────────────────────────────────────────────────────────────
 	function loadDays( root ) {
-		fetch( REST + '/days', { headers: { } } )
-			.then( r => r.json() )
-			.then( days => renderDayTabs( root, days ) )
-			.catch( () => {} );
+		// os dias são só datas (3 para trás e 7 para a frente, hora de Maputo): desenham-se logo, sem os pedir ao site antigo
+		const hoje = Date.parse( new Date().toLocaleDateString( 'sv-SE', { timeZone: 'Africa/Maputo' } ) );
+		renderDayTabs( root, Array.from( { length: 11 }, ( _, i ) => ( {
+			date: new Date( hoje + ( i - 3 ) * 864e5 ).toISOString().slice( 0, 10 ),
+			is_today: i === 3,
+			is_past: i < 3,
+		} ) ) );
 	}
 
 	function renderDayTabs( root, days ) {

@@ -109,6 +109,9 @@
 		}
 
 		function showFrontpage() {
+			filterSeq++; // um pedido de categoria ainda a caminho já não troca a página
+			filterLoading = false;
+			root.querySelectorAll( '.is-loading' ).forEach( ( e ) => e.classList.remove( 'is-loading' ) );
 			activeCat    = 'all';
 			activeSearch = '';
 			if ( searchInput ) searchInput.value = '';
@@ -124,14 +127,9 @@
 			filterLoading = true;
 			const seq = ++filterSeq;
 
-			if ( frontpage ) frontpage.style.display = 'none';
-			filteredView.style.display = '';
-
-			if ( replace ) {
-				filteredGrid.classList.add( 'is-loading' );
-				if ( filteredLead ) filteredLead.classList.add( 'is-loading' );
-				if ( filteredHead && headingLabel ) filteredHead.textContent = headingLabel;
-			}
+			// o que está no ecrã fica até o novo chegar (passado 1s escurece um pouco)
+			const noEcra = frontpage && frontpage.style.display !== 'none' ? [ frontpage ] : [ filteredGrid, filteredLead ];
+			if ( replace ) noEcra.forEach( ( e ) => e && e.classList.add( 'is-loading' ) );
 
 			const btn = filteredLoad ? filteredLoad.querySelector( '.tvsg-np-load-btn' ) : null;
 			if ( btn ) {
@@ -146,10 +144,20 @@
 				per_page: String( replace ? perPage + 1 : perPage ),
 			} );
 
-			fetch( `${ REST }/news?${ params.toString() }`, { headers: { } } )
+			fetch( `/api/noticias-do-site?${ params.toString() }` )
 				.then( ( r ) => r.json() )
-				.then( ( data ) => {
+				.then( async ( data ) => {
+					// a imagem da notícia principal chega antes da troca (no máximo 2s)
+					const capa = replace && data.items && data.items[0] && new DOMParser().parseFromString( buildLeadHtml( data.items[0] ), 'text/html' ).querySelector( 'img' );
+					if ( capa ) {
+						const im = new Image();
+						im.src = capa.getAttribute( 'src' );
+						await Promise.race( [ im.decode().catch( () => {} ), new Promise( ( ok ) => setTimeout( ok, 2000 ) ) ] );
+					}
 					if ( seq !== filterSeq ) return;
+					if ( frontpage ) frontpage.classList.remove( 'is-loading' );
+					if ( frontpage ) frontpage.style.display = 'none';
+					filteredView.style.display = '';
 					filterLoading = false;
 					filteredGrid.classList.remove( 'is-loading' );
 					if ( filteredLead ) filteredLead.classList.remove( 'is-loading' );
@@ -209,6 +217,7 @@
 					if ( seq !== filterSeq ) return;
 					filterLoading = false;
 					filteredGrid.classList.remove( 'is-loading' );
+					if ( frontpage ) frontpage.classList.remove( 'is-loading' );
 					if ( filteredLead ) filteredLead.classList.remove( 'is-loading' );
 					if ( btn ) {
 						btn.disabled    = false;
@@ -227,8 +236,20 @@
 			if ( searchInput ) searchInput.value = '';
 			setActiveTab( slug );
 			fetchFiltered( 1, true, label || slug );
-			root.scrollIntoView( { behavior: 'smooth', block: 'start' } );
 		}
+
+		// cada categoria e a sua imagem principal pedem-se em segundo plano: ao clicar já cá estão
+		setTimeout( () => navTabs.forEach( ( tab ) => {
+			const cat = tab.dataset.npCat || 'all';
+			if ( cat === 'all' ) return;
+			fetch( `/api/noticias-do-site?${ new URLSearchParams( { category: cat, search: '', page: '1', per_page: String( perPage + 1 ) } ) }` )
+				.then( ( r ) => r.json() )
+				.then( ( d ) => {
+					const capa = d.items && d.items[0] && new DOMParser().parseFromString( buildLeadHtml( d.items[0] ), 'text/html' ).querySelector( 'img' );
+					if ( capa ) new Image().src = capa.getAttribute( 'src' );
+				} )
+				.catch( () => {} );
+		} ), 1200 );
 
 		navTabs.forEach( ( tab ) => {
 			tab.addEventListener( 'click', () => {
@@ -313,7 +334,7 @@
 						per_page: String( perPage ),
 					} );
 
-					fetch( `${ REST }/news?${ params.toString() }`, { headers: { } } )
+					fetch( `/api/noticias-do-site?${ params.toString() }`, { headers: { } } )
 						.then( ( r ) => r.json() )
 						.then( ( data ) => {
 							archiveLoading = false;
@@ -1089,7 +1110,7 @@
 					exclude: Array.from( loadedIds ).join( ',' ),
 				} );
 
-				fetch( `${ base }/news?${ params.toString() }` )
+				fetch( `/api/noticias-do-site?${ params.toString() }` )
 					.then( ( r ) => r.json() )
 					.then( ( data ) => {
 						loadBtn.disabled = false;
@@ -1135,7 +1156,7 @@
 				per_page: '20',
 			} );
 
-			fetch( `${ base }/news?${ params.toString() }` )
+			fetch( `/api/noticias-do-site?${ params.toString() }` )
 				.then( ( r ) => r.json() )
 				.then( ( data ) => {
 					const items = ( data && Array.isArray( data.items ) ) ? data.items : [];

@@ -21,6 +21,14 @@ export default function Pagina() {
       <link rel="preload" as="fetch" crossOrigin="anonymous" href={`/api/grelha-do-dia?date=${new Date().toLocaleDateString("sv-SE", { timeZone: "Africa/Maputo" })}&channel_id=1`} />
       <Inicio />
       <PopupEntretenimento />
+      {/* a linha de tempo monta-se já, para estar pronta quando a imagem do banner parar (o resto liga-se depois, em Originais) */}
+      <script dangerouslySetInnerHTML={{ __html: "window.tvsgSoGrelha=true" }} />
+      {["config-home.js", "js/locais.js", "js/tvsg-public.js"].map((f) => (
+        // eslint-disable-next-line @next/next/no-sync-scripts
+        <script key={f} data-cedo src={`/original/${f}?v=${process.env.NEXT_PUBLIC_VERSAO}`} />
+      ))}
+      {/* o cartão da linha de tempo sobe, sem dissolver, quando a imagem do banner está quase no lugar (e já com os programas) */}
+      <script dangerouslySetInnerHTML={{ __html: `(function(){var t=Date.now();(function ver(){var w=document.querySelector(".elementor-element-d249171 .tvsg-wrap");if(!w||(!w.querySelector(".tvsg-program-block,.tvsg-empty-state")&&Date.now()-t<8000))return setTimeout(ver,30);var i=document.querySelector(".mq-banner-pessoas");var a=i&&i.getAnimations()[0];setTimeout(function(){w.classList.add("mq-sobe");w.animate({transform:["translateY(100%)","none"],clipPath:["inset(0 0 100% 0)","inset(0 0 0% 0)"]},{duration:450,easing:"cubic-bezier(.2,.8,.2,1)"})},a&&a.playState!=="finished"?Math.max(0,500-(a.currentTime||0)):0)})()})()` }} />
       {/* a seta do banner desce para a secção seguinte */}
       <script dangerouslySetInnerHTML={{ __html: `document.addEventListener("click",function(e){var b=e.target.closest("[data-descer]");if(b)scrollBy({top:b.closest(".mq-banner").offsetHeight,behavior:"smooth"})})` }} />
       {/* anterior e próximo das Reportagens, no topo da secção: accionam os do carrossel */}

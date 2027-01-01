@@ -75,7 +75,7 @@ export async function listNoticias(): Promise<Noticia[]> {
   if (!supabase) return noticias;
   const { data, error } = await supabase
     .from("noticias")
-    .select("slug, date_label, title, excerpt, image, body, destaque, categorias, exclusiva")
+    .select("slug, date_label, title, excerpt, image, body, destaque, categorias, exclusiva, published_at")
     .eq("estado", "publicado")
     .order("published_at", { ascending: false });
   // A base de dados manda: uma notícia retirada no painel não volta pela lista fixa
