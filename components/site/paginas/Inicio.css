@@ -3194,9 +3194,15 @@ html body [data-id="1e28c90"] .tvsg-fb-nav{width:42px!important;height:42px!impo
 .elementor-1648 .mq-tira .tvsg-fb-card .tvsg-fb-thumb{position:absolute;top:0;left:50%!important;width:calc(var(--mq-um) * 2 + 16px)!important;max-width:none!important;height:100%!important;object-fit:contain;transform:translateX(-50%)!important;transition:none!important}
 /* categorias: juntos, separados só por uma linha suave */
 .elementor-1648 .elementor-element.elementor-element-ade6372,.elementor-1648 .elementor-element.elementor-element-d64e363,.elementor-1648 .elementor-element.elementor-element-d64e363>.e-con-inner{--gap:0px;--row-gap:0px;--column-gap:0px;gap:0!important}
-.elementor-1648 .elementor-element-ade6372.e-lazyloaded .elementor-element.elementor-element-d64e363{border-inline:1px solid rgba(255,255,255,.25)}
-.elementor-1648 .elementor-element-ade6372.e-lazyloaded .elementor-element.elementor-element-36f5220{border-top:1px solid rgba(255,255,255,.25)}
-@media(max-width:767px){.elementor-1648 .elementor-element-ade6372.e-lazyloaded .elementor-element.elementor-element-d64e363{border-inline:0;border-block:1px solid rgba(255,255,255,.25)}}
+/* enquanto as imagens não chegam: linhas finas, também em cima e em baixo da secção; depois ficam as de sempre */
+.elementor-1648 .elementor-element.elementor-element-ade6372{border-block:.5px solid rgba(255,255,255,.14)}
+.elementor-1648 .elementor-element-ade6372 .elementor-element.elementor-element-d64e363{border-inline:.5px solid rgba(255,255,255,.14)}
+.elementor-1648 .elementor-element-ade6372 .elementor-element.elementor-element-36f5220{border-top:.5px solid rgba(255,255,255,.14)}
+@media(max-width:767px){.elementor-1648 .elementor-element-ade6372 .elementor-element.elementor-element-d64e363{border-inline:0;border-block:.5px solid rgba(255,255,255,.14)}}
+.elementor-1648 .elementor-element.elementor-element-ade6372[data-img]{border-color:transparent!important}
+.elementor-1648 .elementor-element-ade6372[data-img] .elementor-element.elementor-element-d64e363{border-inline:1px solid rgba(255,255,255,.25)}
+.elementor-1648 .elementor-element-ade6372[data-img] .elementor-element.elementor-element-36f5220{border-top:1px solid rgba(255,255,255,.25)}
+@media(max-width:767px){.elementor-1648 .elementor-element-ade6372[data-img] .elementor-element.elementor-element-d64e363{border-inline:0;border-block:1px solid rgba(255,255,255,.25)}}
 /* a etiqueta na linha da leitura, por baixo do título */
 .elementor-1648 .mq-tira .tvsg-fb-card .tvsg-fb-stats{display:flex;align-items:center;gap:10px;min-width:0}
 .elementor-1648 .mq-tira .tvsg-fb-card .tvsg-fb-subtitle{position:static;flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

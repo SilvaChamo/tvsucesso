@@ -23,6 +23,8 @@ export default function Pagina() {
       ))}
       <Inicio />
       <PopupEntretenimento />
+      {/* secção das categorias: marca quando as 4 imagens chegaram, para as linhas voltarem ao normal */}
+      <script dangerouslySetInnerHTML={{ __html: `(function ver(){var s=document.querySelector(".elementor-element-ade6372"),u=s&&[].map.call(s.querySelectorAll(".zoom-bg-hover"),function(q){return(getComputedStyle(q).backgroundImage.match(/url\\("(.+?)"\\)/)||[])[1]});if(!u||u.length<4||!u.every(Boolean))return setTimeout(ver,200);Promise.all(u.map(function(x){var i=new Image();i.src=x;return i.decode()})).then(function(){s.setAttribute("data-img","")},function(){})})()` }} />
     </PaginaInterior>
   );
 }

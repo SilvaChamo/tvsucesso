@@ -195,6 +195,7 @@
 
 					if ( filteredEmpty ) {
 						filteredEmpty.style.display = ( total === 0 ) ? 'block' : 'none';
+						( filteredEmpty.querySelector( 'p' ) || filteredEmpty ).textContent = activeSearch ? 'Nenhum artigo encontrado para esta pesquisa' : 'Nenhum artigo encontrado nesta categoria';
 					}
 					if ( filteredLoad ) {
 						filteredLoad.style.display = filteredMore ? '' : 'none';

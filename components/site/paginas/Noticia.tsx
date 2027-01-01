@@ -95,7 +95,7 @@ export default function Noticia() {
 <div className={"tvsg-np-filtered-empty"} data-np-filtered-empty={""} style={{"display": "none"} as React.CSSProperties}>
 {" "}
 <p>
-{"Nenhum artigo encontrado para este filtro"}
+{"Nenhum artigo encontrado nesta categoria"}
 </p>
 {" "}
 </div>

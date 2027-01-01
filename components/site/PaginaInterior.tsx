@@ -21,7 +21,7 @@ export default function PaginaInterior({ classes, children }: { classes: string;
       <EPageTransition />
       <SkipLink />
       <Header />
-      {children}
+      <div className="mq-conteudo">{children}</div>
       <Footer />
       <Flutuantes />
       <Interior />
