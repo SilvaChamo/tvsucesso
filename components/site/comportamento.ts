@@ -1,6 +1,6 @@
 import { COM_VIDEO } from "@/lib/com-video";
 // Comportamento da página principal e do painel da produção (antes dentro do HTML). Corre uma vez, depois de a marcação existir
-import { GIRA_HTML } from "@/components/Spinner";
+import { GIRA_CSS, GIRA_HTML } from "@/components/Spinner";
 import { prepareImage } from "@/lib/client-image";
 import { emissaoAgora, proximaEmissao } from "@/lib/grelha";
 import programasBase from "@/lib/programas.json";
@@ -3973,6 +3973,10 @@ export default function arrancar() {
       g.setAttribute("role", "status");
       g.setAttribute("aria-label", "A carregar");
       g.innerHTML = GIRA_HTML;
+      // sem o estilo os pontos não têm tamanho: só existia quando outra parte da página mostrava um <Spinner />
+      const estilo = document.createElement("style");
+      estilo.textContent = GIRA_CSS;
+      document.head.append(estilo);
       const ver = () => {
         const f = document.querySelector("#mq-producao iframe.d-real:not([hidden])"),
           doc = (f as any)?.contentDocument,
