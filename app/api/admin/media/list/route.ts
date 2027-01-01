@@ -17,6 +17,7 @@ type StorageItem = { name: string; id: string | null; [key: string]: unknown };
 /** Percorre o bucket todo, pastas incluídas (as fotos das notícias estão em `news/`); `name` passa a ser o caminho completo. */
 async function walk(prefix = '', skipSpecial = true): Promise<StorageItem[]> {
   const out: StorageItem[] = [];
+  const pastas: Promise<StorageItem[]>[] = []; // as subpastas lêem-se ao mesmo tempo: uma de cada vez demorava 10s
   for (let offset = 0; ; offset += PAGE) {
     const { data, error } = await supabaseAdmin.storage.from(BUCKET).list(prefix, {
       limit: PAGE,
@@ -29,13 +30,13 @@ async function walk(prefix = '', skipSpecial = true): Promise<StorageItem[]> {
       if (item.id === null) {
         // A galeria geral não mistura o arquivo de fotos nem as fotos partilhadas (têm a sua própria biblioteca).
         if (skipSpecial && prefix === '' && ['_lixo', '_arquivo', '_originais', 'arquivo', 'partilhado', 'avatares'].includes(item.name)) continue;
-        out.push(...(await walk(`${prefix}${item.name}/`, skipSpecial)));
+        pastas.push(walk(`${prefix}${item.name}/`, skipSpecial));
       }
       else out.push({ ...item, name: `${prefix}${item.name}` });
     }
     if (!data || data.length < PAGE) break;
   }
-  return out;
+  return out.concat(...(await Promise.all(pastas)));
 }
 
 /**
