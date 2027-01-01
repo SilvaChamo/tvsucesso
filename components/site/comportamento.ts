@@ -3981,23 +3981,16 @@ export default function arrancar() {
       const estilo = document.createElement("style");
       estilo.textContent = GIRA_CSS;
       document.head.append(estilo);
-      /* ao trocar de imagens para vídeos (e ao contrário) o spinner fica até as fotografias à vista chegarem */
+      /* na Biblioteca o spinner corre até haver alguma coisa à vista: uma fotografia ou a mensagem de lista vazia.
+         Com conteúdo no ecrã não há spinner; nos Vídeos os cartões já são conteúdo (ver «aLer») */
       let secAntes = "",
-        desde = 0;
+        falta = false;
       const faltamFotos = (doc?: Document | null) => {
-        if (location.hash !== secAntes) (secAntes = location.hash), (desde = Date.now());
-        const sec = location.hash.split("/")[1];
-        if (!desde || (sec !== "galeria" && !SEC_VIDEOS.includes(sec))) return false;
-        const raiz = sec === "galeria" ? doc : document.querySelector("#mq-producao .mq-cards");
-        const alto = (sec === "galeria" ? doc?.defaultView : window)?.innerHeight ?? 0;
-        const vista = [...(raiz?.querySelectorAll("img") ?? [])].filter((i) => {
-          const r = i.getBoundingClientRect();
-          return r.width && r.bottom > 0 && r.top < alto;
-        });
-        // shortcut: ao fim de 1,5s sai na mesma; as fotografias que faltam vão aparecendo
-        const falta = Date.now() - desde < 1500 && (!vista.length || vista.some((i) => !i.complete));
-        if (!falta) desde = 0;
-        return falta;
+        if (location.hash !== secAntes) (secAntes = location.hash), (falta = location.hash === "#producao/galeria");
+        if (!falta) return false;
+        if (!doc?.querySelector("button[aria-haspopup=listbox]") || doc.querySelector(".gira")) return true;
+        const fotos = [...doc.querySelectorAll("img")].filter((i) => i.getBoundingClientRect().width > 0);
+        return (falta = fotos.length > 0 && !fotos.some((i) => i.complete));
       };
       const ver = () => {
         const f = document.querySelector("#mq-producao iframe.d-real:not([hidden])"),
