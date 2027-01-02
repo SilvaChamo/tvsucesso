@@ -2132,7 +2132,18 @@ export default function arrancar() {
       const cartao = (titulo?: any, cls?: any, extra?: any) => {
         const c = el("div", null, "d-card " + cls),
           h = el("div", null, "d-cab");
-        h.append(el("h3", titulo));
+        const desc = (
+          {
+            "Notificações de actividades": "O que está à espera de resposta",
+            "Alcance da última publicação": "Números da publicação escolhida",
+            "Participantes mais procuradas": "As três primeiras nos pedidos de interesse",
+            "Estado das cartas e pedidos": "Por ler e já tratados",
+          } as Record<string, string>
+        )[titulo];
+        const t = el("div");
+        t.append(el("h3", titulo));
+        if (desc) t.append(el("p", desc));
+        h.append(desc ? t : t.firstChild!);
         if (extra) h.append(extra);
         c.append(h);
         return c;
@@ -2144,14 +2155,14 @@ export default function arrancar() {
         return b;
       };
       const tiles = [
-        ["interesses", "Interessados"],
-        ["candidaturas", "Candidaturas"],
-        ["cartas", "Cartas"],
-        ["pedidos", "Terapia de Amor"],
-      ].map(([k, label]) => {
+        ["interesses", "Interessados", "Nos participantes"],
+        ["candidaturas", "Candidaturas", "Para participar"],
+        ["cartas", "Cartas", "Porta da Esperança"],
+        ["pedidos", "Terapia de Amor", "Pedidos recebidos"],
+      ].map(([k, label, desc]) => {
         const b = botao(null, k, "d-tile");
         const t = el("span");
-        t.append(el("b", String(db[k].length)), el("small", label));
+        t.append(el("b", String(db[k].length)), el("small", label), el("p", desc));
         b.append(ic(k), t);
         return b;
       });
@@ -4067,6 +4078,20 @@ export default function arrancar() {
       };
       setInterval(ver, 60);
       ver();
+      // o texto do painel sai todo junto: título, menu, conteúdo e nome (ou ao fim de 5 s, se algo falhar)
+      const desde = Date.now();
+      const juntar = setInterval(() => {
+        const p = document.getElementById("mq-producao"),
+          tem = (q: string) => !!p?.querySelector(q)?.textContent?.trim();
+        const pronto =
+          tem(".d-title") &&
+          tem("#d-conta>b") &&
+          !!p!.querySelector<HTMLElement>(".mq-side [data-sec=galeria] span")?.offsetWidth &&
+          (location.hash !== "#producao/dashboard" || !!p!.querySelector(".d-tile"));
+        if (!pronto && Date.now() - desde < 5000) return;
+        document.documentElement.classList.remove("texto-espera");
+        clearInterval(juntar);
+      }, 40);
     })();
   }
 }

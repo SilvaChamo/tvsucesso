@@ -3,7 +3,6 @@ import "../principal.css";
 // os estilos do painel vêm com a página: quem o abre vê-o à primeira, sem tela de espera
 import "@/components/site/painel.css";
 import { ESPERA_JS } from "@/lib/espera-pagina";
-import { GIRA_CSS, GIRA_HTML } from "@/components/Spinner";
 import Arranque from "@/components/site/Arranque";
 import TvsgTopbarStrip from "@/components/site/TvsgTopbarStrip";
 import EPageTransition from "@/components/site/EPageTransition";
@@ -39,14 +38,14 @@ export default function Pagina() {
       <script dangerouslySetInnerHTML={{ __html: ESPERA_JS }} />
       {/* o painel vem primeiro no documento e já aberto: é a primeira coisa que o navegador desenha */}
       <MqDashwrap />
-      <script dangerouslySetInnerHTML={{ __html: `if(location.hash.startsWith("#producao"))document.getElementById("mq-producao").classList.add("on")` }} />
+      <script dangerouslySetInnerHTML={{ __html: `if(location.hash.startsWith("#producao")){document.getElementById("mq-producao").classList.add("on");document.documentElement.classList.add("texto-espera")}` }} />
+      {/* os cartões azul e branco vêem-se logo; o texto aparece todo de uma vez (ver comportamento.ts) */}
+      <style dangerouslySetInnerHTML={{ __html: "html.texto-espera #mq-producao>:not(.d-red,.d-frame,.d-content),html.texto-espera #mq-producao .d-content>:not(.mq-main),html.texto-espera #mq-producao .mq-main>*{opacity:0!important;transition:none!important}" }} />
       <TvsgTopbarStrip />
       <EPageTransition />
       <FbRoot />
       <SkipLink />
       {/* os seis pontos do spinner presos ao mesmo relógio (o da frente chegava a avançar sozinho) */}
-      {/* o painel só se mostra depois de montado: até lá, o spinner (fora do body, para o React não o ver) */}
-      <script dangerouslySetInnerHTML={{ __html: `document.addEventListener("animationstart",function(e){var p=e.target.parentNode;if(p&&p.classList&&p.classList.contains("gira"))e.target.getAnimations().forEach(function(a){a.startTime=0})},true);if(location.hash.startsWith("#producao")){var d=document.documentElement,g=document.createElement("span");d.classList.add("monta-painel");g.id="gira-arranque";g.className="gira";g.setAttribute("role","status");g.setAttribute("aria-label","A carregar");g.innerHTML=${JSON.stringify(`<style>${GIRA_CSS}</style>${GIRA_HTML}`)};d.appendChild(g)}` }} />
       <Header />
       <Content />
       <Footer />

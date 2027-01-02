@@ -11,9 +11,6 @@ export default function Arranque() {
     if (!el || el.dataset.ok) return;
     el.dataset.ok = "1";
     arrancar();
-    // painel montado: aparece e o spinner do arranque sai
-    document.documentElement.classList.remove("monta-painel");
-    document.getElementById("gira-arranque")?.remove();
     const painel = () => location.hash.startsWith("#producao") || localStorage.getItem("mqSessao");
     const mostrar = () => {
       document.getElementById("mq-espera")?.remove();
